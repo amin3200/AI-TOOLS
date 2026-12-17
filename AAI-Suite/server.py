@@ -1,0 +1,59 @@
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+from pathlib import Path
+import json,re,sys,subprocess,tempfile,shutil,socket,webbrowser,secrets,threading,time
+
+home=Path(__file__).resolve().parent
+ip=socket.gethostbyname(socket.gethostname())
+files={}
+slot=threading.BoundedSemaphore(2)
+
+def expire(key):
+    item=files.pop(key,None)
+    if item: shutil.rmtree(item.parent,ignore_errors=True)
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self,data,ctype='text/plain; charset=utf-8'):
+        if isinstance(data,str): data=data.encode()
+        self.send_response(200)
+        self.send_header('Content-Type',ctype)
+        self.send_header('Cache-Control','no-store')
+        self.send_header('Content-Length',str(len(data)))
+        self.end_headers();self.wfile.write(data)
+    def do_GET(self):
+        if self.path=='/': return self.reply((home/'AAI Suite Updated.html').read_bytes(),'text/html; charset=utf-8')
+        if self.path=='/api/ready': return self.reply('AAI-YT')
+        file=files.get(self.path[6:]) if self.path.startswith('/file/') else None
+        if not file: return self.send_error(404)
+        with file.open('rb') as src:
+            self.send_response(200)
+            self.send_header('Content-Type','application/octet-stream')
+            self.send_header('Content-Disposition','attachment; filename="'+file.name+'"')
+            self.send_header('Content-Length',str(file.stat().st_size))
+            self.end_headers();shutil.copyfileobj(src,self.wfile)
+    def do_POST(self):
+        if self.path!='/api/download' or self.headers.get('X-AAI')!='1' or self.headers.get('Host') not in (ip+':8765','127.0.0.1:8765','localhost:8765'): return self.send_error(403)
+        try:
+            size=int(self.headers['Content-Length'])
+            if not 0<size<512: raise ValueError()
+            data=json.loads(self.rfile.read(size));v,k,q=data['id'],data['kind'],data['q']
+            if not re.fullmatch('[a-zA-Z0-9_-]{11}',v) or q not in ('360','480','720','1080','1440','2160'): raise ValueError()
+            args={'video':['-f',f'bv[height<={q}][ext=mp4]+ba[ext=m4a]/b[height<={q}][ext=mp4]','--merge-output-format','mp4'],'audio':['-x','--audio-format','mp3'],'fa':[],'en':[]}[k]
+            if not args: args=['--skip-download','--write-subs','--write-auto-subs','--sub-langs',k,'--convert-subs','srt']
+        except Exception: return self.send_error(400)
+        if not slot.acquire(False): return self.send_error(503)
+        folder=Path(tempfile.mkdtemp());key=secrets.token_hex(16)
+        try:
+            subprocess.run([sys.executable,'-m','yt_dlp','--ignore-config','--no-playlist','--max-filesize','2G','--match-filter','!is_live','-o','%(id)s.%(ext)s',*args,'https://www.youtube.com/watch?v='+v],cwd=folder,timeout=1800,check=True)
+            ext={'video':'mp4','audio':'mp3'}.get(k,'srt')
+            files[key]=next(folder.glob('*.'+ext))
+            timer=threading.Timer(3600,expire,[key]);timer.daemon=True;timer.start()
+        except Exception as exc:
+            print(exc);shutil.rmtree(folder,ignore_errors=True);return self.send_error(502)
+        finally: slot.release()
+        self.reply('/file/'+key)
+
+if __name__=='__main__':
+    server=ThreadingHTTPServer(('0.0.0.0',8765),Handler)
+    print('Phone (trusted Wi-Fi only): http://'+ip+':8765/#youtube')
+    webbrowser.open('http://127.0.0.1:8765/#youtube')
+    server.serve_forever()
