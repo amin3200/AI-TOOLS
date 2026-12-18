@@ -3,7 +3,11 @@ from pathlib import Path
 import json,re,sys,subprocess,tempfile,shutil,socket,webbrowser,secrets,threading,time
 
 home=Path(__file__).resolve().parent
-ip=socket.gethostbyname(socket.gethostname())
+LAN='--lan' in sys.argv
+PORT=8765
+try: ip=socket.gethostbyname(socket.gethostname())
+except OSError: ip='127.0.0.1'
+HOSTS={f'127.0.0.1:{PORT}',f'localhost:{PORT}'}|({f'{ip}:{PORT}'} if LAN else set())
 files={}
 slot=threading.BoundedSemaphore(2)
 
@@ -20,6 +24,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length',str(len(data)))
         self.end_headers();self.wfile.write(data)
     def do_GET(self):
+        if self.headers.get('Host') not in HOSTS: return self.send_error(403)
         if self.path=='/': return self.reply((home/'AAI Suite Updated.html').read_bytes(),'text/html; charset=utf-8')
         if self.path=='/api/ready': return self.reply('AAI-YT')
         file=files.get(self.path[6:]) if self.path.startswith('/file/') else None
@@ -31,7 +36,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length',str(file.stat().st_size))
             self.end_headers();shutil.copyfileobj(src,self.wfile)
     def do_POST(self):
-        if self.path!='/api/download' or self.headers.get('X-AAI')!='1' or self.headers.get('Host') not in (ip+':8765','127.0.0.1:8765','localhost:8765'): return self.send_error(403)
+        if self.path!='/api/download' or self.headers.get('X-AAI')!='1' or self.headers.get('Host') not in HOSTS: return self.send_error(403)
         try:
             size=int(self.headers['Content-Length'])
             if not 0<size<512: raise ValueError()
@@ -53,7 +58,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply('/file/'+key)
 
 if __name__=='__main__':
-    server=ThreadingHTTPServer(('0.0.0.0',8765),Handler)
-    print('Phone (trusted Wi-Fi only): http://'+ip+':8765/#youtube')
-    webbrowser.open('http://127.0.0.1:8765/#youtube')
+    server=ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1',PORT),Handler)
+    if LAN: print('Phone (trusted Wi-Fi only): http://'+ip+f':{PORT}/#youtube')
+    else: print('Local only. To use from a phone on the same Wi-Fi, run: Start.cmd --lan')
+    webbrowser.open(f'http://127.0.0.1:{PORT}/#youtube')
     server.serve_forever()
