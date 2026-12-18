@@ -58,8 +58,14 @@ class Handler(BaseHTTPRequestHandler):
         self.reply('/file/'+key)
 
 if __name__=='__main__':
-    server=ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1',PORT),Handler)
+    server=None
+    for PORT in (8765,8080,8888,18765,28765,38765):
+        try: server=ThreadingHTTPServer(('0.0.0.0' if LAN else '127.0.0.1',PORT),Handler);break
+        except OSError as exc: print(f'Port {PORT} unavailable ({exc.winerror if hasattr(exc,"winerror") else exc}); trying next')
+    if server is None: raise SystemExit('No free port found.')
+    HOSTS.update({f'127.0.0.1:{PORT}',f'localhost:{PORT}'}|({f'{ip}:{PORT}'} if LAN else set()))
     if LAN: print('Phone (trusted Wi-Fi only): http://'+ip+f':{PORT}/#youtube')
     else: print('Local only. To use from a phone on the same Wi-Fi, run: Start.cmd --lan')
-    webbrowser.open(f'http://127.0.0.1:{PORT}/#youtube')
+    print(f'Open: http://127.0.0.1:{PORT}/')
+    webbrowser.open(f'http://127.0.0.1:{PORT}/')
     server.serve_forever()
