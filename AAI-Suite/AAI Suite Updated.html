@@ -1841,7 +1841,7 @@ function youtube(){
   try{const r=await fetch('/api/download',{method:'POST',headers:{'X-AAI':'1'},body:JSON.stringify({id,kind:kind.value,q:limit.querySelector('select').value})});if(!r.ok)throw Error();const path=await r.text();if(!/^\/file\/[a-f0-9]{32}$/.test(path))throw Error();save.href=path;save.hidden=false;msg.textContent='فایل آماده است. برای ذخیره روی دستگاه بزنید:'}catch{msg.textContent='دانلود نشد. اتصال، موجود بودن خروجی و پیام پنجره موتور را بررسی کنید.'}finally{lock(false)}};
 }
 
-let GL_START=0,GL_PACK='golimitless';
+let GL_START=0,GL_PACK='smart';
 function postTool(){
   const FONTS='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Lalezar&family=EB+Garamond:wght@500&family=Playfair+Display:wght@600&family=Cormorant+Garamond:wght@600&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@800&family=Roboto+Slab:wght@900&family=Courier+Prime&display=swap';
   if(!document.getElementById('postfonts')){const l=document.createElement('link');l.id='postfonts';l.rel='stylesheet';l.href=FONTS;document.head.appendChild(l)}
@@ -1976,7 +1976,7 @@ function draw(){
   g('pre').onclick=e=>{const b=e.target.closest('[data-i]');if(b)apply(+b.dataset.i)};
   const PK=editorPacks().packs;let curPack=null;
   const showPack=k=>{curPack=k;g('glbox').hidden=!k;if(!k)return;g('gll').textContent='طرح‌های '+PK[k].label+' (قابل جابجایی و ویرایش)';g('gl').innerHTML='<option value="">انتخاب کنید…</option><option value="gen">✨ ساخت خودکار از متن</option>'+PK[k].tpls.map((q,i)=>`<option value="${i}">${q.n}</option>`).join('')};
-  g('acct').oninput=()=>{const v=nz(g('acct').value);if(!v){showPack(null);return}const pk=Object.keys(PK).find(k=>PK[k].al.some(a=>nz(a)===v));if(pk){showPack(pk);note('');return}showPack(null);const i=PRE.findIndex(q=>q.al.some(a=>nz(a)===v));if(i>=0)apply(i);else note('این حساب را ندارم؛ اسکرین‌شات یک پستش را بفرست تا طرحش اضافه شود.')};
+  g('acct').oninput=()=>{const v=nz(g('acct').value);if(!v){showPack(null);return}const pk=Object.keys(PK).find(k=>PK[k].al.some(a=>nz(a)===v));if(pk){if(!PK[pk].tpls.length){GL_START=-1;GL_PACK=pk;location.hash='#postedit';return}showPack(pk);note('');return}showPack(null);const i=PRE.findIndex(q=>q.al.some(a=>nz(a)===v));if(i>=0)apply(i);else note('این حساب را ندارم؛ اسکرین‌شات یک پستش را بفرست تا طرحش اضافه شود.')};
   ['fa','en','handle','ffa','fen','theme','pal','motif','layout','head','caps'].forEach(id=>g(id).addEventListener('input',()=>{draw();loadFonts()}));
   g('shuffle').onclick=()=>{seed++;draw()};
   g('gl').onchange=()=>{const v=g('gl').value;if(v!==''){GL_START=v==='gen'?-1:+v;GL_PACK=curPack;location.hash='#postedit'}};
@@ -1984,7 +1984,7 @@ function draw(){
   chips();draw();loadFonts();
 }
 
-/* ===== AAI Post Editor: golimitless templates + draggable objects ===== */
+/* ===== AAI Post Editor: text-to-design generator + draggable objects ===== */
 function editorPacks(){
   const W=1080,H=1350,GR='#22e07a',RD='#ff3b30',WH='#ffffff',DM='#8a8a8a';
   const C=(cx,cy,r)=>`M${cx+r} ${cy}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0`;
@@ -2014,66 +2014,12 @@ function editorPacks(){
     lighthouse:'M9 21l1-13h4l1 13zM9 8l3-5 3 5M8 21h8M11 12h2',
     heart:'M12 20S4 14.5 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 5.500-8 11-8 11z'
   };
-  const brand=y=>({t:'brand',x:W/2,y:y||1285,text:'@golimitlesss',s:26,c:DM});
   const T=(x,y,text,s,c,extra)=>Object.assign({t:'text',x,y,text,s:s||34,c:c||WH,w:500},extra);
   const I=(k,x,y,sz,c)=>({t:'icon',k,x,y,w:sz,h:sz,c});
   const R=(x,y,w,h,c,dash,fill)=>({t:'rect',x,y,w,h,c,dash:!!dash,fill:!!fill});
   const P=(x,y,w,h,pts,c,lw,dash)=>({t:'poly',x,y,w,h,pts,c,lw:lw||5,dash:!!dash});
   const O=(x,y,w,h,c,fill,dash)=>({t:'ellipse',x,y,w,h,c,fill:!!fill,dash:!!dash});
-  const spiral=()=>{const a=[];for(let i=0;i<=240;i++){const k=i/240,th=k*6*Math.PI,r=.5-k*.46;a.push([.5+r*Math.cos(th),.5+r*Math.sin(th)])}return a};
-  const wave=()=>{const a=[];for(let i=0;i<=60;i++){const k=i/60;a.push([k,.5-.4*Math.sin(k*Math.PI*1.1)*(1-k*.2)])}return a};
-  const TPL=[
-    {n:'تنها بودن',f:()=>{const rows=[['Learn to be alone','You will never feel lonely','inward','outward'],['Stop trying to impress','You will start attracting','inward','outward'],['Stop trying to fit in','You will find your people','inward','outward'],['Do the hard things daily','You will see life being easy','bolt','bolt']],o=[];
-      rows.forEach((r,i)=>{const y=200+i*200;o.push(I(r[2],268,y-95,64,RD),T(300,y+20,r[0],40,WH,{w:500}),I(r[3],768,y-95,64,GR),T(800,y+20,r[1],40,WH,{w:500}))});
-      o.push(T(W/2,1090,'Life only works in reverse',44),T(W/2,1160,'Alan Watts',28,DM));return o}},
-    {n:'ملایم',f:()=>[I('leaf',440,330,200,GR),T(W/2,610,'Gentle',54),T(W/2,910,'The strongest are gentle,',48)]},
-    {n:'شیشهٔ جلو',f:()=>[R(240,230,600,160,RD),T(W/2,310,'Past',38),P(0,420,W,500,[[.2,0],[.5,.02],[.8,0],[.95,.55],[.98,.95],[.02,.95],[.05,.55],[.2,0]],GR,7),T(W/2,520,'Future',42),P(250,540,580,300,[[.5,0],[0,1]],DM,2),P(250,540,580,300,[[.5,0],[1,1]],DM,2),T(W/2,1090,'The windshield is bigger than the rear view mirror for a reason',40)]},
-    {n:'تجربه',f:()=>{const o=[O(70,300,110,110,RD),O(250,300,110,110,WH),O(420,290,130,130,WH),O(640,280,150,150,WH),O(850,260,190,190,GR)];o.push(T(W/2,950,"You don't need experience to start.",44),T(W/2,1020,'You gain experience by starting.',44),T(W/2,1110,'Dan Koe',28,DM));return o}},
-    {n:'گم‌شده/آموزش/اجرا',f:()=>{const o=[],rows=[['If you are lost','the answer is education',RD],['If you are educated','the answer is execution',GR],['If you are executing','the answer is consistency',GR]];
-      rows.forEach((r,i)=>{const y=230+i*330;o.push(R(100,y-60,110,110,r[2],i===1),P(300,y,420,2,[[0,.5],[1,.5]],r[2],3),R(770,y-60,110,110,GR,i===0),T(160,y+120,r[0],34),T(820,y+120,r[1],34))});
-      o.push(T(W/2,1200,'Dan Koe',28,DM));return o}},
-    {n:'خواستنِ نتیجه',f:()=>[T(300,230,'To crave the result',40),P(80,260,920,640,[[0,0],[.06,.06],[.1,.32],[.22,.55],[.42,.76],[.78,.78],[1,.82]],RD,7),T(380,620,'but not the process...',40),T(780,870,'is to guarantee disappointment',40)]},
-    {n:'حلقهٔ تکرار',f:()=>[P(60,420,420,420,spiral(),RD,4),P(300,520,720,300,wave(),GR,6),T(760,330,'The moment you choose differently,\nthe loop ends\nand growth begins.',38),T(260,950,'Every pattern in your life repeats\nuntil you learn the lesson.',36),T(W/2,1140,'Chérie Carter-Scott',28,DM)]},
-    {n:'خندق نیست',f:()=>{const g=[['stairs','Ambition'],['rings','Taste'],['arrow','Integrity'],['nodes','Curiosity'],['target','Judgement'],['shield','Courage'],['loop','Persistence'],['target','Obsession'],['hourglass','Patience']],o=[T(W/2,150,'"There is no moat"\nBut moats are everywhere...',34)];
-      g.forEach((q,i)=>{const cx=220+(i%3)*320,cy=330+Math.floor(i/3)*270;o.push(I(q[0],cx-45,cy-45,90,GR),T(cx,cy+90,q[1],34))});
-      o.push(T(W/2,1180,'This era belongs to those who refuse to be average.',34),T(W/2,1240,'Yuchen Jin',26,DM));return o}}
-    ,{n:'باور',f:()=>[P(0,300,560,260,[[0,.1],[.5,0],[1,.55]],RD,4),P(380,520,700,330,[[0,0],[.45,.75],[1,.55]],GR,4),T(330,640,'BELIEVE  IN\nYOURSELF',44,WH,{w:700})]},
-    {n:'آینه',f:()=>[R(430,240,420,520,WH),R(450,260,380,480,WH),I('person',160,420,300,GR),I('person',470,350,300,RD),T(W/2,1010,'The most powerful lies are the ones we tell to ourselves.',36),T(W/2,1075,'Daniel Jeffries',26,DM)]},
-    {n:'سلامتی',f:()=>{const o=[],B=[[.5,.95,.5,0],[.5,.62,.12,.28],[.5,.62,.88,.28],[.5,.4,.2,.08],[.5,.4,.8,.08],[.5,.8,.3,.55],[.5,.8,.7,.55]];
-      B.forEach(b=>o.push(P(0,0,W/2+300,560,[[b[0],b[1]],[b[2],b[3]]],GR,5,1)));
-      o.push(O(455,640,24,24,GR,1),O(1000-24,640,24,24,GR,1),O(1000-24,1000,24,24,RD,1),P(1000-12,700,2,280,[[0,0],[0,1]],GR,3),T(480,760,'A healthy person\nhas 10,000 wishes',30),T(850,1070,'A sick person\nhas only one',30),T(W/2,1250,'Prioritise your health',40));return o}},
-    {n:'مسیر روزها',f:()=>[P(40,200,420,380,spiral(),'#7a1d1d',5),I('heart',500,410,70,WH),T(690,445,'1,240',46,WH,{w:700}),I('heart',860,410,70,WH),T(950,445,'1',46,WH,{w:700}),T(W/2,980,"Beautiful days don't come to you.\nYou have to walk towards them.",36,'#555555'),T(W/2,1080,'Rumi',26,'#555555')]},
-    {n:'بهترین نسخه',f:()=>[T(W/2,130,'Pursue becoming the...',34),I('person',470,170,150,GR),P(300,360,480,2,[[0,0],[1,0]],WH,3),P(300,360,2,240,[[0,0],[0,1]],WH,3),P(780,360,2,240,[[0,0],[0,1]],WH,3),P(540,330,2,60,[[0,0],[0,1]],WH,3),T(150,600,'most healed version\nof yourself',32),T(540,570,'most confident version\nof yourself',32),T(930,600,'happiest version\nof yourself',32),T(700,740,'most present version\nof yourself',32),P(100,780,700,400,[[.5,1],[.5,.2],[.5,.2],[.1,.9],[.5,.5],[.9,.9]],GR,5,1),T(W/2,1210,'Then the right path will reveal itself',34)]},
-    {n:'سکوت',f:()=>{const o=[],pts=[[160,380],[330,360],[460,400],[200,520],[360,520],[470,540],[130,650],[290,690],[450,660]];pts.forEach(q=>o.push(O(q[0]-70,q[1]-70,140,140,WH,0,1)));o.push(O(250,500,160,200,RD),I('person',240,470,200,RD),I('person',800,430,220,GR),T(W/2,1180,"Stillness isn't emptiness. It's where you meet yourself.",34));return o}},
-    {n:'ناامیدی',f:()=>[R(230,260,430,700,GR),T(445,390,'Demand much\nfrom yourself',34),R(660,780,390,180,RD),T(855,870,'Expect little\nfrom others',34),T(W/2,1170,'How to save yourself from disappointments',36)]},
-    {n:'دردناک است',f:()=>{const L=[['Being unhealthy','Getting healthy'],['Staying comfortable','Taking risks'],['Having no skills','Learning new skills'],['Being average','Pursuing excellence']],o=[];
-      L.forEach((r,i)=>{const y=210+i*220;o.push(T(300,y,r[0],34),T(300,y+60,'is painful',30,RD),T(780,y,r[1],34),T(780,y+60,'is painful',30,GR))});
-      o.push(T(W/2,1180,'You choose',36));return o}}
-    ,{n:'مسیر پرسیدن',f:()=>[I('person',40,640,90,WH),I('person',190,640,90,WH),R(180,540,140,110,WH),P(300,330,600,420,[[0,0],[.55,.05],[.7,.3],[.55,.7],[.1,1]],RD,4),O(560,300,16,16,RD,1),O(1000,300,16,16,GR,1),T(W/2,1020,'Stop asking people for directions\nto places they have never been',36),T(W/2,1110,'Glennon Doyle',26,DM)]},
-    {n:'انضباط و پشیمانی',f:()=>[T(340,380,'Discipline\nweighs ounces',34),P(30,420,430,120,[[0,.5],[.12,0],[.25,.5],[.37,1],[.5,.5],[.62,0],[.75,.5],[.87,1],[1,.5]],WH,4),P(600,430,2,420,[[0,0],[0,1]],DM,2,1),P(640,520,220,330,[[0,0],[.3,0],[.3,.9],[.45,.95],[1,.95]],WH,5),O(805,830,14,14,RD,1),T(930,930,'regret\nweighs',34)]},
-    {n:'کاراکتر',f:()=>{const D='#1d6b3a',o=[],L=[['Your reading shows','in your conversation'],['Your workouts show','in your physique'],['Your discipline shows','in your confidence'],['Your focus shows','in your results']];
-      L.forEach((r,i)=>{const y=280+i*210;o.push(T(250,y,r[0],34,DM),P(380,y,520,2,[[0,0],[1,0]],'#7a1d1d',3,1),T(850,y,r[1],34,DM))});
-      o.push(I('heart',320,750,70,WH),T(480,785,'1,279',46,WH,{w:700}),T(W/2,1180,'Character is built in private, revealed in public.',34,'#555'));return o}},
-    {n:'جام‌ها',f:()=>{const o=[];for(let r=0;r<4;r++)for(let c=0;c<4;c++)o.push(I('trophy',60+c*95,100+r*90,60,'#777'));o.push(I('trophy',500,150,70,GR));o.push(T(300,930,'You earn your trophies\nat practice',34),P(560,450,480,300,[[0,.6],[.35,.6],[.35,0],[.7,0],[.7,.6],[1,.6]],WH,4),I('trophy',720,320,100,GR),T(800,830,'You just pick them up\nat competitions',34),T(W/2,1130,'Unknown',26,DM));return o}},
-    {n:'انضباط ‑ پشیمانی',f:()=>{const o=[];for(let i=0;i<22;i++)o.push(O(40+i*22,980-Math.pow(i,1.9)*1.3-i*4,12,12,i<8?RD:i<15?'#c9a227':GR,1));[[760,800,150],[870,700,90],[730,900,40]].forEach(q=>o.push(O(q[0]-q[2]/2,q[1]-q[2]/2,q[2],q[2],RD)));o.push(T(740,640,'I wish\nI had...',34,RD),P(540,500,2,500,[[0,0],[0,1]],DM,2,1),T(250,1040,'DISCIPLINE',32,WH,{w:700}),T(820,1040,'REGRET',32,WH,{w:700}),T(W/2,1160,'Discipline and regret both are painful.\nDecide what you want to live with.',34));return o}},
-    {n:'ایستگاه رادیو',f:()=>{const o=[],L=[['Courage Country',GR],['Complaint Central',RD],['Insecurity Island',RD],['Strength Station',GR],['Victory Vibes',GR],['Possibility FM',GR],['Anxiety FM',RD],['Gratitude FM',GR],['Worry Radio',RD],['Resilience FM',GR]];
-      L.forEach((q,i)=>{const y=190+i*115;o.push(T(300,y,q[0],26,q[1]),P(430,y-30,230,60,[[0,.5],[1,.5],[0,.7],[1,.7],[0,.3],[1,.3]],WH,2))});
-      o.push(P(430,630,330,2,[[0,0],[1,0]],RD,3),O(820,540,230,230,WH),P(850,560,170,170,[[.5,.5],[.9,.25]],GR,12),T(W/2,1230,'You always have the choice to switch to the right station',30));return o}},
-    {n:'مهربانی',f:()=>[T(480,650,'Kindness',70,WH,{w:700}),R(700,615,150,80,GR,0,1),O(775,622,66,66,WH,1),T(W/2,1160,'Make kindness your default setting',36)]},
-    {n:'درخت آدم‌ها',f:()=>{const o=[],br=(x,y,a,l,d)=>{if(d<=0||l<14)return;const x2=x+Math.sin(a)*l,y2=y-Math.cos(a)*l;o.push(P(0,0,W,H,[[x/W,y/H],[x2/W,y2/H]],WH,3));if(d<=2)o.push(O(x2-8,y2-8,16,16,RD,1));br(x2,y2,a-.5,l*.74,d-1);br(x2,y2,a+.5,l*.74,d-1)};br(540,850,0,190,7);
-      for(let i=0;i<7;i++)o.push(P(0,0,W,H,[[540/W,850/H],[(380+i*45)/W,1100/H]],GR,3));
-      o.push(T(900,230,'Leaf people',32),T(190,960,'Branch people',32),T(920,1030,'Root people',32),T(W/2,1180,'Types of people in this world',34),T(W/2,1240,'Keegan Jasper',26,DM));return o}},
-    {n:'موفقیت ترتیبی',f:()=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<=c;r++)o.push(R(40+c*80,700-r*80-80,64,64,GR));[[0,0],[10,1],[-10,2],[6,3],[-6,4],[10,5],[0,6]].forEach((q,i)=>o.push(R(780+q[0],150+i*70,50,50,RD)));o.push(T(230,980,'Success is sequencial',34),T(830,980,'Not simultaneous',34),T(W/2,1190,'Gary Keller',26,DM));return o}},
-    {n:'تجملات زندگی',f:()=>{const g=[['sunrise','Slow mornings'],['nodes','Freedom to choose'],['run','Optimal Health'],['smile','Being present'],['heart','People who value you'],['heart','People you love'],['palm','Peace of mind'],['moon','A good night’s sleep']],o=[];
-      g.forEach((q,i)=>{const row=i<6?Math.floor(i/3):2,col=i<6?i%3:i-6,cx=i<6?190+col*350:350+col*380,cy=230+row*260;o.push(I(q[0],cx-40,cy-40,80,GR),T(cx,cy+85,q[1],32))});
-      o.push(T(W/2,1040,'The real luxuries of life',36));return o}},
-    {n:'نقشه و فرمان',f:()=>[O(60,160,270,270,'#555'),O(380,160,270,270,'#555'),O(700,160,270,270,'#555'),T(195,470,'A tank full\nof gas',28,'#555'),T(515,470,'Directions\non the map',28,'#555'),T(835,470,'Hands on the\nwheel',28,'#555'),I('heart',300,610,70,WH),T(450,645,'1,667',46,WH,{w:700}),I('heart',690,610,70,WH),T(800,645,'1',46,WH,{w:700}),T(W/2,900,'is nothing but wishful thinking\nif your foot is off the pedal',34,'#555'),T(W/2,1040,'Move, then steer.',36,'#555'),T(W/2,1100,'Dan Koe',26,'#444')]},
-    {n:'پل و فانوس',f:()=>[T(250,580,"If you can't be a bridge...",32),P(0,640,520,170,[[0,0],[1,0],[1,.1],[.5,1],[0,.1],[0,0]],GR,4),P(570,640,510,2,[[0,0],[1,0]],WH,3),I('lighthouse',780,300,230,GR),T(870,670,'be a lighthouse',32),T(W/2,1100,'Jefferson Fisher',26,DM)]},
-    {n:'شانس و تمسخر',f:()=>[P(0,560,W,420,[[0,.3],[.12,.55],[.3,.75],[.45,.7],[.6,.85],[.75,.55],[.88,.15],[1,.05]],RD,5),P(150,610,2,280,[[0,0],[0,1]],WH,3),O(135,595,30,30,WH,1),T(700,440,'After you are successful,\nmost people will call you lucky',34),T(250,1020,'Before you are successful,\npeople will mock you',34),T(W/2,1190,'None of those people matter',36)]},
-    {n:'الهام',f:()=>[O(60,420,110,110,WH),P(170,475,200,2,[[0,0],[1,0]],GR,4),O(370,410,130,130,WH),O(395,400,130,130,WH),P(530,475,200,2,[[0,0],[1,0]],GR,4),O(740,390,170,170,WH),O(765,380,170,170,WH),O(715,410,170,170,WH),P(130,720,700,2,[[0,0],[1,0]],RD,4),O(60,660,110,110,WH,0,1),O(820,708,26,26,RD,1),T(W/2,1150,'If you work, inspiration will come.\nIf you wait, inspiration will too.',36),T(W/2,1240,'James Clear',26,DM)]},
-    {n:'ظرفیت و تعهد',f:()=>[P(0,330,W,740,[[0,.85],[.25,.85],[.65,.4],[.85,.35],[1,.1]],WH,5),O(480,450,90,90,RD,1),I('person',390,520,100,WH),T(210,380,"Just because you CAN\nhandle something,\ndoesn't mean you\nSHOULD handle it",32),T(W/2,1190,'Capacity does not mean obligation',36),T(W/2,1250,'Cory Muscara',26,DM)]},
-    {n:'تکرار و ست',f:()=>[I('dumbbell',100,430,330,RD),I('dumbbell',650,430,330,GR),T(250,800,'• 8 Reps\n• 1 Set\n• 1 Day',32,DM),T(800,800,'• 8 Reps\n• 3 Sets\n• 3 times a week\n• 2 Years',32,DM),T(W/2,1140,"It's not what we do once in a while that shapes our\nlives. It's what we do consistently.",34),T(W/2,1230,'Tony Robbins',26,DM)]}
-  ];
+  const TPL=[];
   /* ===== موتور استعاره: ساخت طرح از روی متن ===== */
   const NEG_EN=new Set("no not never stop dont lonely lost lose pain painful fear afraid fail failure sick bad hard regret anxiety worry doubt weak quit unhealthy average stuck lie lies disappointment disappointments mock excuse excuses lazy waste late ignore broke hate blame stress fake empty".split(' '));
   const POS_EN=new Set("start grow growth strong strength healthy health courage brave win success happy joy love gratitude peace calm gentle kind kindness patient patience focus discipline better best great good free freedom hope dream power believe trust learn learning rise attract attracting easy".split(' '));
@@ -2135,15 +2081,15 @@ function editorPacks(){
     return{objs:o,k,name:GNAME[k]}}
   /* رجیستری حساب‌ها: برای افزودن حساب تازه، یک ورودی دیگر به packs اضافه کن
      {label:'نام نمایشی', al:['نام‌های قابل تایپ'], tpls:[ {n:'اسم طرح', f:()=>[اشیاء]} ]} */
-  return {W,H,GR,RD,WH,DM,IC,T,I,R,O,gen,GNAME,packs:{golimitless:{label:'golimitless',al:['golimitless','golimitlesss'],tpls:TPL}}};
+  return {W,H,GR,RD,WH,DM,IC,T,I,R,O,gen,GNAME,packs:{smart:{label:'ساخت از متن',al:['ساخت از متن','طرح ساز','طرح‌ساز','generator'],tpls:TPL}}};
 }
 function postEditor(){
   if(!document.getElementById('postfonts')){const l=document.createElement('link');l.id='postfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Inter:wght@400;500;700&display=swap';document.head.appendChild(l)}
-  const {W,H,GR,RD,WH,DM,IC,T,I,R,O,gen,GNAME,packs}=editorPacks();const PKG=packs[GL_PACK]||packs.golimitless,TPL=PKG.tpls;
+  const {W,H,GR,RD,WH,DM,IC,T,I,R,O,gen,GNAME,packs}=editorPacks();const PKG=packs[GL_PACK]||Object.values(packs)[0],TPL=PKG.tpls;
   const IMG={};let objs=[],sel=-1,hist=[],fut=[],bg='#000000',drag=null,tplI=0,uid=1;
-  $('#view').innerHTML=`<h1>AAI Post Editor</h1><p class="lead">طرح‌های golimitless: هر متن، آیکن، شکل و تصویر رو بکش، بزرگ/کوچک کن و ویرایش کن</p>
+  $('#view').innerHTML=`<h1>AAI Post Editor</h1><p class="lead">جمله‌ات را بنویس تا طرح ساخته شود؛ بعد هر متن، آیکن، شکل و تصویر را بکش، بزرگ/کوچک کن و ویرایش کن</p>
   <div class="row" style="gap:8px;align-items:center"><a class="btn" href="#post">← AAI Post</a><select id="tp" style="flex:1"></select></div>
-  <details id="gd" ${GL_START===-1?'open':''} style="margin-top:10px"><summary class="label" style="cursor:pointer">✨ ساخت خودکار از روی متن</summary>
+  <details id="gd" ${GL_START===-1||!TPL.length?'open':''} style="margin-top:10px"><summary class="label" style="cursor:pointer">✨ ساخت خودکار از روی متن</summary>
     <textarea id="gt" dir="auto" placeholder="جمله‌ات را بنویس؛ ساختار و آیکن از روی معنی انتخاب می‌شود" style="width:100%;min-height:90px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);line-height:1.8"></textarea>
     <input id="ga" type="text" dir="auto" placeholder="گوینده یا عنوان (اختیاری)" style="margin-top:8px">
     <div class="row" style="gap:8px;margin-top:8px"><select id="gg" style="flex:1"><option value="auto">ساختار: خودکار</option>${Object.entries(GNAME).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="gc" style="flex:1"><option value="auto">رنگ: بر اساس معنی</option><option value="swap">رنگ: معکوس</option><option value="green">همه سبز</option><option value="red">همه قرمز</option><option value="white">همه سفید</option><option value="custom">رنگ دلخواه</option></select></div>
@@ -2212,11 +2158,12 @@ function postEditor(){
   g('un').onclick=()=>{if(!hist.length)return;fut.push(JSON.stringify({objs,bg}));load(hist.pop());sel=-1;ui()};
   g('re').onclick=()=>{if(!fut.length)return;hist.push(JSON.stringify({objs,bg}));load(fut.pop());sel=-1;ui()};
   g('bgc').oninput=e=>{snap();bg=e.target.value;render(1)};
-  g('sv').onclick=()=>{render(0);cv.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='golimitless-post.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);g('em').textContent='ذخیره شد.';render(1)},'image/png')};
+  g('sv').onclick=()=>{render(0);cv.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='post.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);g('em').textContent='ذخیره شد.';render(1)},'image/png')};
   Promise.all(['500 30px Inter','500 30px Vazirmatn'].map(f=>document.fonts.load(f,'Aب'))).catch(()=>{}).then(()=>{if(g('ec'))render(1)});
   const runGen=()=>{const t=g('gt').value.trim();if(!t)return;snap();const r=gen(t,g('ga').value.trim(),g('gg').value,{mode:g('gc').value,a:g('c1').value,b:g('c2').value});objs=r.objs;bg='#000000';g('bgc').value=bg;sel=-1;ui();g('gn').textContent='ساختار: '+r.name};
   g('gb').onclick=runGen;['gg','gc','c1','c2'].forEach(id=>g(id).onchange=()=>{g('gcc').hidden=g('gc').value!=='custom';runGen()});
-  if(GL_START===-1){g('gt').value='Stop trying to impress.\nStart attracting.';runGen()}else setT(Math.max(0,GL_START||0));
+  if(!TPL.length)g('tp').hidden=true;
+  if(GL_START===-1||!TPL.length){g('gt').value='Stop trying to impress.\nStart attracting.';runGen()}else setT(Math.max(0,GL_START||0));
   hist=[];
 }
 
@@ -2238,40 +2185,36 @@ const ALT_ICON={
   apkpure:AI('#16a34a','<path d="M50 18c18 20 26 32 26 44a26 26 0 0 1-52 0c0-12 8-24 26-44z" fill="#fff"/><path d="M50 78V46M50 62c-8-2-12-8-12-14" stroke="#16a34a" stroke-width="5" stroke-linecap="round" fill="none"/>'),
   apkcombo:AI('#7c3aed','<rect x="34" y="20" width="32" height="26" rx="7" fill="#fff"/><rect x="16" y="52" width="32" height="26" rx="7" fill="#ddd6fe"/><rect x="52" y="52" width="32" height="26" rx="7" fill="#c4b5fd"/>'),
   evozi:AI('#0369a1','<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M42 58l-8 8a11 11 0 0 1-16-16l12-12a11 11 0 0 1 16 0"/><path d="M58 42l8-8a11 11 0 0 1 16 16L70 62a11 11 0 0 1-16 0"/><path d="M40 60l20-20" stroke="#7dd3fc"/></g>'),
-  bazaar:AI('#00a859','<path d="M20 34h60l-6-14H26z" fill="#fff"/><path d="M24 34v8a8 8 0 0 0 16 0 8 8 0 0 0 20 0 8 8 0 0 0 16 0v-8" fill="#bbf7d0"/><rect x="26" y="50" width="48" height="30" rx="4" fill="#fff"/><rect x="43" y="60" width="14" height="20" rx="2" fill="#00a859"/>'),
-  myket:AI('#2563eb','<path d="M26 38h48l-4 40H30z" fill="#fff"/><path d="M38 38v-6a12 12 0 0 1 24 0v6" stroke="#bfdbfe" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M40 54l10 10 10-10" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
   fdroid:AI('#1976d2','<path d="M26 60a24 24 0 0 1 48 0z" fill="#fff"/><circle cx="40" cy="52" r="3.5" fill="#1976d2"/><circle cx="60" cy="52" r="3.5" fill="#1976d2"/><path d="M34 30l6 8M66 30l-6 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="26" y="66" width="48" height="14" rx="5" fill="#bbdefb"/>'),
   obtainium:AI('#5b21b6','<path d="M28 24v28a22 22 0 0 0 44 0V24" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="butt"/><rect x="22" y="22" width="12" height="14" fill="#ef4444"/><rect x="66" y="22" width="12" height="14" fill="#38bdf8"/><rect x="40" y="66" width="20" height="16" rx="3" fill="#ddd6fe"/>'),
   apps:AI('#455a64','<rect x="20" y="20" width="26" height="26" rx="7" fill="#fff"/><rect x="54" y="20" width="26" height="26" rx="7" fill="#80deea"/><rect x="20" y="54" width="26" height="26" rx="7" fill="#a5d6a7"/><path d="M67 54v18M58 64l9 9 9-9" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
 };
 TILE_SVG.apps=ALT_ICON.apps;
 const YT_ALTS=[
- {k:'seal',n:'Seal',p:'اندروید',d:'رابط ساده و متن‌باز روی yt-dlp؛ پلی‌لیست، زیرنویس و صدا. ',u:'https://github.com/JunkFood02/Seal'},
- {k:'ytdlnis',n:'YTDLnis',p:'اندروید',d:'نزدیک‌ترین جایگزین Seal، با صف و زمان‌بندی دانلود.',u:'https://github.com/deniscerri/ytdlnis'},
+ {k:'seal',n:'Seal',p:'اندروید',d:'رابط ساده و متن‌باز روی yt-dlp؛ پلی‌لیست، زیرنویس و صدا. ',u:'https://f-droid.org/packages/com.junkfood.seal/'},
+ {k:'ytdlnis',n:'YTDLnis',p:'اندروید',d:'نزدیک‌ترین جایگزین Seal، با صف و زمان‌بندی دانلود.',u:'https://f-droid.org/packages/com.deniscerri.ytdl/'},
  {k:'newpipe',n:'NewPipe',p:'اندروید',d:'مرورگر و دانلودر مستقل، بدون حساب گوگل و بدون وابستگی به yt-dlp.',u:'https://newpipe.net'},
  {k:'termux',n:'Termux',p:'اندروید',d:'ترمینال روی گوشی؛ با نصب yt-dlp بیشترین کنترل را می‌دهد.',u:'https://termux.dev'},
- {k:'ytdlp',n:'yt-dlp',p:'همه‌جا',d:'موتور اصلی که بیشتر ابزارها رویش ساخته شده‌اند. خط فرمان.',u:'https://github.com/yt-dlp/yt-dlp'},
+ {k:'ytdlp',n:'yt-dlp',p:'همه‌جا',d:'موتور اصلی که بیشتر ابزارها رویش ساخته شده‌اند. خط فرمان.',u:'https://github.com/yt-dlp/yt-dlp/releases/latest'},
  {k:'cobalt',n:'cobalt',p:'وب',d:'سرویس وب ساده؛ قابل نصب روی سرور خودتان.',u:'https://cobalt.tools'},
- {k:'ovd',n:'Open Video Downloader',p:'ویندوز و مک',d:'رابط گرافیکی دسکتاپ روی yt-dlp.',u:'https://github.com/jely2002/youtube-dl-gui'},
- {k:'tartube',n:'Tartube',p:'دسکتاپ',d:'مدیریت کتابخانه‌ی ویدئوها و کانال‌ها.',u:'https://github.com/axcore/tartube'}
+ {k:'ovd',n:'Open Video Downloader',p:'ویندوز و مک',d:'رابط گرافیکی دسکتاپ روی yt-dlp.',u:'https://jely2002.github.io/youtube-dl-gui/'},
+ {k:'tartube',n:'Tartube',p:'دسکتاپ',d:'مدیریت کتابخانه‌ی ویدئوها و کانال‌ها.',u:'https://tartube.sourceforge.io/'}
 ];
 const APP_SRCS=[
  {k:'aurora',n:'Aurora Store',p:'اندروید',d:'کلاینت متن‌باز Google Play. خودش اپ است و لینک لازم ندارد.',u:'https://auroraoss.com'},
  {k:'apkmirror',n:'APKMirror',p:'وب',d:'نسخه‌های اصلی امضادار؛ امضا قابل‌مقایسه با نسخه‌ی رسمی است.',u:'https://www.apkmirror.com',deep:p=>`https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=${encodeURIComponent(p)}`},
  {k:'fdroid',n:'F-Droid',p:'اندروید',d:'فروشگاه برنامه‌های متن‌باز.',u:'https://f-droid.org',deep:p=>`https://f-droid.org/packages/${encodeURIComponent(p)}/`},
- {k:'obtainium',n:'Obtainium',p:'اندروید',d:'نسخه‌های جدید را مستقیم از GitHub و منبع خود برنامه می‌گیرد.',u:'https://github.com/ImranR98/Obtainium'},
- {k:'bazaar',n:'کافه‌بازار',p:'وب و اندروید',d:'فروشگاه ایرانی؛ بسیاری از برنامه‌ها آنجا هستند.',u:'https://cafebazaar.ir',deep:p=>`https://cafebazaar.ir/app/${encodeURIComponent(p)}`},
- {k:'myket',n:'مایکت',p:'وب و اندروید',d:'فروشگاه ایرانی دیگر.',u:'https://myket.ir',deep:p=>`https://myket.ir/app/${encodeURIComponent(p)}`},
+ {k:'obtainium',n:'Obtainium',p:'اندروید',d:'نسخه‌های جدید را مستقیم از منبع خود برنامه می‌گیرد؛ اگر نصب باشد، لینک «این برنامه» آن را مستقیم در Obtainium اضافه می‌کند.',u:'https://f-droid.org/packages/dev.imranr.obtainium.fdroid/',deep:p=>`obtainium://add/https://play.google.com/store/apps/details?id=${encodeURIComponent(p)}`},
  {k:'uptodown',n:'Uptodown',p:'وب',d:'فروشگاه جایگزین با نسخه‌های قدیمی و جدید.',u:'https://en.uptodown.com'},
  {k:'apkpure',n:'APKPure',p:'وب',d:'فروشگاه جایگزین؛ منبع را قبل از نصب بسنجید.',u:'https://apkpure.com'},
- {k:'apkcombo',n:'APKCombo',p:'وب',d:'لینک Google Play را می‌گیرد و فایل می‌دهد.',u:'https://apkcombo.com'},
- {k:'evozi',n:'Evozi APK Downloader',p:'وب',d:'لینک Google Play را می‌گیرد. ممکن است گاهی کار نکند.',u:'https://apps.evozi.com/apk-downloader/'}
+ {k:'apkcombo',n:'APKCombo',p:'وب',d:'لینک Google Play را می‌گیرد و فایل می‌دهد.',u:'https://apkcombo.com/apk-downloader/'},
+ {k:'evozi',n:'Evozi APK Downloader',p:'وب',d:'لینک Google Play را می‌گیرد. ممکن است گاهی کار نکند.',u:'https://apps.evozi.com/apk-downloader/',deep:p=>`https://apps.evozi.com/apk-downloader/?id=${encodeURIComponent(p)}`}
 ];
 const ALT_CSS=`<style>.alts{margin-top:26px}.alts h2{font-size:20px;margin:0 0 4px}.alts .lead{color:var(--muted);margin:0 0 12px}.alt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:8px 0}.alt .ai{width:52px;height:52px;flex:none}.alt .ab{flex:1;min-width:0}.alt strong{display:block}.alt p{margin:2px 0;color:var(--muted);font-size:14px;line-height:1.7}.alt .pl{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 9px;color:var(--muted);margin-inline-end:6px}.alt .ar{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.alt .ar a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:2px 12px;color:var(--ink)}.alt .ar a.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}.altnote{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.8}.pkg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.pkg code{direction:ltr;unicode-bidi:isolate;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 10px}</style>`;
 function altCards(list,pkg){
   return list.map(a=>{
     const deep=pkg&&a.deep?`<a class="pri" target="_blank" rel="noopener noreferrer" href="${a.deep(pkg)}">این برنامه در ${a.n}</a>`:'';
-    return `<div class="alt"><span class="ai">${ALT_ICON[a.k]}</span><div class="ab"><strong>${a.n}</strong><span class="pl">${a.p}</span><p>${a.d}</p><div class="ar">${deep}<a target="_blank" rel="noopener noreferrer" href="${a.u}">صفحه‌ی رسمی</a></div></div></div>`}).join('');
+    return `<div class="alt"><span class="ai">${ALT_ICON[a.k]}</span><div class="ab"><strong>${a.n}</strong><span class="pl">${a.p}</span><p>${a.d}</p><div class="ar">${deep}<a target="_blank" rel="noopener noreferrer" href="${a.u}">صفحه‌ی دانلود</a></div></div></div>`}).join('');
 }
 const youtube0=youtube;
 function youtubeAlt(){
