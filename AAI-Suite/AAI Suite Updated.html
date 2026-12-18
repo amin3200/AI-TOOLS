@@ -375,8 +375,9 @@ function home(){
       <a class="tile" href="#compare">${TILE_SVG.compare}<strong>مقایسه‌ی پیش‌بینی‌ها</strong><span>چند مدل و MET Norway کنار هم، با ارزیابی دقت</span></a>
       <a class="tile" href="#ocr">${TILE_SVG.ocr}<strong>AAI OCR</strong><span>خواندن متن از عکس و PDF اسکن‌شده</span></a>
       <a class="tile" href="#post">${TILE_SVG.post}<strong>AAI Post <small>پست اینستاگرام</small></strong><span>ساخت پست نقل‌قول فارسی و انگلیسی با قاب ثابت، حباب، گل و موج</span></a>
-      <a class="tile soon" aria-disabled="true">${TILE_SVG.youtube}<strong>AAI YouTube Downloader</strong><span>دانلود ویدئو، موسیقی و زیرنویس از یوتیوب</span><em class="badge">به‌زودی</em></a>
+      <a class="tile" href="#youtube">${TILE_SVG.youtube}<strong>AAI YouTube Downloader</strong><span>دانلود ویدئو، موسیقی و زیرنویس؛ با فهرست جایگزین‌ها</span></a>
       <a class="tile soon" href="#table">${TILE_SVG.table}<strong>PDF به جدول</strong><span>استخراج جدول از اسکن و خروجی اکسل</span><em class="badge">به‌زودی</em></a>
+      <a class="tile" href="#apps">${TILE_SVG.apps}<strong>دانلود برنامه</strong><span>منبع‌های جایگزین Google Play؛ با لینک یا نام بسته</span></a>
     </div>
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>`;
@@ -1831,7 +1832,7 @@ function youtube(){
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>خروجی<select id="ytType"><option value="video">ویدئو MP4</option><option value="audio">صدا MP3</option><option value="fa">زیرنویس فارسی</option><option value="en">زیرنویس انگلیسی</option></select></label><label id="ytLimit">حداکثر کیفیت<select dir="ltr">${[2160,1440,1080,720,480,360].map(n=>`<option value="${n}" ${n===1080?'selected':''}>${n}p</option>`).join('')}</select></label></div>
   <button class="btn">↓ آماده‌سازی دانلود</button><small role="status"></small><a hidden download>ذخیره فایل</a></form><p><a class="btn" href="#home">بازگشت به ابزارها</a></p></section>`;
   const f=$('#yt form'),input=f.querySelector('input'),img=f.querySelector('img'),kind=$('#ytType'),limit=$('#ytLimit'),msg=f.querySelector('small'),btn=f.querySelector('button'),save=f.querySelector('a');
-  const hint='برای دانلود، Start.cmd را در ویندوز اجرا کنید و آدرس نمایش‌داده‌شده را روی گوشی یا کامپیوتر باز کنید.';
+  const hint='برای دانلود، Start.cmd را در ویندوز اجرا کنید. برای استفاده از گوشی در همان Wi-Fi، آن را با گزینه‌ی ‎--lan‎ اجرا کنید: Start.cmd --lan';
   let ready=false,id='';msg.textContent=hint;
   if(/^https?:$/.test(location.protocol))fetch('/api/ready').then(r=>r.text()).then(t=>{if(t==='AAI-YT'){ready=true;msg.textContent='موتور متصل است • زیرنویس در صورت موجود بودن با فرمت SRT ذخیره می‌شود.'}}).catch(()=>{});
   input.oninput=()=>{id='';img.hidden=true;save.hidden=true;try{const u=new URL(input.value.trim()),host=u.hostname.replace(/^(www|m|music)\./,''),p=u.pathname.split('/');const v=host==='youtu.be'?p[1]:host==='youtube.com'?(p[1]==='watch'?u.searchParams.get('v'):['shorts','embed','live'].includes(p[1])?p[2]:''):'';if(v&&/^[\w-]{11}$/.test(v)){id=v;img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';img.hidden=false}}catch{}};
@@ -1978,8 +1979,92 @@ function draw(){
   chips();draw();loadFonts();
 }
 
-const VIEWS={youtube,home,weather,marine,window:opwin,trail,compare,backtest,ocr,table,post:postTool};
-const NAMES={youtube:'YouTube',home:'',weather:'Weather',marine:'Marine',trail:'Breadcrumbs',window:'Window',compare:'مقایسه',backtest:'ارزیابی',ocr:'OCR',table:'جدول',post:'Post'};
+/* ===== جایگزین‌های بیرونی: یوتیوب و دانلود برنامه ===== */
+const AI=(bg,body)=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="${bg}"/>${body}</svg>`;
+const W_='stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const ALT_ICON={
+  seal:AI('#2a9d8f','<ellipse cx="50" cy="56" rx="30" ry="25" fill="#eceff1"/><circle cx="38" cy="48" r="4.5" fill="#263238"/><circle cx="62" cy="48" r="4.5" fill="#263238"/><ellipse cx="50" cy="58" rx="8" ry="5.5" fill="#37474f"/><g stroke="#90a4ae" stroke-width="2.5" stroke-linecap="round"><path d="M40 63h-16M40 68l-14 4M60 63h16M60 68l14 4"/></g><path d="M50 63v6" stroke="#37474f" stroke-width="3"/>'),
+  ytdlnis:AI('#e94560',`<path d="M50 20v38M33 44l17 17 17-17M28 78h44" ${W_}/>`),
+  newpipe:AI('#cd201f',`<path d="M26 32h30a16 16 0 0 1 16 16v28" stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"/><rect x="18" y="24" width="12" height="16" rx="3" fill="#fff"/><rect x="64" y="72" width="16" height="12" rx="3" fill="#fff"/><path d="M46 44l14 9-14 9z" fill="#cd201f"/>`),
+  termux:AI('#14181d','<path d="M26 36l20 16-20 16" stroke="#7ee787" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M52 70h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'),
+  ytdlp:AI('#111827','<text x="50" y="58" text-anchor="middle" font-family="monospace" font-weight="700" font-size="29" fill="#fff">dlp</text><path d="M32 74h36" stroke="#f43f5e" stroke-width="6" stroke-linecap="round"/><path d="M42 24v12M50 24v12M58 24v12" stroke="#a1a1aa" stroke-width="3" stroke-linecap="round"/>'),
+  cobalt:AI('#1d4ed8','<path d="M50 20l26 15v30L50 80 24 65V35z" stroke="#fff" stroke-width="6" stroke-linejoin="round" fill="none"/><path d="M24 35l26 15 26-15M50 50v30" stroke="#93c5fd" stroke-width="4" stroke-linejoin="round" fill="none"/>'),
+  ovd:AI('#6d28d9','<rect x="18" y="26" width="64" height="48" rx="8" fill="#fff"/><rect x="18" y="26" width="64" height="12" rx="6" fill="#c4b5fd"/><path d="M50 44v18M42 55l8 8 8-8" stroke="#6d28d9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'),
+  tartube:AI('#0f766e','<g transform="rotate(35 50 50)"><rect x="40" y="16" width="20" height="68" rx="10" fill="#e6fffa"/><rect x="40" y="48" width="20" height="36" rx="10" fill="#34d399"/><rect x="36" y="14" width="28" height="7" rx="3.5" fill="#fff"/></g>'),
+  aurora:AI('#0b1b3a','<g fill="none" stroke-linecap="round" stroke-width="7"><path d="M14 60c14-30 28 10 42-18s22-6 30-14" stroke="#34d399"/><path d="M14 74c14-30 28 10 42-18s22-6 30-14" stroke="#22d3ee" opacity=".85"/><path d="M14 88c14-30 28 10 42-18s22-6 30-14" stroke="#a78bfa" opacity=".8"/></g><circle cx="76" cy="24" r="4" fill="#fff"/><circle cx="30" cy="28" r="2.5" fill="#fff"/>'),
+  apkmirror:AI('#ea580c','<ellipse cx="50" cy="44" rx="24" ry="28" fill="#fff7ed"/><path d="M36 30c4-6 10-9 16-9" stroke="#fdba74" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M42 72h16l6 12H36z" fill="#fff"/><path d="M38 36l6 18" stroke="#fed7aa" stroke-width="3" stroke-linecap="round"/>'),
+  uptodown:AI('#0ea5e9','<path d="M36 78V28M24 40l12-12 12 12" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M64 22v50M52 60l12 12 12-12" stroke="#bae6fd" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'),
+  apkpure:AI('#16a34a','<path d="M50 18c18 20 26 32 26 44a26 26 0 0 1-52 0c0-12 8-24 26-44z" fill="#fff"/><path d="M50 78V46M50 62c-8-2-12-8-12-14" stroke="#16a34a" stroke-width="5" stroke-linecap="round" fill="none"/>'),
+  apkcombo:AI('#7c3aed','<rect x="34" y="20" width="32" height="26" rx="7" fill="#fff"/><rect x="16" y="52" width="32" height="26" rx="7" fill="#ddd6fe"/><rect x="52" y="52" width="32" height="26" rx="7" fill="#c4b5fd"/>'),
+  evozi:AI('#0369a1','<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M42 58l-8 8a11 11 0 0 1-16-16l12-12a11 11 0 0 1 16 0"/><path d="M58 42l8-8a11 11 0 0 1 16 16L70 62a11 11 0 0 1-16 0"/><path d="M40 60l20-20" stroke="#7dd3fc"/></g>'),
+  bazaar:AI('#00a859','<path d="M20 34h60l-6-14H26z" fill="#fff"/><path d="M24 34v8a8 8 0 0 0 16 0 8 8 0 0 0 20 0 8 8 0 0 0 16 0v-8" fill="#bbf7d0"/><rect x="26" y="50" width="48" height="30" rx="4" fill="#fff"/><rect x="43" y="60" width="14" height="20" rx="2" fill="#00a859"/>'),
+  myket:AI('#2563eb','<path d="M26 38h48l-4 40H30z" fill="#fff"/><path d="M38 38v-6a12 12 0 0 1 24 0v6" stroke="#bfdbfe" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M40 54l10 10 10-10" stroke="#2563eb" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+  fdroid:AI('#1976d2','<path d="M26 60a24 24 0 0 1 48 0z" fill="#fff"/><circle cx="40" cy="52" r="3.5" fill="#1976d2"/><circle cx="60" cy="52" r="3.5" fill="#1976d2"/><path d="M34 30l6 8M66 30l-6 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="26" y="66" width="48" height="14" rx="5" fill="#bbdefb"/>'),
+  obtainium:AI('#5b21b6','<path d="M28 24v28a22 22 0 0 0 44 0V24" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="butt"/><rect x="22" y="22" width="12" height="14" fill="#ef4444"/><rect x="66" y="22" width="12" height="14" fill="#38bdf8"/><rect x="40" y="66" width="20" height="16" rx="3" fill="#ddd6fe"/>'),
+  apps:AI('#455a64','<rect x="20" y="20" width="26" height="26" rx="7" fill="#fff"/><rect x="54" y="20" width="26" height="26" rx="7" fill="#80deea"/><rect x="20" y="54" width="26" height="26" rx="7" fill="#a5d6a7"/><path d="M67 54v18M58 64l9 9 9-9" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+};
+TILE_SVG.apps=ALT_ICON.apps;
+const YT_ALTS=[
+ {k:'seal',n:'Seal',p:'اندروید',d:'رابط ساده و متن‌باز روی yt-dlp؛ پلی‌لیست، زیرنویس و صدا. ',u:'https://github.com/JunkFood02/Seal'},
+ {k:'ytdlnis',n:'YTDLnis',p:'اندروید',d:'نزدیک‌ترین جایگزین Seal، با صف و زمان‌بندی دانلود.',u:'https://github.com/deniscerri/ytdlnis'},
+ {k:'newpipe',n:'NewPipe',p:'اندروید',d:'مرورگر و دانلودر مستقل، بدون حساب گوگل و بدون وابستگی به yt-dlp.',u:'https://newpipe.net'},
+ {k:'termux',n:'Termux',p:'اندروید',d:'ترمینال روی گوشی؛ با نصب yt-dlp بیشترین کنترل را می‌دهد.',u:'https://termux.dev'},
+ {k:'ytdlp',n:'yt-dlp',p:'همه‌جا',d:'موتور اصلی که بیشتر ابزارها رویش ساخته شده‌اند. خط فرمان.',u:'https://github.com/yt-dlp/yt-dlp'},
+ {k:'cobalt',n:'cobalt',p:'وب',d:'سرویس وب ساده؛ قابل نصب روی سرور خودتان.',u:'https://cobalt.tools'},
+ {k:'ovd',n:'Open Video Downloader',p:'ویندوز و مک',d:'رابط گرافیکی دسکتاپ روی yt-dlp.',u:'https://github.com/jely2002/youtube-dl-gui'},
+ {k:'tartube',n:'Tartube',p:'دسکتاپ',d:'مدیریت کتابخانه‌ی ویدئوها و کانال‌ها.',u:'https://github.com/axcore/tartube'}
+];
+const APP_SRCS=[
+ {k:'aurora',n:'Aurora Store',p:'اندروید',d:'کلاینت متن‌باز Google Play. خودش اپ است و لینک لازم ندارد.',u:'https://auroraoss.com'},
+ {k:'apkmirror',n:'APKMirror',p:'وب',d:'نسخه‌های اصلی امضادار؛ امضا قابل‌مقایسه با نسخه‌ی رسمی است.',u:'https://www.apkmirror.com',deep:p=>`https://www.apkmirror.com/?post_type=app_release&searchtype=apk&s=${encodeURIComponent(p)}`},
+ {k:'fdroid',n:'F-Droid',p:'اندروید',d:'فروشگاه برنامه‌های متن‌باز.',u:'https://f-droid.org',deep:p=>`https://f-droid.org/packages/${encodeURIComponent(p)}/`},
+ {k:'obtainium',n:'Obtainium',p:'اندروید',d:'نسخه‌های جدید را مستقیم از GitHub و منبع خود برنامه می‌گیرد.',u:'https://github.com/ImranR98/Obtainium'},
+ {k:'bazaar',n:'کافه‌بازار',p:'وب و اندروید',d:'فروشگاه ایرانی؛ بسیاری از برنامه‌ها آنجا هستند.',u:'https://cafebazaar.ir',deep:p=>`https://cafebazaar.ir/app/${encodeURIComponent(p)}`},
+ {k:'myket',n:'مایکت',p:'وب و اندروید',d:'فروشگاه ایرانی دیگر.',u:'https://myket.ir',deep:p=>`https://myket.ir/app/${encodeURIComponent(p)}`},
+ {k:'uptodown',n:'Uptodown',p:'وب',d:'فروشگاه جایگزین با نسخه‌های قدیمی و جدید.',u:'https://en.uptodown.com'},
+ {k:'apkpure',n:'APKPure',p:'وب',d:'فروشگاه جایگزین؛ منبع را قبل از نصب بسنجید.',u:'https://apkpure.com'},
+ {k:'apkcombo',n:'APKCombo',p:'وب',d:'لینک Google Play را می‌گیرد و فایل می‌دهد.',u:'https://apkcombo.com'},
+ {k:'evozi',n:'Evozi APK Downloader',p:'وب',d:'لینک Google Play را می‌گیرد. ممکن است گاهی کار نکند.',u:'https://apps.evozi.com/apk-downloader/'}
+];
+const ALT_CSS=`<style>.alts{margin-top:26px}.alts h2{font-size:20px;margin:0 0 4px}.alts .lead{color:var(--muted);margin:0 0 12px}.alt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:8px 0}.alt .ai{width:52px;height:52px;flex:none}.alt .ab{flex:1;min-width:0}.alt strong{display:block}.alt p{margin:2px 0;color:var(--muted);font-size:14px;line-height:1.7}.alt .pl{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 9px;color:var(--muted);margin-inline-end:6px}.alt .ar{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.alt .ar a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:2px 12px;color:var(--ink)}.alt .ar a.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}.altnote{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.8}.pkg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.pkg code{direction:ltr;unicode-bidi:isolate;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 10px}</style>`;
+function altCards(list,pkg){
+  return list.map(a=>{
+    const deep=pkg&&a.deep?`<a class="pri" target="_blank" rel="noopener noreferrer" href="${a.deep(pkg)}">این برنامه در ${a.n}</a>`:'';
+    return `<div class="alt"><span class="ai">${ALT_ICON[a.k]}</span><div class="ab"><strong>${a.n}</strong><span class="pl">${a.p}</span><p>${a.d}</p><div class="ar">${deep}<a target="_blank" rel="noopener noreferrer" href="${a.u}">صفحه‌ی رسمی</a></div></div></div>`}).join('');
+}
+const youtube0=youtube;
+function youtubeAlt(){
+  youtube0();
+  const host=$('#yt');
+  host.insertAdjacentHTML('beforeend',ALT_CSS+`<div class="alts"><h2>اگر موتور کار نکرد</h2><p class="lead">یوتیوب مرتب روش‌هایش را عوض می‌کند و ابزارهای مبتنی بر yt-dlp گاهی باید به‌روز شوند. این‌ها جایگزین‌های بیرونی هستند.</p>
+  <button class="btn" id="ytShare" type="button">ارسال لینک ویدئو به یک اپ دانلودر</button><div id="ytAlts">${altCards(YT_ALTS)}</div>
+  <p class="altnote">فقط محتوایی را دانلود کنید که حق استفاده‌اش را دارید. دانلود از یوتیوب با شرایط استفاده‌ی خود یوتیوب هم‌خوان نیست.</p></div>`);
+  const sh=$('#ytShare'),inp=host.querySelector('form input');
+  sh.onclick=async()=>{const u=inp.value.trim();if(!/^https?:\/\//.test(u)){inp.focus();return}
+    if(navigator.share){try{await navigator.share({text:u,url:u})}catch{}}else{try{await navigator.clipboard.writeText(u);sh.textContent='لینک کپی شد'}catch{sh.textContent='اشتراک‌گذاری در این مرورگر ممکن نیست'}}};
+  /* جابه‌جایی دکمه‌ی بازگشت به پایین صفحه */
+  const back=host.querySelector('a.btn[href="#home"]');if(back)host.appendChild(back.parentElement);
+}
+function appsView(){
+  $('#view').innerHTML=ALT_CSS+`<section id="apps" style="max-width:680px;margin:auto"><h1 style="display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(17px,4vw,26px)"><span style="width:46px">${TILE_SVG.apps}</span>دانلود برنامه</h1>
+  <p class="lead" style="text-align:center;color:var(--muted)">لینک Google Play یا نام بسته را بچسبانید و منبع مناسب را انتخاب کنید.</p>
+  <label style="display:grid;gap:6px">لینک Google Play یا نام بسته<input id="apkIn" dir="ltr" placeholder="https://play.google.com/store/apps/details?id=…" style="width:100%;box-sizing:border-box;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px"></label>
+  <div class="pkg" id="pkgBox" hidden></div>
+  <div id="apkList">${altCards(APP_SRCS)}</div>
+  <p class="altnote">برنامه‌ی رایگان را از منبعی بگیرید که می‌شناسید و بعد از نصب مجوزها را ببینید. این صفحه فقط مسیر را نشان می‌دهد و خودش فایلی دانلود نمی‌کند. برنامه ممکن است در همه‌ی منبع‌ها نباشد. دور زدن پرداخت برنامه‌های پولی توصیه نمی‌شود.</p>
+  <p><a class="btn" href="#home">بازگشت به ابزارها</a></p></section>`;
+  const inp=$('#apkIn'),box=$('#pkgBox'),list=$('#apkList');
+  inp.oninput=()=>{const v=inp.value.trim();let p='';
+    try{const u=new URL(v);p=u.searchParams.get('id')||''}catch{if(/^[a-zA-Z][\w]*(\.[a-zA-Z_][\w]*)+$/.test(v))p=v}
+    if(!/^[a-zA-Z][\w]*(\.[a-zA-Z_][\w]*)+$/.test(p))p='';
+    list.innerHTML=altCards(APP_SRCS,p);
+    if(p){box.hidden=false;box.innerHTML=`<span>بسته:</span><code>${esc(p)}</code><button class="btn" type="button" id="cpk">کپی</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=${encodeURIComponent(p)}">Google Play</a>`;
+      $('#cpk').onclick=async e=>{try{await navigator.clipboard.writeText(p);e.target.textContent='کپی شد'}catch{}}}
+    else box.hidden=true};
+}
+
+const VIEWS={youtube:youtubeAlt,apps:appsView,home,weather,marine,window:opwin,trail,compare,backtest,ocr,table,post:postTool};
+const NAMES={apps:'دانلود برنامه',youtube:'YouTube',home:'',weather:'Weather',marine:'Marine',trail:'Breadcrumbs',window:'Window',compare:'مقایسه',backtest:'ارزیابی',ocr:'OCR',table:'جدول',post:'Post'};
 /* ======================= موتور گزارش AAI =======================
    اصل کار: گزارش از روی «داده» ساخته می‌شود، نه از روی عکس یا چاپ صفحه.
    هر کیت یک REPORTER ثبت می‌کند که مدل گزارش (عنوان، مشخصات، بلوک‌ها) را برمی‌گرداند.

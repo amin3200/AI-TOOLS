@@ -7,7 +7,7 @@ where ffmpeg || goto missing
 where deno || goto missing
 if not exist .venv\Scripts\python.exe python -m venv .venv
 .venv\Scripts\python.exe -m pip install -U "yt-dlp[default]"
-.venv\Scripts\python.exe server.py
+.venv\Scripts\python.exe server.py %*
 pause
 exit /b
 :missing
