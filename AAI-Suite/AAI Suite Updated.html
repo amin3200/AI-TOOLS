@@ -1841,7 +1841,7 @@ function youtube(){
   try{const r=await fetch('/api/download',{method:'POST',headers:{'X-AAI':'1'},body:JSON.stringify({id,kind:kind.value,q:limit.querySelector('select').value})});if(!r.ok)throw Error();const path=await r.text();if(!/^\/file\/[a-f0-9]{32}$/.test(path))throw Error();save.href=path;save.hidden=false;msg.textContent='فایل آماده است. برای ذخیره روی دستگاه بزنید:'}catch{msg.textContent='دانلود نشد. اتصال، موجود بودن خروجی و پیام پنجره موتور را بررسی کنید.'}finally{lock(false)}};
 }
 
-const GL_NAMES=['تنها بودن', 'ملایم', 'شیشهٔ جلو', 'تجربه', 'گم\u200cشده/آموزش/اجرا', 'خواستنِ نتیجه', 'حلقهٔ تکرار', 'خندق نیست', 'باور', 'آینه', 'سلامتی', 'مسیر روزها', 'بهترین نسخه', 'سکوت', 'ناامیدی', 'دردناک است', 'مسیر پرسیدن', 'انضباط و پشیمانی', 'کاراکتر', 'جام\u200cها', 'انضباط ‑ پشیمانی', 'ایستگاه رادیو', 'مهربانی', 'درخت آدم\u200cها', 'موفقیت ترتیبی', 'تجملات زندگی', 'نقشه و فرمان', 'پل و فانوس', 'شانس و تمسخر', 'الهام', 'ظرفیت و تعهد', 'تکرار و ست'];let GL_START=0;
+let GL_START=0,GL_PACK='golimitless';
 function postTool(){
   const FONTS='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Lalezar&family=EB+Garamond:wght@500&family=Playfair+Display:wght@600&family=Cormorant+Garamond:wght@600&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@800&family=Roboto+Slab:wght@900&family=Courier+Prime&display=swap';
   if(!document.getElementById('postfonts')){const l=document.createElement('link');l.id='postfonts';l.rel='stylesheet';l.href=FONTS;document.head.appendChild(l)}
@@ -1853,8 +1853,7 @@ function postTool(){
     <div class="label">اسم حساب یا طرح آماده</div>
     <input id="acct" type="text" list="accts" dir="ltr" placeholder="raydalio"><datalist id="accts"></datalist>
     <div class="chips" id="pre"></div>
-    <div class="label">طرح golimitless (قابل جابجایی و ویرایش)</div>
-    <select id="gl"><option value="">انتخاب کنید…</option>${GL_NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select>
+    <div id="glbox" hidden><div class="label" id="gll"></div><select id="gl"></select></div>
     <div class="note" id="note" hidden></div>
     <div class="label">متن انگلیسی (در چیدمان «کلمهٔ بزرگ»: خط ۱ کوچک، خط ۲ وسط، خط ۳ درشت)</div>
     <textarea id="en" dir="ltr" style="${TA}">Your life is as good as
@@ -1971,21 +1970,22 @@ function draw(){
   let cur=-1;
   const nz=x=>x.toLowerCase().replace(/[@\s]/g,'');
   const chips=()=>{g('pre').innerHTML=PRE.map((q,i)=>`<button class="chip" aria-pressed="${i===cur}" data-i="${i}">${q.n}</button>`).join('')};
-  g('accts').innerHTML=PRE.filter(q=>q.al[0]).map(q=>`<option value="${q.al[0]}">`).join('');
+  g('accts').innerHTML=PRE.filter(q=>q.al[0]).map(q=>`<option value="${q.al[0]}">`).join('')+Object.values(editorPacks().packs).map(p=>`<option value="${p.al[0]}">`).join('');
   const note=t=>{const n=g('note');n.textContent=t||'';n.hidden=!t};
   function apply(i){const q=PRE[i],s=q.s;cur=i;['layout','motif','pal','theme','fen','ffa','head'].forEach(k=>{if(s[k]!==undefined)g(k).value=s[k]});g('caps').checked=!!s.caps;note(q.note);chips();draw();loadFonts()}
   g('pre').onclick=e=>{const b=e.target.closest('[data-i]');if(b)apply(+b.dataset.i)};
-  g('acct').oninput=()=>{const v=nz(g('acct').value);if(!v)return;const i=PRE.findIndex(q=>q.al.some(a=>nz(a)===v));if(i>=0)apply(i);else note('این حساب را ندارم؛ اسکرین‌شات یک پستش را بفرست تا طرحش اضافه شود.')};
+  const PK=editorPacks().packs;let curPack=null;
+  const showPack=k=>{curPack=k;g('glbox').hidden=!k;if(!k)return;g('gll').textContent='طرح‌های '+PK[k].label+' (قابل جابجایی و ویرایش)';g('gl').innerHTML='<option value="">انتخاب کنید…</option>'+PK[k].tpls.map((q,i)=>`<option value="${i}">${q.n}</option>`).join('')};
+  g('acct').oninput=()=>{const v=nz(g('acct').value);if(!v){showPack(null);return}const pk=Object.keys(PK).find(k=>PK[k].al.some(a=>nz(a)===v));if(pk){showPack(pk);note('');return}showPack(null);const i=PRE.findIndex(q=>q.al.some(a=>nz(a)===v));if(i>=0)apply(i);else note('این حساب را ندارم؛ اسکرین‌شات یک پستش را بفرست تا طرحش اضافه شود.')};
   ['fa','en','handle','ffa','fen','theme','pal','motif','layout','head','caps'].forEach(id=>g(id).addEventListener('input',()=>{draw();loadFonts()}));
   g('shuffle').onclick=()=>{seed++;draw()};
-  g('gl').onchange=()=>{if(g('gl').value!==''){GL_START=+g('gl').value;location.hash='#postedit'}};
+  g('gl').onchange=()=>{if(g('gl').value!==''){GL_START=+g('gl').value;GL_PACK=curPack;location.hash='#postedit'}};
   g('dl').onclick=()=>{cv.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='post.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);g('msg').textContent='ذخیره شد.'},'image/png')};
   chips();draw();loadFonts();
 }
 
 /* ===== AAI Post Editor: golimitless templates + draggable objects ===== */
-function postEditor(){
-  if(!document.getElementById('postfonts')){const l=document.createElement('link');l.id='postfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Inter:wght@400;500;700&display=swap';document.head.appendChild(l)}
+function editorPacks(){
   const W=1080,H=1350,GR='#22e07a',RD='#ff3b30',WH='#ffffff',DM='#8a8a8a';
   const C=(cx,cy,r)=>`M${cx+r} ${cy}a${r} ${r} 0 1 0 ${-2*r} 0a${r} ${r} 0 1 0 ${2*r} 0`;
   const IC={
@@ -2073,6 +2073,13 @@ function postEditor(){
     {n:'ظرفیت و تعهد',f:()=>[P(0,330,W,740,[[0,.85],[.25,.85],[.65,.4],[.85,.35],[1,.1]],WH,5),O(480,450,90,90,RD,1),I('person',390,520,100,WH),T(210,380,"Just because you CAN\nhandle something,\ndoesn't mean you\nSHOULD handle it",32),T(W/2,1190,'Capacity does not mean obligation',36),T(W/2,1250,'Cory Muscara',26,DM),brand(1310)]},
     {n:'تکرار و ست',f:()=>[I('dumbbell',100,430,330,RD),I('dumbbell',650,430,330,GR),T(250,800,'• 8 Reps\n• 1 Set\n• 1 Day',32,DM),T(800,800,'• 8 Reps\n• 3 Sets\n• 3 times a week\n• 2 Years',32,DM),T(W/2,1140,"It's not what we do once in a while that shapes our\nlives. It's what we do consistently.",34),T(W/2,1230,'Tony Robbins',26,DM),brand(1300)]}
   ];
+  /* رجیستری حساب‌ها: برای افزودن حساب تازه، یک ورودی دیگر به packs اضافه کن
+     {label:'نام نمایشی', al:['نام‌های قابل تایپ'], tpls:[ {n:'اسم طرح', f:()=>[اشیاء]} ]} */
+  return {W,H,GR,RD,WH,DM,IC,T,I,R,O,packs:{golimitless:{label:'golimitless',al:['golimitless','golimitlesss'],tpls:TPL}}};
+}
+function postEditor(){
+  if(!document.getElementById('postfonts')){const l=document.createElement('link');l.id='postfonts';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Inter:wght@400;500;700&display=swap';document.head.appendChild(l)}
+  const {W,H,GR,RD,WH,DM,IC,T,I,R,O,packs}=editorPacks();const PKG=packs[GL_PACK]||packs.golimitless,TPL=PKG.tpls;
   const IMG={};let objs=[],sel=-1,hist=[],fut=[],bg='#000000',drag=null,tplI=0,uid=1;
   $('#view').innerHTML=`<h1>AAI Post Editor</h1><p class="lead">طرح‌های golimitless: هر متن، آیکن، شکل و تصویر رو بکش، بزرگ/کوچک کن و ویرایش کن</p>
   <div class="row" style="gap:8px;align-items:center"><a class="btn" href="#post">← AAI Post</a><select id="tp" style="flex:1"></select></div>
