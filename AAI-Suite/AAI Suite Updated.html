@@ -593,21 +593,28 @@ function qCond(Q,i){
 function qRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function qT(c,t,x,y,s,col,w,al,dir){c.font=`${w||400} ${s}px ${QF}`;c.fillStyle=col;c.textAlign=al||'right';c.textBaseline='middle';c.direction=dir||'rtl';c.fillText(t,x,y)}
 function qList(cv,Q,S){
-  const n=Math.min(7,Q.T.length),H=170+n*190+30;cv.width=1080;cv.height=H;const c=cv.getContext('2d');
+  const n=Math.min(7,Q.T.length),ch=S?222:170,step=ch+20,H=170+n*step+30;cv.width=1080;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#fff';c.fillRect(0,0,1080,H);
   qT(c,`پیش‌بینی ${n} روزه هوای ${Q.city.name}`,1040,62,46,'#4285f4',600);
   qT(c,`به‌روزرسانی: ${qStamp()}`,1040,125,34,'#5f6368',400);
   for(let i=0;i<n;i++){
-    const y=170+i*190,dt=noonOf(Q.T[i]),cd=qCond(Q,i);
-    qRR(c,20,y+2,1040,170,30);c.fillStyle='#f8f9fb';c.fill();c.strokeStyle='#dadce0';c.lineWidth=2;c.stroke();
-    qRR(c,1044,y+2,16,170,8);c.fillStyle=cd[1];c.fill();
+    const y=170+i*step,dt=noonOf(Q.T[i]),cd=qCond(Q,i);
+    qRR(c,20,y+2,1040,ch,30);c.fillStyle='#f8f9fb';c.fill();c.strokeStyle='#dadce0';c.lineWidth=2;c.stroke();
+    qRR(c,1044,y+2,16,ch,8);c.fillStyle=cd[1];c.fill();
     qT(c,`${fWdL.format(dt)} ${fDmL.format(dt)}`,1015,y+42,38,'#202124');
     qT(c,`بیشینه: ${dg(Q.hi[i])}`,1015,y+95,36,'#ea4335');
     qT(c,`بارش: ${d1(Q.pr[i]||0)} میلی‌متر`,1015,y+145,36,'#4285f4');
     qT(c,cd[0],520,y+42,38,cd[1]);
     qT(c,`کمینه: ${dg(Q.lo[i])}`,520,y+95,36,'#4285f4');
     qT(c,`باد: ${d1(Q.wd[i])} کیلومتر بر ساعت`,520,y+145,36,'#202124');
-    if(S&&S[i]){const L=QLV[S[i].lvl];c.beginPath();c.arc(58,y+42,8,0,7);c.fillStyle=L[1];c.fill();qT(c,L[0],78,y+42,28,L[1],400,'left');if(S[i].p!=null)qT(c,`${Math.round(S[i].p*100)}% بارش`,50,y+95,30,'#4285f4',400,'left')}
+    if(S){
+      const e=S[i],fy=y+198;
+      c.beginPath();c.moveTo(50,y+176);c.lineTo(1030,y+176);c.strokeStyle='#e3e6ea';c.lineWidth=2;c.stroke();
+      if(e){
+        const L=QLV[e.lvl];qT(c,L[0],985,fy,28,L[1]);c.beginPath();c.arc(1003,fy,8,0,7);c.fillStyle=L[1];c.fill();
+        if(e.p!=null){const pc=Math.round(e.p*100);qT(c,`احتمال بارش: ${pc} درصد`,520,fy,28,'#4285f4');qRR(c,60,fy-6,130,12,6);c.fillStyle='#dbe7fb';c.fill();if(pc>0){qRR(c,60,fy-6,Math.max(12,130*pc/100),12,6);c.fillStyle='#4285f4';c.fill()}}
+      }else qT(c,'داده‌ی کافی برای اطمینان نیست',985,fy,26,'#9aa0a6');
+    }
   }
 }
 function qCurvePath(c,P,move){
