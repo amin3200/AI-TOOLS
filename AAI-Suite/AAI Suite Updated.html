@@ -514,7 +514,14 @@ function weather(){
           <div class="dx"><div class="dm"><span>${wmo(wc[i])[1]}</span><span>بارش ${mm1(rain)} میلی‌متر</span><span>باد تا ${fa(Math.round(wd[i]||0))} km/h</span></div>
             ${rainSum(dh)}${stripHtml(dh)}</div></div>`}).join('');
       WS={city:{...city},model,mname,days,T,hi,lo,wc,pr,wd,HRS,ci,j,issued:Date.now()};
-      wx.innerHTML=`<div class="wpanel">${head}<h3 class="ph">پیش‌بینی ${fa(T.length)} روزه</h3><div class="dlist">${rows}</div></div><div class="foot">Weather data by Open-Meteo.com</div>`;
+      wx.innerHTML=`<div class="wpanel">${head}<h3 class="ph">پیش‌بینی ${fa(T.length)} روزه</h3><div class="dlist">${rows}</div></div>
+        <div class="wpanel" id="qv"><h3 class="ph">نمای هفتگی سریع</h3>
+          <div class="chips" id="qtab"><button class="chip" aria-pressed="true" data-q="list">فهرست هفتگی</button><button class="chip" aria-pressed="false" data-q="curve">منحنی دما</button></div>
+          <canvas id="qc" width="1080" height="600" style="width:100%;height:auto;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:#fff"></canvas>
+          <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
+          <div class="note" id="qnote">در حال آماده‌سازی…</div></div>
+        <div class="foot">Weather data by Open-Meteo.com</div>`;
+      quickViews($('#qv'),{...city},model);
     }catch(err){
       if(my!==seq)return;
       wx.innerHTML=`<div class="msg err" style="margin-top:16px">دریافت پیش‌بینی ناموفق بود (${esc(err.message)}). اینترنت را بررسی و دوباره تلاش کنید.<p><button class="btn" id="retry">تلاش دوباره</button></p></div>`;
@@ -522,6 +529,147 @@ function weather(){
     }
   }
   load();
+}
+
+/* ---------- نمای هفتگی سریع (قابل ذخیره به‌صورت تصویر) ---------- */
+const QM=['ecmwf_ifs025','gfs_seamless','icon_seamless','gem_seamless'];
+const QF='Vazirmatn,Tahoma,sans-serif';
+const fWdL=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{weekday:'long'}),fDmL=new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{day:'numeric',month:'long'});
+const QLV=[['اطمینان کم','#ea4335'],['اطمینان متوسط','#e8a500'],['اطمینان بالا','#34a853']];
+const d1=v=>v==null?'—':(Math.round(v*10)/10).toFixed(1);
+const dg=v=>v==null?'—':Math.round(v*10)/10<0?`${d1(-v)}° زیر صفر`:`${d1(v)}°`;
+function qStamp(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+  const n=new Date();return `${p.year}/${p.month}/${p.day} - ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+async function qFetch(city,model){
+  const mk=pv=>new URLSearchParams({latitude:city.lat,longitude:city.lon,daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max'+(pv?',precipitation_probability_max':''),current:'temperature_2m,weather_code',timezone:'auto',forecast_days:8,models:model});
+  let r=await fetch('https://api.open-meteo.com/v1/forecast?'+mk(true));
+  if(!r.ok)r=await fetch('https://api.open-meteo.com/v1/forecast?'+mk(false));
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json(),d=j.daily||{},g=k=>pk(d,k,model)||[],c=j.current||{};
+  const Q={city:{...city},T:g('time'),hi:g('temperature_2m_max'),lo:g('temperature_2m_min'),wc:g('weather_code'),pr:g('precipitation_sum'),pp:g('precipitation_probability_max'),wd:g('wind_speed_10m_max'),cur:{t:pk(c,'temperature_2m',model),wc:pk(c,'weather_code',model)}};
+  if(!Q.T.length||!Q.hi.some(v=>v!=null))throw new Error('این مدل داده ندارد');
+  return Q;
+}
+async function qSpread(city){
+  const p=new URLSearchParams({latitude:city.lat,longitude:city.lon,daily:'temperature_2m_max,precipitation_sum',timezone:'auto',forecast_days:8,models:QM.join(',')});
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?'+p);if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=(await r.json()).daily,out=[];
+  for(let i=0;i<d.time.length;i++){
+    const t=QM.map(m=>d['temperature_2m_max_'+m]&&d['temperature_2m_max_'+m][i]).filter(v=>v!=null),pr=QM.map(m=>d['precipitation_sum_'+m]&&d['precipitation_sum_'+m][i]).filter(v=>v!=null);
+    if(t.length<2){out.push(null);continue}
+    const lo=Math.min(...t),hi=Math.max(...t),sp=hi-lo,wet=pr.filter(v=>v>=1).length,dis=wet>0&&wet<pr.length;
+    out.push({lo,hi,sp,n:t.length,lvl:sp>5?0:(sp>2.5||dis)?1:2});
+  }
+  return out;
+}
+async function qEns(city){
+  const p=new URLSearchParams({latitude:city.lat,longitude:city.lon,hourly:'temperature_2m,precipitation',models:'ecmwf_ifs025,gfs025',forecast_days:8,timezone:'auto'});
+  const r=await fetch('https://ensemble-api.open-meteo.com/v1/ensemble?'+p);if(!r.ok)throw new Error('HTTP '+r.status);
+  const h=(await r.json()).hourly||{},tm=h.time||[];
+  const mem=v=>Object.keys(h).filter(k=>k===v||k.startsWith(v+'_')).map(k=>h[k]).filter(Array.isArray);
+  const MT=mem('temperature_2m'),MP=mem('precipitation');
+  if(!MT.length||!MP.length||!tm.length)throw new Error('بدون داده');
+  const q=(a,f)=>{const s=a.slice().sort((x,y)=>x-y),i=(s.length-1)*f,lo=Math.floor(i);return s[lo]+(s[Math.ceil(i)]-s[lo])*(i-lo)};
+  return [...new Set(tm.map(t=>t.slice(0,10)))].slice(0,8).map(d=>{
+    const idx=[];tm.forEach((t,i)=>{if(t.startsWith(d))idx.push(i)});
+    if(idx.length<20)return null;
+    const tx=MT.map(a=>Math.max(...idx.map(i=>a[i]).filter(v=>v!=null))).filter(isFinite),ps=MP.map(a=>idx.reduce((s,i)=>s+(a[i]||0),0));
+    if(tx.length<5)return null;
+    const lo=q(tx,.1),hi=q(tx,.9),sp=hi-lo,pr=ps.filter(v=>v>=0.2).length/ps.length;
+    return{lo,hi,med:q(tx,.5),sp,p:pr,n:tx.length,lvl:sp>6?0:(sp>3||(pr>0.25&&pr<0.75))?1:2};
+  });
+}
+function qCond(Q,i){
+  const hi=Q.hi[i],lo=Q.lo[i],pr=Q.pr[i]||0,k=wmo(Q.wc[i])[0];
+  if(k==='snow'||(pr>=0.5&&lo!=null&&lo<=1))return['برفی','#4285f4'];
+  if(pr>=1||k==='rain'||k==='thunder')return['بارشی','#4285f4'];
+  if(lo!=null&&lo<0)return['سرد و یخبندان','#4285f4'];
+  if(hi>=35)return['بسیار گرم','#ea4335'];
+  if(hi>=28)return['گرم','#e8a500'];
+  return['معتدل و خشک','#e8a500'];
+}
+function qRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function qT(c,t,x,y,s,col,w,al,dir){c.font=`${w||400} ${s}px ${QF}`;c.fillStyle=col;c.textAlign=al||'right';c.textBaseline='middle';c.direction=dir||'rtl';c.fillText(t,x,y)}
+function qList(cv,Q,S){
+  const n=Math.min(7,Q.T.length),H=170+n*190+30;cv.width=1080;cv.height=H;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,1080,H);
+  qT(c,`پیش‌بینی ${n} روزه هوای ${Q.city.name}`,1040,62,46,'#4285f4',600);
+  qT(c,`به‌روزرسانی: ${qStamp()}`,1040,125,34,'#5f6368',400);
+  for(let i=0;i<n;i++){
+    const y=170+i*190,dt=noonOf(Q.T[i]),cd=qCond(Q,i);
+    qRR(c,20,y+2,1040,170,30);c.fillStyle='#f8f9fb';c.fill();c.strokeStyle='#dadce0';c.lineWidth=2;c.stroke();
+    qRR(c,1044,y+2,16,170,8);c.fillStyle=cd[1];c.fill();
+    qT(c,`${fWdL.format(dt)} ${fDmL.format(dt)}`,1015,y+42,38,'#202124');
+    qT(c,`بیشینه: ${dg(Q.hi[i])}`,1015,y+95,36,'#ea4335');
+    qT(c,`بارش: ${d1(Q.pr[i]||0)} میلی‌متر`,1015,y+145,36,'#4285f4');
+    qT(c,cd[0],520,y+42,38,cd[1]);
+    qT(c,`کمینه: ${dg(Q.lo[i])}`,520,y+95,36,'#4285f4');
+    qT(c,`باد: ${d1(Q.wd[i])} کیلومتر بر ساعت`,520,y+145,36,'#202124');
+    if(S&&S[i]){const L=QLV[S[i].lvl];c.beginPath();c.arc(58,y+42,8,0,7);c.fillStyle=L[1];c.fill();qT(c,L[0],78,y+42,28,L[1],400,'left');if(S[i].p!=null)qT(c,`${Math.round(S[i].p*100)}% بارش`,50,y+95,30,'#4285f4',400,'left')}
+  }
+}
+function qCurvePath(c,P,move){
+  if(move)c.moveTo(P[0].x,P[0].y);else c.lineTo(P[0].x,P[0].y);
+  for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;c.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y)}
+}
+function qCurve(cv,Q,S){
+  const n=Math.min(8,Q.T.length);cv.width=1080;cv.height=840;const c=cv.getContext('2d');
+  c.fillStyle='#f4f4f2';c.fillRect(0,0,1080,840);
+  c.save();qRR(c,40,30,1000,780,60);c.clip();
+  c.fillStyle='#121212';c.fillRect(40,30,1000,780);
+  const g=c.createLinearGradient(0,30,0,390);g.addColorStop(0,'#1b2231');g.addColorStop(1,'#2d3646');c.fillStyle=g;c.fillRect(40,30,1000,360);
+  const cur=Q.cur&&Q.cur.t!=null?Q.cur.t:Q.hi[0],cw=Q.cur&&Q.cur.wc!=null?Q.cur.wc:Q.wc[0];
+  qT(c,Q.city.name,90,95,46,'#fff',600,'left');
+  c.font='700 170px Georgia,"Times New Roman",serif';c.fillStyle='#fff';c.textAlign='left';c.textBaseline='middle';c.direction='ltr';c.fillText(Math.round(cur)+'°',88,262);
+  qT(c,wmo(cw)[1],985,285,52,'#fff',400);
+  const band=S&&S.length>=n&&S.slice(0,n).every(Boolean),vals=Q.hi.slice(0,n).concat(band?S.slice(0,n).flatMap(s=>[s.lo,s.hi]):[]).filter(v=>v!=null),mn=Math.min(...vals),mx=Math.max(...vals);
+  const ym=t=>580-(t-mn)/((mx-mn)||1)*110,xs=i=>150+i*(780/Math.max(1,n-1));
+  const mk=a=>{const P=a.map((t,i)=>({x:xs(i),y:ym(t)}));return[{x:40,y:P[0].y},...P,{x:1040,y:P[P.length-1].y}]};
+  const P=mk(Q.hi.slice(0,n).map(v=>v==null?mn:v));
+  if(band){const U=mk(S.slice(0,n).map(s=>s.hi)),L=mk(S.slice(0,n).map(s=>s.lo));c.beginPath();qCurvePath(c,U,true);c.lineTo(L[L.length-1].x,L[L.length-1].y);qCurvePath(c,L.slice().reverse(),false);c.closePath();c.fillStyle='rgba(255,255,255,.13)';c.fill()}
+  const f=c.createLinearGradient(0,440,0,640);f.addColorStop(0,'rgba(255,255,255,.16)');f.addColorStop(1,'rgba(255,255,255,0)');
+  c.beginPath();qCurvePath(c,P,true);c.lineTo(1040,640);c.lineTo(40,640);c.closePath();c.fillStyle=f;c.fill();
+  c.beginPath();qCurvePath(c,P,true);c.strokeStyle='#cfcfcf';c.lineWidth=4;c.lineJoin='round';c.stroke();
+  for(let i=0;i<n;i++){
+    const x=xs(i),t=Q.hi[i],pp=Q.pp&&Q.pp[i];
+    c.font='400 40px Inter,Arial,sans-serif';c.fillStyle='#f1f1f1';c.textAlign='center';c.textBaseline='middle';c.direction='ltr';c.fillText(t==null?'—':Math.round(t)+'°',x,ym(t==null?mn:t)-42);
+    qT(c,i===0?'امروز':fWdL.format(noonOf(Q.T[i])),x,668,27,'#e8e8e8',400,'center');
+    if(S&&S[i]){c.beginPath();c.arc(x,702,7,0,7);c.fillStyle=QLV[S[i].lvl][1];c.fill()}
+    c.font='400 30px Inter,Arial,sans-serif';c.fillStyle='#e8e8e8';c.textAlign='center';c.textBaseline='middle';c.direction='ltr';const pe=S&&S[i]&&S[i].p!=null?S[i].p*100:pp;c.fillText(pe==null?(Q.pr[i]!=null?d1(Q.pr[i])+' mm':'—'):Math.round(pe)+'%',x,742);
+  }
+  c.font='400 28px Inter,Arial,sans-serif';c.fillStyle='#cfcfcf';c.textAlign='left';c.direction='ltr';c.fillText('Weather data from Open-Meteo',90,785);
+  if(S)qT(c,'نقطهٔ رنگی: اطمینان',990,785,26,'#bdbdbd',400);
+  c.restore();
+}
+async function qSave(cv,name){
+  const blob=await new Promise((res,rej)=>{try{cv.toBlob(x=>x?res(x):rej(new Error('blob')),'image/png')}catch(e){rej(e)}}),f=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+function quickViews(root,city,model){
+  if(!root)return;
+  let mode='list',Q=null,S=null,conf=true;const cv=root.querySelector('#qc'),note=root.querySelector('#qnote');
+  const draw=async()=>{
+    if(!Q||!cv.isConnected)return;
+    try{await Promise.all(['400','600'].map(w=>document.fonts.load(`${w} 30px Vazirmatn`,'آب')))}catch(e){}
+    (mode==='list'?qList:qCurve)(cv,Q,conf?S:null);
+  };
+  root.querySelector('#qtab').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;mode=b.dataset.q;root.querySelectorAll('#qtab .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  root.querySelector('#qconf').onchange=e=>{conf=e.target.checked;draw()};
+  root.querySelector('#qsave').onclick=async()=>{if(!Q)return;await draw();await qSave(cv,safeName(`weather-${mode}-${city.name}-${Q.T[0]}`)+'.png')};
+  qFetch(city,model).then(async q=>{
+    Q=q;note.textContent='';await draw();
+    let how='ens';
+    try{S=await qEns(city)}catch(e){how='mm';try{S=await qSpread(city)}catch(e2){S=null}}
+    if(!S){note.textContent='داده‌ی چندمدلی دریافت نشد؛ تصویر بدون احتمال و اطمینان ساخته شد.';return}
+    await draw();
+    const n=(S.find(Boolean)||{}).n;
+    note.textContent=how==='ens'
+      ?`احتمال بارش و اطمینان از ${n?'حدود '+n+' ':''}اجرای مستقل (پیش‌بینی گروهی ECMWF و GFS) محاسبه شده است: احتمال بارش یعنی سهم اجراهایی که در آن روز دست‌کم ۰٫۲ میلی‌متر باران دارند، و سایه‌ی روشن منحنی بازه‌ی ۱۰ تا ۹۰ درصدِ بیشینه‌ی دماست. این‌ها دقت را تضمین نمی‌کنند؛ فقط نشان می‌دهند پیش‌بینی چقدر پایدار است.`
+      :'پیش‌بینی گروهی در دسترس نبود؛ اطمینان از اختلاف چهار مدل (ECMWF، GFS، ICON، GEM) محاسبه شد و احتمال بارش از خود مدل انتخابی می‌آید.'
+  }).catch(e=>{note.textContent='ساخت نمای هفتگی ناموفق بود ('+e.message+').'});
 }
 
 /* ---------- مقایسه‌ی منابع ---------- */
