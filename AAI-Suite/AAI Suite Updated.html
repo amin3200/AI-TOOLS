@@ -593,7 +593,7 @@ function qCond(Q,i){
 function qRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function qT(c,t,x,y,s,col,w,al,dir){c.font=`${w||400} ${s}px ${QF}`;c.fillStyle=col;c.textAlign=al||'right';c.textBaseline='middle';c.direction=dir||'rtl';c.fillText(t,x,y)}
 function qList(cv,Q,S){
-  const n=Math.min(7,Q.T.length),ch=S?222:170,step=ch+20,H=170+n*step+30;cv.width=1080;cv.height=H;const c=cv.getContext('2d');
+  const n=Math.min(7,Q.T.length),ch=S?242:170,step=ch+20,H=170+n*step+30;cv.width=1080;cv.height=H;const c=cv.getContext('2d');
   c.fillStyle='#fff';c.fillRect(0,0,1080,H);
   qT(c,`پیش‌بینی ${n} روزه هوای ${Q.city.name}`,1040,62,46,'#4285f4',600);
   qT(c,`به‌روزرسانی: ${qStamp()}`,1040,125,34,'#5f6368',400);
@@ -608,12 +608,12 @@ function qList(cv,Q,S){
     qT(c,`کمینه: ${dg(Q.lo[i])}`,520,y+95,36,'#4285f4');
     qT(c,`باد: ${d1(Q.wd[i])} کیلومتر بر ساعت`,520,y+145,36,'#202124');
     if(S){
-      const e=S[i],fy=y+198;
-      c.beginPath();c.moveTo(50,y+176);c.lineTo(1030,y+176);c.strokeStyle='#e3e6ea';c.lineWidth=2;c.stroke();
+      const e=S[i],fy=y+211;
+      c.beginPath();c.moveTo(50,y+178);c.lineTo(1030,y+178);c.strokeStyle='#e3e6ea';c.lineWidth=2;c.stroke();
       if(e){
-        const L=QLV[e.lvl];qT(c,L[0],985,fy,28,L[1]);c.beginPath();c.arc(1003,fy,8,0,7);c.fillStyle=L[1];c.fill();
-        if(e.p!=null){const pc=Math.round(e.p*100);qT(c,`احتمال بارش: ${pc} درصد`,520,fy,28,'#4285f4');qRR(c,60,fy-6,130,12,6);c.fillStyle='#dbe7fb';c.fill();if(pc>0){qRR(c,60,fy-6,Math.max(12,130*pc/100),12,6);c.fillStyle='#4285f4';c.fill()}}
-      }else qT(c,'داده‌ی کافی برای اطمینان نیست',985,fy,26,'#9aa0a6');
+        const L=QLV[e.lvl];qT(c,L[0],980,fy,34,L[1],600);c.beginPath();c.arc(1003,fy,10,0,7);c.fillStyle=L[1];c.fill();
+        if(e.p!=null){const pc=Math.round(e.p*100);qT(c,`احتمال بارش: ${pc} درصد`,520,fy,32,'#4285f4',600);qRR(c,44,fy-8,90,16,8);c.fillStyle='#dbe7fb';c.fill();if(pc>0){qRR(c,44,fy-8,Math.max(16,90*pc/100),16,8);c.fillStyle='#4285f4';c.fill()}}
+      }else qT(c,'داده‌ی کافی برای اطمینان نیست',985,fy,30,'#9aa0a6');
     }
   }
 }
