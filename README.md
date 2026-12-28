@@ -17,5 +17,25 @@
 
 داده‌های شخصی (ردپاها و یادداشت‌ها) فقط در مرورگر خودتان می‌ماند.
 
+## توسعه‌ی AAI Suite
+سورس در `AAI-Suite/src` است. فایل `AAI Suite Updated.html` خروجی build است؛ دستی ویرایش نشود.
+
+| مسیر | محتوا |
+|---|---|
+| `src/js/<ابزار>` | یک پوشه برای هر ابزار (weather, marine, window, compare, trail, docs, post, downloads) |
+| `src/js/core`, `ui`, `report`, `app` | توابع مشترک، اجزای رابط، گزارش‌ساز و مسیریابی صفحه‌ها |
+| `src/styles`, `src/index.html` | استایل‌ها و قالب |
+| `tests` | آزمون مرورگر روی خروجی build |
+
+```sh
+cd AAI-Suite
+npm ci
+npx playwright install chromium
+npm run build     # ساخت خروجی تک‌فایلی
+npm run verify    # lint + تطابق خروجی با سورس + آزمون‌ها
+```
+
+برای اجرای برنامه Node لازم نیست؛ خروجی build در مخزن نگهداری می‌شود.
+
 ## AminYtD
 دانلودر یوتیوب برای ویندوز و اندروید؛ پوشه‌ی `AminYtD`.
