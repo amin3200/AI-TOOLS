@@ -1,7 +1,9 @@
 // Builds the single-file app from src/.
 //   node build.mjs          write "AAI Suite Updated.html"
 //   node build.mjs --check  fail if the committed file does not match src/
+//   node build.mjs --site   also write _site/, the installable offline web app
 import { build } from 'esbuild';
+import { buildSite } from './build-site.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -36,4 +38,5 @@ if (process.argv.includes('--check')) {
   }
 } else {
   await writeFile(OUT, html);
+  if (process.argv.includes('--site')) await buildSite(html);
 }

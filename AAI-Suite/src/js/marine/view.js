@@ -1,4 +1,5 @@
-import { $, esc, fa, loadScript, store } from '../core/dom.js';
+import { ensureLeaflet } from '../ui/leaflet.js';
+import { $, esc, fa, store } from '../core/dom.js';
 import { FURL, LATIN, LVC, LVN, MDEF, MON, MPORTS, MURL, P, WAVEM, buildSamples, chartSvg, dim, dir8, evalRoute, fT, hm, m0, m1, mFetch, mOk, nrm, parseLL, toMs } from './route.js';
 import { setReporter } from '../report/format.js';
 import { rpMarine } from '../report/marine.js';
@@ -69,8 +70,7 @@ export function marine(){
   /* --- نقشه --- */
   (async()=>{
     try{
-      if(!document.getElementById('lflcss')){const l=document.createElement('link');l.id='lflcss';l.rel='stylesheet';l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(l)}
-      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js');
+      await ensureLeaflet();
       if(!$('#mmap')||$('#mmap')!==mapEl)return;
       MAP=L.map(mapEl,{zoomControl:true,attributionControl:true}).setView([26.8,53.8],7);
       const base=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:17,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'});

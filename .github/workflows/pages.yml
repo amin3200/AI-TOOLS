@@ -24,13 +24,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: AAI-Suite/package-lock.json
+      - name: Build offline site
+        working-directory: AAI-Suite
         run: |
-          mkdir _site
-          cp "AAI-Suite/AAI Suite Updated.html" _site/index.html
+          npm ci
+          npm run build:site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: AAI-Suite/_site
       - id: deployment
         uses: actions/deploy-pages@v4

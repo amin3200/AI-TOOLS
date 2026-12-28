@@ -1,3 +1,4 @@
+import { ASSETS } from '../core/assets.js';
 import { $ } from '../core/dom.js';
 import { RP_CSS, rpDocHtml, rpId, rpText } from './document.js';
 import { REPORTER, p2 } from './format.js';
@@ -52,9 +53,9 @@ export function rpOpen(){
 async function rpFontCss(){
   if(FONT_CSS!=null)return FONT_CSS;FONT_CSS='';
   try{
-    const css=await(await fetch('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap')).text();
-    const urls=[...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(x=>x[1]))];let out=css;
-    await Promise.all(urls.map(async u=>{const b=await(await fetch(u)).blob();const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});out=out.split(u).join(d)}));
+    const css=await(await fetch(ASSETS.fontCss)).text();
+    const urls=[...new Set([...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(x=>x[1]))];let out=css;
+    await Promise.all(urls.map(async u=>{const b=await(await fetch(new URL(u,ASSETS.fontCss))).blob();const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});out=out.split(u).join(d)}));
     FONT_CSS=out;
   }catch(e){FONT_CSS=''}
   return FONT_CSS;

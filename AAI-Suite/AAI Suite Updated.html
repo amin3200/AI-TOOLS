@@ -1593,6 +1593,18 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     fetchMissing();
   }
 
+  // src/js/core/assets.js
+  var ASSETS = {
+    leafletCss: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
+    leafletJs: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
+    tesseractJs: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+    tesseractOptions: {},
+    pdfJs: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+    pdfWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+    fontCss: "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap",
+    ...globalThis.AAI_ASSETS
+  };
+
   // src/js/report/ocr.js
   function rpOcr(S) {
     const { items, lang, scale, fileNames } = S;
@@ -1627,9 +1639,6 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
   }
 
   // src/js/docs/ocr.js
-  var TESS = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-  var PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   var ST_FA = { "loading tesseract core": "بارگذاری موتور OCR", "initializing tesseract": "آماده‌سازی", "loading language traineddata": "دریافت داده‌ی زبان (بار اول طول می‌کشد)", "initializing api": "آماده‌سازی", "loaded language traineddata": "آماده" };
   function ocr() {
     let files = [], busy = false;
@@ -1687,12 +1696,12 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
       setP(0, "در حال آماده‌سازی...");
       let worker = null;
       try {
-        await loadScript(TESS);
+        await loadScript(ASSETS.tesseractJs);
         const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
         let pdfs = /* @__PURE__ */ new Map(), total = 0;
         if (files.some(isPdf)) {
-          await loadScript(PDFJS);
-          pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+          await loadScript(ASSETS.pdfJs);
+          pdfjsLib.GlobalWorkerOptions.workerSrc = ASSETS.pdfWorker;
         }
         for (const f of files) {
           if (isPdf(f)) {
@@ -1702,7 +1711,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
           } else total += 1;
         }
         let done = 0;
-        worker = await Tesseract.createWorker(lang, 1, { logger: (m) => {
+        worker = await Tesseract.createWorker(lang, 1, { ...ASSETS.tesseractOptions, logger: (m) => {
           if (m.status === "recognizing text") setP((done + m.progress) / total, `در حال خواندن (${fa(done + 1)} از ${fa(total)})`);
           else if (ST_FA[m.status]) $("#ps").textContent = ST_FA[m.status];
         } });
@@ -1941,6 +1950,25 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     };
     const back = host.querySelector('a.btn[href="#home"]');
     if (back) host.appendChild(back.parentElement);
+  }
+
+  // src/js/ui/leaflet.js
+  var LFP = null;
+  function ensureLeaflet() {
+    if (window.L && L.map) return Promise.resolve();
+    if (LFP) return LFP;
+    if (!document.getElementById("lflcss")) {
+      const l = document.createElement("link");
+      l.id = "lflcss";
+      l.rel = "stylesheet";
+      l.href = ASSETS.leafletCss;
+      document.head.appendChild(l);
+    }
+    LFP = loadScript(ASSETS.leafletJs).catch((e) => {
+      LFP = null;
+      throw e;
+    });
+    return LFP;
   }
 
   // src/js/marine/route.js
@@ -2582,14 +2610,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     const mapEl = $("#mmap");
     (async () => {
       try {
-        if (!document.getElementById("lflcss")) {
-          const l = document.createElement("link");
-          l.id = "lflcss";
-          l.rel = "stylesheet";
-          l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
-          document.head.appendChild(l);
-        }
-        await loadScript("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js");
+        await ensureLeaflet();
         if (!$("#mmap") || $("#mmap") !== mapEl) return;
         MAP = L.map(mapEl, { zoomControl: true, attributionControl: true }).setView([26.8, 53.8], 7);
         const base = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", { subdomains: "abcd", maxZoom: 17, crossOrigin: true, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' });
@@ -4602,11 +4623,11 @@ body.rpt-open{overflow:hidden}
     if (FONT_CSS != null) return FONT_CSS;
     FONT_CSS = "";
     try {
-      const css = await (await fetch("https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap")).text();
-      const urls = [...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map((x) => x[1]))];
+      const css = await (await fetch(ASSETS.fontCss)).text();
+      const urls = [...new Set([...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map((x) => x[1]))];
       let out = css;
       await Promise.all(urls.map(async (u) => {
-        const b = await (await fetch(u)).blob();
+        const b = await (await fetch(new URL(u, ASSETS.fontCss))).blob();
         const d = await new Promise((r) => {
           const f = new FileReader();
           f.onload = () => r(f.result);
@@ -5006,25 +5027,6 @@ body.rpt-open{overflow:hidden}
       text: ["AAI Breadcrumbs — " + fa(list.length) + " مسیر", ...list.map((t) => `${t.name} • ${fdist(t.dist, (KINDS[t.kind] || KINDS.walk).u)} • ${fdur(t.dur)}`)],
       foot: "AAI Breadcrumbs • ردپا"
     };
-  }
-
-  // src/js/ui/leaflet.js
-  var LFP = null;
-  function ensureLeaflet() {
-    if (window.L && L.map) return Promise.resolve();
-    if (LFP) return LFP;
-    if (!document.getElementById("lflcss")) {
-      const l = document.createElement("link");
-      l.id = "lflcss";
-      l.rel = "stylesheet";
-      l.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
-      document.head.appendChild(l);
-    }
-    LFP = loadScript("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js").catch((e) => {
-      LFP = null;
-      throw e;
-    });
-    return LFP;
   }
 
   // src/js/trail/map.js

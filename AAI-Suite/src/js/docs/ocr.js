@@ -1,11 +1,9 @@
+import { ASSETS } from '../core/assets.js';
 import { $, esc, fa, loadScript, store } from '../core/dom.js';
 import { setReporter } from '../report/format.js';
 import { rpOcr } from '../report/ocr.js';
 
 /* ---------- OCR ---------- */
-const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 const ST_FA={'loading tesseract core':'بارگذاری موتور OCR','initializing tesseract':'آماده‌سازی','loading language traineddata':'دریافت داده‌ی زبان (بار اول طول می‌کشد)','initializing api':'آماده‌سازی','loaded language traineddata':'آماده'};
 export function ocr(){
   let files=[],busy=false;
@@ -36,16 +34,16 @@ export function ocr(){
     if(busy||!files.length)return;items.length=0;busy=true;$('#go').disabled=true;$('#out').innerHTML='';$('#pg').hidden=false;setP(0,'در حال آماده‌سازی...');
     let worker=null;
     try{
-      await loadScript(TESS);
+      await loadScript(ASSETS.tesseractJs);
       const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
       let pdfs=new Map(),total=0;
-      if(files.some(isPdf)){await loadScript(PDFJS);pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER}
+      if(files.some(isPdf)){await loadScript(ASSETS.pdfJs);pdfjsLib.GlobalWorkerOptions.workerSrc=ASSETS.pdfWorker}
       for(const f of files){
         if(isPdf(f)){const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;pdfs.set(f,doc);total+=doc.numPages}
         else total+=1;
       }
       let done=0;
-      worker=await Tesseract.createWorker(lang,1,{logger:m=>{
+      worker=await Tesseract.createWorker(lang,1,{...ASSETS.tesseractOptions,logger:m=>{
         if(m.status==='recognizing text')setP((done+m.progress)/total,`در حال خواندن (${fa(done+1)} از ${fa(total)})`);
         else if(ST_FA[m.status])$('#ps').textContent=ST_FA[m.status];
       }});
