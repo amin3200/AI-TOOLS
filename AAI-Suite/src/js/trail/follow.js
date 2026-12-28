@@ -1,4 +1,6 @@
 import { rad } from '../marine/route.js';
+import { followAlerts } from './alerts.js';
+import { speak } from './voice.js';
 import { orient, watchOff, watchOn } from './record.js';
 import { KINDS, TR } from './store.js';
 
@@ -13,6 +15,8 @@ export function folStart(track,rev){
   const F={track,rev:!!rev,o,k,xy,cum,total:cum[cum.length-1],last:0,lim,K,off:0,lastAl:0,mute:false,night:false,newMarks:[],s:0,xt:0,arrived:false,started:Date.now(),spdAvg:null};
   F.marks=track.marks.map(m=>{const q=folProj(F,(m.lon-o[1])*k,(m.lat-o[0])*110540,0,xy.length-1);return{...m,s:q.s}}).sort((a,b)=>a.s-b.s);
   TR.fol=F;
+  speak('دنبال‌کردن ردپا آغاز شد.'); // inside the tap, which some phones require before they allow speech
+  watchSignal();
   if(!TR.actx){try{TR.actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
   if(window.DeviceOrientationEvent&&!TR.orient){
     const on=()=>{window.addEventListener('deviceorientationabsolute',orient,true);window.addEventListener('deviceorientation',orient,true);TR.orient=true};
@@ -21,7 +25,17 @@ export function folStart(track,rev){
   watchOn();
   if(TR.fix&&Date.now()-TR.fix.t<30000)folFix();
 }
-export function folStop(){TR.fol=null;watchOff()}
+export function folStop(){TR.fol=null;clearInterval(signalTimer);watchOff()}
+/* a silent loss of GPS must not sound like "still on course" */
+let signalTimer=0;
+function watchSignal(){
+  clearInterval(signalTimer);let lost=false;
+  signalTimer=setInterval(()=>{
+    const F=TR.fol,gone=!!TR.fix&&Date.now()-TR.fix.t>45000;
+    if(F&&!F.mute&&gone&&!lost)speak('سیگنال GPS قطع شده است.');
+    lost=gone;
+  },5000);
+}
 function folProj(F,x,y,from,to){
   let best={d:1e12,i:0,t:0,s:0,side:0};
   for(let i=Math.max(0,from);i<Math.min(F.xy.length-1,to);i++){
@@ -57,4 +71,5 @@ export function folFix(){
   const near=F.total-F.s<Math.max(15,(f.acc||0)*1.5)&&F.s>F.total*.5;
   if(near&&!F.arrived)beep();
   F.arrived=near;
+  if(!F.mute)followAlerts(F,now,v||0).forEach(speak);
 }

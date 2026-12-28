@@ -7,8 +7,8 @@ export const KINDS={
   boat:{n:'شناور',minD:20,minS:10,maxAcc:30,alarm:185,u:'nm',sp:'kn',maxV:35},
   car:{n:'خودرو',minD:15,minS:5,maxAcc:40,alarm:50,u:'m',sp:'kmh',maxV:70}
 };
-export const MARKS=[['hazard','⚠ خطر'],['anchor','⚓ لنگرگاه'],['buoy','🔴 شناور راهنما'],['fork','⑂ دوراهی'],['water','💧 آب'],['other','📍 نقطه']];
-export const TR={rec:null,watch:null,lock:null,fol:null,ui:null,actx:null,fix:null,hdg:null,orient:false};
+export const MARKS=[['hazard','⚠ خطر'],['anchor','⚓ لنگرگاه'],['buoy','🔴 شناور راهنما'],['fork','⑂ دوراهی'],['water','💧 آب'],['other','📍 نقطه'],['mob','🛟 نفر در آب']];
+export const TR={rec:null,mob:null,watch:null,lock:null,fol:null,ui:null,actx:null,fix:null,hdg:null,orient:false};
 export const hmm=(p,q)=>hav({lat:p[0],lon:p[1]},{lat:q[0],lon:q[1]})*1852;
 /* ذخیره‌سازی: IndexedDB با حافظه‌ی موقت به‌عنوان پشتیبان */
 let _db=null;
