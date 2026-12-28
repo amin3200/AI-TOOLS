@@ -261,6 +261,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><style id="wsty">
 .wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
+#qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
 .whero{display:flex;align-items:center;gap:12px}.whero>div:first-child{flex:1;min-width:0}
 .whero h2,.whero p{margin:0 0 2px}.whero svg.ic{width:64px;height:64px}
@@ -579,6 +580,7 @@ function weather(){
       wx.innerHTML=`${wsBar()}<div class="wpanel"><div id="whead">${head}</div><div id="wsv" hidden></div><h3 class="ph">پیش‌بینی ${fa(T.length)} روزه</h3><div class="dlist">${rows}</div></div>
         <div class="wpanel" id="qv"><h3 class="ph">نمای هفتگی سریع</h3>
           <div class="chips" id="qtab"><button class="chip" aria-pressed="true" data-q="list">فهرست هفتگی</button><button class="chip" aria-pressed="false" data-q="curve">منحنی دما</button></div>
+          <div class="chips" id="qsty">${QTH.map((t,i)=>`<button class="chip" type="button" data-s="${i}" aria-pressed="${i===store.get('qstyle',1)}">${t[0]}</button>`).join('')}</div>
           <canvas id="qc" width="1080" height="600" style="width:100%;height:auto;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:#fff"></canvas>
           <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
           <div class="note" id="qnote">در حال آماده‌سازی…</div></div>
@@ -654,31 +656,47 @@ function qCond(Q,i){
 }
 function qRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function qT(c,t,x,y,s,col,w,al,dir){c.font=`${w||400} ${s}px ${QF}`;c.fillStyle=col;c.textAlign=al||'right';c.textBaseline='middle';c.direction=dir||'rtl';c.fillText(t,x,y)}
-function qList(cv,Q,S){
-  const n=Math.min(7,Q.T.length),ch=S?242:170,step=ch+20,H=170+n*step+30;cv.width=1080;cv.height=H;const c=cv.getContext('2d');
-  const P=wsTheme()||['#ffffff','#f8f9fb','#202124','#5f6368','#4285f4'];c.fillStyle=P[0];c.fillRect(0,0,1080,H);
-  qT(c,`پیش‌بینی ${n} روزه هوای ${Q.city.name}`,1040,62,46,P[4],600);
-  qT(c,`به‌روزرسانی: ${qStamp()}`,1040,125,34,P[3],400);
-  for(let i=0;i<n;i++){
-    const y=170+i*step,dt=noonOf(Q.T[i]),cd=qCond(Q,i);
-    qRR(c,20,y+2,1040,ch,30);c.fillStyle=P[1];c.fill();c.strokeStyle=P[3]+'44';c.lineWidth=2;c.stroke();
-    qRR(c,1044,y+2,16,ch,8);c.fillStyle=cd[1];c.fill();
-    qT(c,`${fWdL.format(dt)} ${fDmL.format(dt)}`,1015,y+42,38,P[2]);
-    qT(c,`بیشینه: ${dg(Q.hi[i])}`,1015,y+95,36,'#ea4335');
-    qT(c,`بارش: ${d1(Q.pr[i]||0)} میلی‌متر`,1015,y+145,36,P[4]);
-    qT(c,cd[0],520,y+42,38,cd[1]);
-    qT(c,`کمینه: ${dg(Q.lo[i])}`,520,y+95,36,P[4]);
-    qT(c,`باد: ${d1(Q.wd[i])} کیلومتر بر ساعت`,520,y+145,36,P[2]);
-    if(S){
-      const e=S[i],fy=y+211;
-      c.beginPath();c.moveTo(50,y+178);c.lineTo(1030,y+178);c.strokeStyle=P[3]+'33';c.lineWidth=2;c.stroke();
-      if(e){
-        const L=QLV[e.lvl];qT(c,L[0],980,fy,34,L[1],600);c.beginPath();c.arc(1003,fy,10,0,7);c.fillStyle=L[1];c.fill();
-        if(e.p!=null){const pc=Math.round(e.p*100);qT(c,`احتمال بارش: ${pc} درصد`,520,fy,32,P[4],600);qRR(c,44,fy-8,90,16,8);c.fillStyle='#dbe7fb';c.fill();if(pc>0){qRR(c,44,fy-8,Math.max(16,90*pc/100),16,8);c.fillStyle=P[4];c.fill()}}
-      }else qT(c,'داده‌ی کافی برای اطمینان نیست',985,fy,30,'#9aa0a6');
-    }
-  }
+/* تم‌های تصویر هفتگی: زمینه بالا، زمینه پایین، کارت، متن، کم‌رنگ، تأکید */
+const QTH=[['همرنگ سبک'],['روشن','#f4f7fb','#f4f7fb','#ffffff','#1c2733','#6b7787','#2563c9'],
+ ['شب','#0b1224','#1a2747','#172340','#eef3ff','#95a6c8','#7fb4ff'],['آسمان','#2f6fb5','#8cc0ea','#ffffff2b','#ffffff','#e3f0fc','#ffe28a'],
+ ['کاغذی','#f3ecdf','#eadfca','#fbf7ee','#3b3128','#8a7a66','#9c5b2e']];
+function qPal(){const i=store.get('qstyle',1);if(QTH[i]&&i)return QTH[i].slice(1);const w=wsTheme();return w?[w[0],w[0],w[1],w[2],w[3],w[4]]:QTH[1].slice(1)}
+function qIcon(c,k,x,y,P){
+ const dot=(a,b,r,col)=>{c.beginPath();c.arc(a,b,r,0,7);c.fillStyle=col;c.fill()};
+ if(k==='sun'||k==='fair'||k==='partly')dot(k==='sun'?x:x+14,k==='sun'?y:y-12,k==='sun'?30:22,'#fbbc04');
+ if(k==='sun')return;
+ const col=P[2]==='#ffffff'?'#b9c4d4':'#dfe6f0';
+ dot(x-20,y+6,19,col);dot(x+4,y-4,27,col);dot(x+27,y+8,17,col);c.fillStyle=col;c.fillRect(x-20,y+5,47,20);
+ if(k==='rain'||k==='thunder'){c.strokeStyle='#3b8ef0';c.lineWidth=6;c.lineCap='round';for(const d of [-18,3,24]){c.beginPath();c.moveTo(x+d,y+34);c.lineTo(x+d-6,y+48);c.stroke()}}
+ if(k==='snow')for(const d of [-18,3,24])dot(x+d,y+40,6,'#6cc4ee');
 }
+function qList(cv,Q,S){
+ const n=Math.min(7,Q.T.length),ch=170,step=ch+14,H=170+n*step+40;cv.width=1080;cv.height=H;const c=cv.getContext('2d'),P=qPal();
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,P[0]);g.addColorStop(1,P[1]);c.fillStyle=g;c.fillRect(0,0,1080,H);
+ const all=Q.lo.slice(0,n).concat(Q.hi.slice(0,n)).filter(v=>v!=null),mn=Math.min(...all),sp=(Math.max(...all)-mn)||1;
+ const X=v=>225+(v-mn)/sp*385,deg=v=>v==null?'—':fa(Math.round(v))+'°';
+ qT(c,Q.city.name,1040,66,60,P[3],800);
+ qT(c,`پیش‌بینی ${fa(n)} روزه`,40,52,32,P[5],600,'left');
+ qT(c,`به‌روزرسانی: ${fa(qStamp())}`,40,104,26,P[4],400,'left');
+ for(let i=0;i<n;i++){
+  const y=160+i*step,dt=noonOf(Q.T[i]),hi=Q.hi[i],lo=Q.lo[i],cd=qCond(Q,i),e=S&&S[i];
+  qRR(c,24,y,1032,ch,28);c.fillStyle=P[2];c.fill();
+  qT(c,fWdL.format(dt),1024,y+44,42,P[3],800);
+  qT(c,fa(fDmL.format(dt)),1024,y+91,28,P[4]);
+  if(e){const L=QLV[e.lvl];c.beginPath();c.arc(1015,y+136,8,0,7);c.fillStyle=L[1];c.fill();qT(c,L[0],995,y+136,25,P[4])}
+  qIcon(c,wmo(Q.wc[i])[0],755,y+ch/2-8,P);
+  c.lineCap='round';c.lineWidth=14;c.strokeStyle=P[4]+'33';c.beginPath();c.moveTo(225,y+62);c.lineTo(610,y+62);c.stroke();
+  if(lo!=null&&hi!=null){const gr=c.createLinearGradient(225,0,610,0);gr.addColorStop(0,'#48b4ea');gr.addColorStop(1,'#f59e2c');c.strokeStyle=gr;c.beginPath();c.moveTo(X(lo),y+62);c.lineTo(Math.max(X(hi),X(lo)+1),y+62);c.stroke()}
+  qT(c,deg(lo),168,y+62,40,P[4],400,'center','ltr');
+  qT(c,deg(hi),665,y+62,46,P[3],800,'center','ltr');
+  qT(c,`${cd[0]}، باد ${fa(Math.round(Q.wd[i]||0))} کیلومتر بر ساعت`,418,y+122,28,P[4],400,'center');
+  const pr=Q.pr[i]||0;
+  qT(c,pr>=0.1?fa(d1(pr)):'بدون بارش',80,y+58,pr>=0.1?36:23,pr>=0.1?P[5]:P[4],600,'center');
+  if(pr>=0.1)qT(c,'میلی‌متر',80,y+96,22,P[4],400,'center');
+  if(e&&e.p!=null)qT(c,`احتمال ${fa(Math.round(e.p*100))}٪`,80,y+136,23,P[5],600,'center');
+ }
+}
+
 function qCurvePath(c,P,move){
   if(move)c.moveTo(P[0].x,P[0].y);else c.lineTo(P[0].x,P[0].y);
   for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;c.bezierCurveTo(p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y)}
@@ -725,7 +743,8 @@ function quickViews(root,city,model){
     try{await Promise.all(['400','600'].map(w=>document.fonts.load(`${w} 30px Vazirmatn`,'آب')))}catch(e){}
     (mode==='list'?qList:qCurve)(cv,Q,conf?S:null);
   };
-  root.querySelector('#qtab').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;mode=b.dataset.q;root.querySelectorAll('#qtab .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  root.querySelector('#qtab').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;mode=b.dataset.q;root.querySelectorAll('#qtab .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));root.querySelector('#qsty').hidden=mode!=='list';draw()};
+  const qs=root.querySelector('#qsty');qs.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;store.set('qstyle',+b.dataset.s);qs.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
   root.querySelector('#qconf').onchange=e=>{conf=e.target.checked;draw()};
   root.querySelector('#qsave').onclick=async()=>{if(!Q)return;await draw();await qSave(cv,safeName(`weather-${mode}-${city.name}-${Q.T[0]}`)+'.png')};
   qFetch(city,model).then(async q=>{
