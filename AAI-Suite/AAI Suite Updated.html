@@ -259,7 +259,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .hbar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden;direction:ltr}
 .hbar i{display:block;height:100%;background:#4285f4;border-radius:99px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+</style><style id="wsty">.wcard{border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:12px;min-height:520px;margin:8px 0;box-sizing:border-box}.wbox{border-radius:16px;padding:14px}.wbig{font-size:72px;line-height:1;font-weight:700}.wsm{font-size:12px;opacity:.85}.whr{display:flex;gap:8px;overflow-x:auto;margin-top:6px}.whr>div{flex:0 0 auto;min-width:44px;text-align:center;display:flex;flex-direction:column;gap:4px;font-size:13px}.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wrow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.3);font-size:14px}</style>
 <div id="app" dir="rtl" lang="fa">
   <div class="topbar">
     <button class="brand" id="brand" aria-label="صفحه‌ی اصلی AAI">
@@ -400,7 +400,7 @@ const noonOf=t=>{const [y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d,
 const ckey=c=>c.lat.toFixed(2)+','+c.lon.toFixed(2);
 async function omFetch(city,model,days,hourly){
   const p=new URLSearchParams({latitude:city.lat,longitude:city.lon,daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max',timezone:'auto',forecast_days:days,models:model});
-  if(hourly)p.set('hourly','precipitation,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day');
+  if(hourly)p.set('hourly','precipitation,temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day,relative_humidity_2m,surface_pressure,uv_index');
   const r=await fetch('https://api.open-meteo.com/v1/forecast?'+p);
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
@@ -439,6 +439,37 @@ function stripHtml(list){
     const wet=x.mm>=0.1;
     return `<div class="si${wet?' wet':''}"><span class="st">${x.hr===0?'<em>'+fWd.format(noonOf(x.date)).replace('‌','')+'</em>':hh2(x.hr)}</span>${icon(hourIcon(x))}<b class="sv">${x.tp==null?'—':tmp(x.tp)}</b><span class="sr">${wet?DROP+mm1(x.mm):''}</span></div>`}).join('')+`</div><button class="sa next" aria-label="بعدی">‹</button></div>`;
 }
+/* ===== سبک‌های نمایش هواشناسی (۱۰ طرح) ===== */
+const WNAMES=['فعلی','هشدار آبی','حس دما','کاشی شیشه‌ای','تب و نمودار','بنفش تمام‌صفحه','نوار حرارتی','ساعتی سبز','ایستگاه','طنز','تایم‌لاین بارش'];
+const wsv=(v,u)=>v==null?'—':fa(Math.round(v))+(u||'');
+const wsDay=(S,i)=>i===0?'امروز':i===1?'فردا':fWd.format(noonOf(S.T[i]));
+function wsCtx(S){const c=S.HRS[S.ci]||S.HRS[0]||{},nx=S.HRS.slice(S.ci,S.ci+24);return{c,nx,cond:wmo(c.wc)[1]}}
+function wsHrs(l,n){return `<div class="whr">`+l.slice(0,n||8).map(h=>`<div><span>${fa(String(h.hr).padStart(2,'0'))}</span><b>${tmp(h.tp)}</b></div>`).join('')+`</div>`}
+function wsCurve(vals,col){const ok=vals.filter(v=>v!=null);if(ok.length<2)return'';const w=340,h=120,lo=Math.min(...ok),hi=Math.max(...ok),sp=(hi-lo)||1;const p=vals.map((v,i)=>[i*w/(vals.length-1),h-((v==null?lo:v)-lo)/sp*h*.8-h*.1]);return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" aria-hidden="true"><path d="M${p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L')}" fill="none" stroke="${col}" stroke-width="3" stroke-linejoin="round"/></svg>`}
+const wsTile=(a,b,bg)=>`<div class="wbox" style="background:${bg}"><div class="wsm">${a}</div><b style="font-size:22px">${b}</b></div>`;
+const WSR={
+1:(S,x)=>{const al=S.hi[0]>=40?'هشدار گرما: بیشینه‌ی امروز '+tmp(S.hi[0]):(S.pr[0]>=1?'هشدار بارش: '+mm1(S.pr[0])+' میلی‌متر امروز':'');
+ return `<div class="wcard" style="background:#0b2a4a;color:#fff">${al?`<div class="wbox" style="background:#b3261e;font-weight:700">${al}</div>`:''}<div>${esc(S.city.name)}</div><div class="wbig">${tmp(x.c.tp)}</div><div>${x.cond}${x.c.ap!=null?' · حس '+tmp(x.c.ap):''}</div><div class="wbox" style="background:#14395f"><div class="wsm">ساعتی</div>${wsHrs(x.nx)}</div><div class="wbox" style="background:#14395f"><div class="wsm">بیشینه و کمینه‌ی امروز</div><b>${tmp(S.hi[0])} / ${tmp(S.lo[0])}</b></div></div>`},
+2:(S,x)=>`<div class="wcard" style="background:#fff;color:#1b1b1b;border:1px solid #ddd"><div>${esc(S.city.name)}</div><div style="display:flex;align-items:flex-end;gap:12px"><div class="wbig">${tmp(x.c.tp)}</div><div class="wbox" style="background:#fff1e8;color:#8a3a00"><div class="wsm">حس دما</div><b style="font-size:26px">${tmp(x.c.ap)}</b></div></div><div style="font-size:18px">${x.cond}</div><div class="wbox" style="background:#f2f3f5">رطوبت ${wsv(x.c.hu,'٪')} · UV ${wsv(x.c.uv)} · باد ${wsv(x.c.ws)} km/h</div>${S.T.slice(1,5).map((t,i)=>`<div class="wrow"><span>${wsDay(S,i+1)}</span><b>${tmp(S.hi[i+1])} / ${tmp(S.lo[i+1])}</b></div>`).join('')}</div>`,
+3:(S,x)=>`<div class="wcard" style="background:linear-gradient(#3b78c4,#8fb8e6);color:#fff"><div style="text-align:center;font-size:26px">${esc(S.city.name)}</div><div class="wbig" style="text-align:center">${tmp(x.c.tp)}</div><div style="text-align:center">${x.cond} · بیشینه ${tmp(S.hi[0])}</div><div class="wbox" style="background:rgba(255,255,255,.22)">${wsHrs(x.nx)}</div><div class="wgrid">${wsTile('UV',wsv(x.c.uv),'rgba(255,255,255,.22)')}${wsTile('باد',wsv(x.c.ws,' km/h'),'rgba(255,255,255,.22)')}${wsTile('رطوبت',wsv(x.c.hu,'٪'),'rgba(255,255,255,.22)')}${wsTile('فشار',wsv(x.c.ps,' hPa'),'rgba(255,255,255,.22)')}</div></div>`,
+4:(S,x)=>{const t=S.wt||'t',ser={t:x.nx.map(h=>h.tp),r:x.nx.map(h=>h.mm),w:x.nx.map(h=>h.ws)}[t];const tb=(k,n)=>`<button type="button" data-wt="${k}" style="border:0;border-radius:16px;padding:6px 14px;font:inherit;font-size:13px;color:#e8eaed;background:${t===k?'#3c4f73':'#35373b'}">${n}</button>`;
+ return `<div class="wcard" style="background:#202124;color:#e8eaed"><div style="color:#bdc1c6">${esc(S.city.name)}</div><div class="wbig">${tmp(x.c.tp)}</div><div>${x.cond}</div><div style="display:flex;gap:8px">${tb('t','دما')}${tb('r','بارش')}${tb('w','باد')}</div>${wsCurve(ser,'#8ab4f8')}<div class="wsm">۲۴ ساعت آینده</div><div class="wbox" style="background:#2b2d31">${S.T.slice(0,3).map((q,i)=>`<div class="wrow"><span>${wsDay(S,i)}</span><b>${tmp(S.hi[i])} / ${tmp(S.lo[i])}</b></div>`).join('')}</div></div>`},
+5:(S,x)=>`<div class="wcard" style="background:linear-gradient(#7b4bd8,#2d1b69 70%,#12082e);color:#fff"><div>${esc(S.city.name)}</div><div style="height:130px"></div><div class="wbig">${tmp(x.c.tp)}</div><div style="font-size:18px">${x.cond}</div><div class="wbox" style="background:rgba(0,0,0,.35)">${wsHrs(x.nx)}</div><div class="wbox" style="background:rgba(0,0,0,.35)">فردا ${tmp(S.hi[1])} / ${tmp(S.lo[1])}</div></div>`,
+6:(S,x)=>{const a=S.hi.filter(v=>v!=null),lo=Math.min(...a),hi=Math.max(...a),sp=(hi-lo)||1;return `<div class="wcard" style="background:#14171e;color:#fff"><div>${esc(S.city.name)} · نوار حرارتی</div><div class="wbig">${tmp(x.c.tp)}</div><div>${x.cond}</div>${S.T.map((t,i)=>S.hi[i]==null?'':`<div class="wrow" style="align-items:center"><span>${wsDay(S,i)}</span><span style="background:hsl(${Math.round((1-(S.hi[i]-lo)/sp)*210)},70%,36%);border-radius:10px;padding:6px 14px;font-weight:700;min-width:90px;text-align:center">${tmp(S.hi[i])} / ${tmp(S.lo[i])}</span></div>`).join('')}<div class="wsm">رنگ گرم‌تر یعنی بیشینه‌ی بالاتر نسبت به بقیه‌ی روزها</div></div>`},
+7:(S,x)=>{const l=x.nx.slice(0,12),t=l.map(h=>h.tp).filter(v=>v!=null),lo=Math.min(...t),sp=(Math.max(...t)-lo)||1,r6=x.nx.slice(0,6).reduce((a,h)=>a+(h.mm||0),0);
+ return `<div class="wcard" style="background:#e8f5f2;color:#0d2b27"><div>${esc(S.city.name)}</div><div style="font-size:44px;font-weight:700">${tmp(x.c.tp)} ${x.cond}</div>${S.hi[0]>=40?`<div class="wbox" style="background:#ffe9a8;color:#4a3600;font-weight:700">هشدار: بیشینه‌ی امروز ${tmp(S.hi[0])}</div>`:''}<div class="wbox" style="background:#fff"><div dir="ltr" style="display:flex;gap:6px;align-items:flex-end;height:150px">${l.map(h=>`<div style="flex:1;text-align:center;font-size:11px"><div style="background:#00897b;border-radius:6px;height:${30+((h.tp==null?lo:h.tp)-lo)/sp*90}px"></div>${tmp(h.tp)}</div>`).join('')}</div></div><div class="wbox" style="background:#fff">${r6>=0.1?'بارش ۶ ساعت آینده: '+mm1(r6)+' میلی‌متر':'تا ۶ ساعت آینده بارشی نیست.'}</div></div>`},
+8:(S,x)=>`<div class="wcard" style="background:#1c1c1c;color:#fff"><div>${esc(S.city.name)} · داده‌ی لحظه‌ای</div><div class="wbox" style="background:#2a2a2a">${[['دما',tmp(x.c.tp)],['حس دما',tmp(x.c.ap)],['رطوبت',wsv(x.c.hu,'٪')],['باد',wsv(x.c.ws,' km/h')],['فشار',wsv(x.c.ps,' hPa')],['بارش ساعت جاری',mm1(x.c.mm)+' mm']].map(r=>`<div class="wrow"><span>${r[0]}</span><b style="color:#f5c400">${r[1]}</b></div>`).join('')}</div><div class="wbox" style="background:#2a2a2a">${S.T.map((t,i)=>`<div class="wrow"><span>${wsDay(S,i)}</span><b>${tmp(S.hi[i])} / ${tmp(S.lo[i])} · ${mm1(S.pr[i])} mm</b></div>`).join('')}</div></div>`,
+9:(S,x)=>{const h=S.hi[0],line=h>=40?'باز هم گرمه! کولر رو بغل کن.':S.pr[0]>=1?'چتر بردار، آسمان امروز دل‌پره.':(S.wd[0]||0)>=30?'باد می‌بره‌ت، محکم بایست.':h<=5?'سرده! شال‌گردنت رو فراموش نکن.':'هوا قابل تحمله، برو بیرون.';
+ return `<div class="wcard" style="background:#1a1226;color:#fff"><div style="font-size:19px;font-weight:700;color:#ffb74d">«${line}»</div><div class="wbig">${tmp(x.c.tp)}</div><div style="font-size:16px">${esc(S.city.name)} · ${x.cond}</div><div class="wbox" style="background:#5b2a86">امروز ${tmp(S.hi[0])} / ${tmp(S.lo[0])}</div><div class="wbox" style="background:#e65100">فردا ${tmp(S.hi[1])} / ${tmp(S.lo[1])} · بارش ${mm1(S.pr[1])} mm</div></div>`},
+10:(S,x)=>{const l=x.nx,mx=Math.max(0.5,...l.map(h=>h.mm||0)),tot=l.reduce((a,h)=>a+(h.mm||0),0);
+ return `<div class="wcard" style="background:#0a1220;color:#fff"><div>${esc(S.city.name)} · تایم‌لاین بارش</div><div class="wbig" style="font-size:48px">${mm1(tot)} mm</div><div>مجموع بارش ۲۴ ساعت آینده</div><div class="wbox" style="background:#16233a"><div dir="ltr" style="display:flex;gap:3px;align-items:flex-end;height:160px">${l.map(h=>`<div style="flex:1;background:#4aa3ff;border-radius:3px;height:${(h.mm||0)>=0.05?Math.max(4,(h.mm/mx)*100):2}%"></div>`).join('')}</div><div class="wsm" style="margin-top:6px">ساعت ${fa(String(l[0]?l[0].hr:0).padStart(2,'0'))} تا ${fa(String(l.length?l[l.length-1].hr:0).padStart(2,'0'))}</div></div></div>`}
+};
+const wsBar=()=>`<div class="label">سبک نمایش</div><div class="chips" id="wsbar">${WNAMES.map((t,i)=>`<button class="chip" type="button" data-n="${i}" aria-pressed="false">${t}</button>`).join('')}</div>`;
+function wsInit(S){const bar=$('#wsbar'),h=$('#whead'),v=$('#wsv');if(!bar||!h||!v)return;let n=store.get('wstyle',0);S.wt='t';
+ const draw=()=>{bar.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===n)));if(!n||!WSR[n]){h.hidden=false;v.hidden=true;return}h.hidden=true;v.hidden=false;v.innerHTML=WSR[n](S,wsCtx(S))};
+ bar.onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n=+b.dataset.n;store.set('wstyle',n);draw()};
+ v.onclick=e=>{const b=e.target.closest('[data-wt]');if(b){S.wt=b.dataset.wt;draw()}};draw()}
+
 function weather(){
   let city=store.get('city',DEF_CITY),days=store.get('days',7),model=store.get('model','best_match');
   $('#view').innerHTML=`
@@ -487,9 +518,9 @@ function weather(){
       const d=j.daily,h=j.hourly||{};
       const g=k=>d[k+'_'+model]||d[k]||[],hv=k=>h[k+'_'+model]||h[k]||[];
       const T=g('time'),hi=g('temperature_2m_max'),lo=g('temperature_2m_min'),wc=g('weather_code'),pr=g('precipitation_sum'),wd=g('wind_speed_10m_max');
-      const ht=h.time||[],hp=hv('precipitation'),hT=hv('temperature_2m'),hW=hv('weather_code'),hS=hv('wind_speed_10m'),hD=hv('is_day'),hA=hv('apparent_temperature');
+      const ht=h.time||[],hp=hv('precipitation'),hT=hv('temperature_2m'),hW=hv('weather_code'),hS=hv('wind_speed_10m'),hD=hv('is_day'),hA=hv('apparent_temperature'),hH=hv('relative_humidity_2m'),hP=hv('surface_pressure'),hU=hv('uv_index');
       if(!hi.concat(lo).some(v=>v!=null))throw new Error('این مدل برای این بازه داده ندارد');
-      const HRS=ht.map((t,n)=>({date:t.slice(0,10),hr:+t.slice(11,13),mm:hp[n]||0,tp:hT[n],wc:hW[n],ws:hS[n],dy:hD[n],ap:hA[n]}));
+      const HRS=ht.map((t,n)=>({date:t.slice(0,10),hr:+t.slice(11,13),mm:hp[n]||0,tp:hT[n],wc:hW[n],ws:hS[n],dy:hD[n],ap:hA[n],hu:hH[n],ps:hP[n],uv:hU[n]}));
       const nowIso=new Date(Date.now()+(j.utc_offset_seconds||0)*1000).toISOString().slice(0,13);
       let ci=ht.findIndex(t=>t.slice(0,13)===nowIso);if(ci<0)ci=0;
       const cur=HRS[ci]||null;
@@ -514,14 +545,14 @@ function weather(){
           <div class="dx"><div class="dm"><span>${wmo(wc[i])[1]}</span><span>بارش ${mm1(rain)} میلی‌متر</span><span>باد تا ${fa(Math.round(wd[i]||0))} km/h</span></div>
             ${rainSum(dh)}${stripHtml(dh)}</div></div>`}).join('');
       WS={city:{...city},model,mname,days,T,hi,lo,wc,pr,wd,HRS,ci,j,issued:Date.now()};
-      wx.innerHTML=`<div class="wpanel">${head}<h3 class="ph">پیش‌بینی ${fa(T.length)} روزه</h3><div class="dlist">${rows}</div></div>
+      wx.innerHTML=`${wsBar()}<div class="wpanel"><div id="whead">${head}</div><div id="wsv" hidden></div><h3 class="ph">پیش‌بینی ${fa(T.length)} روزه</h3><div class="dlist">${rows}</div></div>
         <div class="wpanel" id="qv"><h3 class="ph">نمای هفتگی سریع</h3>
           <div class="chips" id="qtab"><button class="chip" aria-pressed="true" data-q="list">فهرست هفتگی</button><button class="chip" aria-pressed="false" data-q="curve">منحنی دما</button></div>
           <canvas id="qc" width="1080" height="600" style="width:100%;height:auto;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:#fff"></canvas>
           <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
           <div class="note" id="qnote">در حال آماده‌سازی…</div></div>
         <div class="foot">Weather data by Open-Meteo.com</div>`;
-      quickViews($('#qv'),{...city},model);
+      quickViews($('#qv'),{...city},model);wsInit(WS);
     }catch(err){
       if(my!==seq)return;
       wx.innerHTML=`<div class="msg err" style="margin-top:16px">دریافت پیش‌بینی ناموفق بود (${esc(err.message)}). اینترنت را بررسی و دوباره تلاش کنید.<p><button class="btn" id="retry">تلاش دوباره</button></p></div>`;
