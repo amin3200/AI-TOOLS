@@ -53,6 +53,13 @@ describe('Windy map and weekly image', () => {
     await page.locator('[data-card="best"]').waitFor();
     assert.equal(await page.locator('[data-card="worst"]').count(), 1);
     assert.equal(await page.locator('#plr .pday:not(.pax)').count(), 4);
+    await page.locator('#prep').click();
+    const own = page.frameLocator('#rpt-fr').locator('.rp');
+    await own.waitFor();
+    for (const part of ['برنامه‌ریز حرکت', 'خلاصه‌ی روزانه', 'نمای ساعتی', 'ناخدا']) assert.ok((await own.innerText()).includes(part), part);
+    const [image] = await Promise.all([page.waitForEvent('download'), page.locator('#rpt-png').click()]);
+    assert.match(image.suggestedFilename(), /Planner.*\.png$/);
+    await page.locator('#rpt-x').click();
     await page.locator('[data-card="best"] button').click();
     await page.locator('#mres .mcard').waitFor();
     assert.match(await page.locator('#mpts .mn').last().inputValue(), /FPSO/);

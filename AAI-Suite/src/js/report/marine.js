@@ -1,8 +1,9 @@
 import { esc, fa } from '../core/dom.js';
 import { KT, LVC, LVN, WAVEM, dir8, durTxt, fT, hav, hm, m0, m1 } from '../marine/route.js';
 import { svgChart } from './chart.js';
-import { coordDms, dayName, dayShort, fHM, pct1, shortWhen, whenG, whenTxt } from './format.js';
+import { coordDms, dayName, fHM, pct1, shortWhen, whenG, whenTxt } from './format.js';
 import { seaAspect } from '../marine/planner.js';
+import { planBlocks } from './planner.js';
 import { brg, brgTxt, levelStrip, routeMapSvg, winStripSvg } from './map.js';
 import { MODELS } from '../weather/common.js';
 
@@ -47,11 +48,8 @@ export function rpMarine(S){
   B.push({type:'table',cls:'sm',head:['ساعت','محل',{t:'مایل'},{t:'راه',s:'درجه‌ی حقیقی'},{t:'باد',s:'kn'},{t:'تندباد',s:'kn'},{t:'موج',s:'m'},{t:'وضع دریا'},'وضعیت'],
     rows:stops.map(r=>[fHM.format(r.t),{h:r.wp>=0?`<b>${labf(r.wp)}</b> ${esc(P[r.wp].n)}`:'در راه'},m0(r.nm),brgTxt(legOf(r).br),m0(r.ws)+' '+dir8(r.ad),m0(r.gu),m1(r.hs)+' '+dir8(r.wdir),aspect(r)||'—',{h:lvT(r.lv),c:r.lv<0?'nod':['ok','warn','bad'][r.lv]}])});
   if(plan&&plan.res.best){
-    const r=plan.res,row=(n,x)=>[n,{h:shortWhen(x.t)},{h:shortWhen(x.eta)},m1(x.mh),m0(x.mg),{h:x.lv===0?LVN[0]:LVN[x.lv],c:['ok','warn','bad'][x.lv]}];
     B.push({type:'h',t:'زمان‌بندی جایگزین (Planner)',s:`حرکت‌های ${dayName(new Date(plan.from))} تا ${dayName(new Date(plan.to))} • ${plan.hourNote}`});
-    B.push({type:'table',cls:'sm',head:['',{t:'حرکت'},{t:'رسیدن'},{t:'موج',s:'m'},{t:'تندباد',s:'kn'},'وضعیت'],rows:[row('بهترین',r.best),...(r.worst?[row('بدترین',r.worst)]:[])]});
-    B.push({type:'table',cls:'sm',cap:'خلاصه‌ی روزانه',head:['روز','بهترین ساعت',{t:'موج',s:'m'},{t:'تندباد',s:'kn'},'بدترین ساعت','ساعتِ داخل حد'],
-      rows:r.days.map(d=>d.best?[dayShort(new Date(d.k)),{h:fHM.format(d.best.t),c:['ok','warn','bad'][d.best.lv]},m1(d.best.mh),m0(d.best.mg),{h:fHM.format(d.worst.t),c:['ok','warn','bad'][d.worst.lv]},fa(d.ok)+' از '+fa(d.full)]:[dayShort(new Date(d.k)),{h:'داده‌ی ناقص',cs:5}])});
+    B.push(...planBlocks(plan));
   }else{
   B.push({type:'h',t:'بهترین زمان حرکت',s:'ارزیابی همین مسیر برای حرکت در هر ۳ ساعت از ۷۲ ساعت آینده؛ کادر تیره = زمان انتخابی'});
   if(wins.length){

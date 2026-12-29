@@ -37,9 +37,10 @@ function rpUi(){
   $('#rpt-png').onclick=rpPng;
 }
 export function rpClose(){const el=$('#rpt');if(!el)return;el.hidden=true;document.body.classList.remove('rpt-open');const fr=$('#rpt-fr');if(fr)fr.srcdoc='';RPCUR=null}
-export function rpOpen(){
+export function rpOpen(build){
   let m;
-  try{m=REPORTER&&REPORTER()}catch(e){console.error(e);rpUi();m=null}
+  const make=typeof build==='function'?build:REPORTER;
+  try{m=make&&make()}catch(e){console.error(e);rpUi();m=null}
   rpUi();
   if(!m){const el=$('#rpt');el.hidden=false;document.body.classList.add('rpt-open');$('#rpt-t').textContent='گزارش';$('#rpt-fr').srcdoc='';rpToast('هنوز داده‌ای برای گزارش آماده نیست. بعد از بارگذاری کامل صفحه دوباره بزنید.');setTimeout(rpClose,1800);return}
   const when=Date.now(),id=rpId(m,when),stamp=new Date(when),
@@ -71,10 +72,11 @@ async function rpPng(){
     const xml=new XMLSerializer().serializeToString(node);
     const css=RP_CSS.replace(/@page\{[\s\S]*?\}\}/,'').replace(/@media print\{[\s\S]*$/,'').replace(/#fit\{[^}]*\}/,'').replace(/body\{[^}]*\}/,'body{margin:0}');
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px"><style>${fonts}${css}</style>${xml}</div></foreignObject></svg>`;
-    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+    /* data: و نه blob: — در Chrome تصویرِ blob دارای foreignObject بوم را آلوده می‌کند و خروجی PNG شکست می‌خورد */
+    const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
     const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('img'));img.src=url});
     const cv=document.createElement('canvas');cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
-    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
     const blob=await new Promise((res,rej)=>{try{cv.toBlob(x=>x?res(x):rej(new Error('blob')),'image/png')}catch(e){rej(e)}});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=RPCUR.file+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     rpToast('تصویر گزارش ذخیره شد.');
