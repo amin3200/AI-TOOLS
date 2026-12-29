@@ -58,6 +58,8 @@ describe('offline site', () => {
     await go('marine');
     await page.locator('#mmap.leaflet-container').waitFor();
     assert.equal(await page.evaluate(() => document.fonts.load('16px Vazirmatn').then((f) => f.length > 0)), true);
+    // The optional report fonts are bundled and cached as well.
+    assert.equal(await page.evaluate(() => fetch('vendor/font/Sahel.woff2').then((r) => r.ok)), true);
     assert.deepEqual(external.filter((u) => /cdnjs|jsdelivr/.test(u)), []);
   });
 

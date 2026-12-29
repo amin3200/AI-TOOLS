@@ -2,6 +2,8 @@ import { $, esc, fa } from '../core/dom.js';
 import { FPSO } from '../core/places.js';
 import { LVN, buildSamples, evalRoute, m0, m1, mFetch } from './route.js';
 import { hoursIn, planDepartures, planRoute } from './planner.js';
+import { rpPlanner } from '../report/planner.js';
+import { rpOpen } from '../report/ui.js';
 import { dayName, dayShort, fHM, shortWhen } from '../report/format.js';
 
 /* ---------- رابط برنامه‌ریز FPSO ---------- */
@@ -66,7 +68,8 @@ export function bindPlanner({S,open}){
       +`<h3 class="mh">خلاصه‌ی روزانه</h3><div class="tw"><table class="mtb"><tr><th>روز</th><th>بهترین</th><th>بدترین</th><th>داخل حد</th></tr>${res.days.map(d=>`<tr><th>${dayShort(new Date(d.k))}</th>${d.best?[d.best,d.worst].map(x=>`<td class="${cls(x.lv)}">${fHM.format(x.t)}<small>${m1(x.mh)} m • ${m0(x.mg)} kn</small></td>`).join('')+`<td>${fa(d.ok)}<small>از ${fa(d.full)} ساعت</small></td>`:'<td colspan="3">داده‌ی ناقص</td>'}</tr>`).join('')}</table></div>`
       +(res.missing?`<p class="muted">${fa(res.missing)} ساعت حرکت به‌دلیل نبود داده‌ی کامل (انتهای افق پیش‌بینی) رتبه‌بندی نشد.</p>`:'')
       +(Math.max(...res.list.map(x=>x.t))-Date.now()>5*864e5?'<p class="mwarn">روزهای دورتر از ۵ روز اطمینان کمتری دارند؛ نزدیک زمان حرکت دوباره محاسبه کنید.</p>':'')
-      +'<div class="mtools"><button class="btn" id="pshare">ارسال خلاصه‌ی Planner</button></div>';
+      +'<div class="mtools"><button class="btn primary" id="prep">گزارش Planner (PDF / عکس)</button><button class="btn" id="pshare">ارسال خلاصه‌ی Planner</button></div>';
+    $('#prep').onclick=()=>rpOpen(()=>rpPlanner(PLAN));
     $('#pshare').onclick=async e=>{
       const text=summary(PLAN),b=e.currentTarget;
       if(navigator.share){try{await navigator.share({text});return}catch(err){if(err&&err.name==='AbortError')return}}
@@ -87,7 +90,7 @@ export function bindPlanner({S,open}){
       if(my!==seq||!box.isConnected)return;
       const hrs=G.total/speed;
       const res=planDepartures({times:hoursIn(from,to,h0,h1),evaluate:t=>evalRoute(G,speed,t,lim),lim,hours:hrs,now:Date.now()});
-      PLAN={key,pts,from,to,speed,hrs,total:G.total,res,hourNote:HOURS[opt.hr][2],at:G.at};
+      PLAN={key,pts,lim,from,to,speed,hrs,total:G.total,res,hourNote:HOURS[opt.hr][2],at:G.at};
       render();
     }catch(err){
       if(my===seq&&box.isConnected)box.innerHTML=`<div class="msg err" style="margin-top:12px">دریافت پیش‌بینی ناموفق بود (${esc(err.message)}). اتصال اینترنت را بررسی و دوباره تلاش کنید.</div>`;

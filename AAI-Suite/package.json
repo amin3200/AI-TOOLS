@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource-variable/estedad": "6.0.0",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fas": "1.0.0",
     "esbuild": "^0.28.2",
@@ -23,6 +24,9 @@
     "leaflet": "1.9.4",
     "pdfjs-dist": "3.11.174",
     "playwright": "1.63.0",
+    "sahel-font": "3.4.0",
+    "samim-font": "4.0.5",
+    "shabnam-font": "5.0.0",
     "tesseract.js": "5.1.1",
     "tesseract.js-core": "5.1.1",
     "vazirmatn": "33.0.3"

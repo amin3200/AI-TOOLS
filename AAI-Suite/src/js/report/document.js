@@ -1,4 +1,5 @@
 import { esc } from '../core/dom.js';
+import { fontById, fontFace } from '../core/fonts.js';
 import { legendHtml } from './chart.js';
 import { KIT_COL, ltr, p2, whenTxt } from './format.js';
 
@@ -25,11 +26,12 @@ const RB={
 };
 const LOGO=`<svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><defs><linearGradient id="rpbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#00c8e6"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#rpbg)"/><g transform="translate(18 4) scale(.64)"><g stroke="#ffc83c" stroke-width="5" stroke-linecap="round"><path d="M33 8v8M33 62v8M6 35h8M52 35h8M14 16l6 6M46 48l6 6M14 54l6-6M46 22l6-6"/></g><circle cx="33" cy="35" r="15" fill="#ffc83c"/><rect x="22" y="48" width="70" height="28" rx="14" fill="#f0f5fc"/><circle cx="46" cy="46" r="15" fill="#f0f5fc"/><circle cx="66" cy="40" r="21" fill="#f0f5fc"/></g><text x="50" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="21" fill="#fff">AAI</text></svg>`;
 export const RP_CSS=`
+:root{--rpf:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#e6e9ee;color:#1f2328;font-family:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+body{margin:0;background:#e6e9ee;color:#1f2328;font-family:var(--rpf);overflow-x:hidden}
 #fit{width:794px;transform-origin:0 0;position:relative}
-.rp{--ink:#1f2328;--muted:#59636e;--faint:#8c959f;--line:#d0d7de;--accent:#1a73e8;--card:#fff;--surface:#f6f8fa;--sunf:#fbbc04;--cloud:#cfd8e6;--cloudd:#9aa8bf;--ok:#188038;--warn:#e37400;--bad:#d93025;--kit:#1a73e8;counter-reset:sec;background:#fff;width:794px;padding:36px 45px 30px;direction:rtl;text-align:right;font-size:13px;line-height:1.8;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
+.rp{font-family:var(--rpf);--ink:#1f2328;--muted:#59636e;--faint:#8c959f;--line:#d0d7de;--accent:#1a73e8;--card:#fff;--surface:#f6f8fa;--sunf:#fbbc04;--cloud:#cfd8e6;--cloudd:#9aa8bf;--ok:#188038;--warn:#e37400;--bad:#d93025;--kit:#1a73e8;counter-reset:sec;background:#fff;width:794px;padding:36px 45px 30px;direction:rtl;text-align:right;font-size:13px;line-height:1.8;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
 .rp-top{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:10px}
 .rp-bn{line-height:1.25}.rp-bn b{display:block;font-size:17px;font-weight:800;direction:ltr;text-align:right}.rp-bn small{display:block;color:var(--muted);font-size:11px;direction:ltr;text-align:right}
 .rp-kit{margin-inline-start:auto;background:var(--kit);color:#fff;border-radius:99px;padding:3px 16px;font-weight:700;font-size:13px;direction:ltr}
@@ -100,7 +102,6 @@ html,body{background:#fff!important;height:auto!important;overflow:visible!impor
 h2{margin-top:18px}
 }`;
 const RP_FIT=`(function(){var f=document.getElementById('fit');if(!f)return;var pr=false;function go(){if(pr)return;var w=document.documentElement.clientWidth,s=Math.min(1,(w-12)/794);f.style.transform='scale('+s+')';f.style.marginLeft=Math.max(6,(w-794*s)/2)+'px';f.style.marginTop='10px';document.body.style.height=(f.offsetHeight*s+24)+'px'}addEventListener('resize',go);addEventListener('load',go);addEventListener('beforeprint',function(){pr=true;f.style.transform='none';f.style.marginLeft='0';f.style.marginTop='0';document.body.style.height='auto'});addEventListener('afterprint',function(){pr=false;go()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);go();setTimeout(go,300)})();`;
-const FONT_LINK='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">';
 function rpArticle(m,id,when){
   const meta=(m.meta||[]).filter(x=>x&&x[1]!=null&&x[1]!=='');
   while(meta.length%3)meta.push(['','']);
@@ -114,8 +115,9 @@ ${m.disclaimer?`<div class="dsc">${m.disclaimer}</div>`:''}
 <footer class="rp-foot"><span>${m.foot||'AAI Suite • Amin AI'}</span><span>تهیه‌شده: ${whenTxt(when)} • شناسه‌ی گزارش ${ltr(id)}</span></footer>
 </article>`;
 }
-export function rpDocHtml(m,id,when,title){
-  return `<!doctype html><html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="AAI Suite"><title>${esc(title)}</title>${FONT_LINK}<style>${RP_CSS}</style></head><body><div id="fit">${rpArticle(m,id,when)}</div><script>${RP_FIT}</script></body></html>`;
+export function rpDocHtml(m,id,when,title,fontId){
+  const font=fontById(fontId);
+  return `<!doctype html><html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="AAI Suite"><title>${esc(title)}</title><style>${fontFace(font)}${RP_CSS}:root{--rpf:'${font.family}',Tahoma,sans-serif}</style></head><body><div id="fit">${rpArticle(m,id,when)}</div><script>${RP_FIT}</script></body></html>`;
 }
 export function rpId(m,when){let h=0;const s=m.kit+m.title+when;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const d=new Date(when);return 'AAI-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+h.toString(36).toUpperCase().slice(0,4)}
 export function rpText(m){

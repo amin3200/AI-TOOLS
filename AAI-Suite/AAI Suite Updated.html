@@ -464,14 +464,14 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     const q = w / 4;
     return `M0 ${-h} Q${d * q} ${-h - 4} ${d * 2 * q} ${-h} T${d * w} ${-h} L${d * w} ${-h + 14} Q${d * 3 * q} ${-h + 18} ${d * 2 * q} ${-h + 14} T0 ${-h + 14} Z`;
   }
-  function flagG(x, y, label, color, o) {
+  function flagG(x, y, label, color2, o) {
     o = o || {};
     const h = o.h || 30, d = o.dir || 1, w = o.w || 28, k = o.k != null ? ` data-k="${o.k}" tabindex="0" role="button" aria-label="${esc(o.aria || "پرچم")}"` : "";
-    return `<g class="fl${o.cls ? " " + o.cls : ""}"${k} transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)})">${k ? `<rect x="${d > 0 ? -6 : -w - 2}" y="${-h - 4}" width="${w + 8}" height="${h + 10}" fill="#000" fill-opacity="0" stroke="none"/>` : ""}<line x1="0" y1="-1" x2="0" y2="${-h}" stroke="#37474f" stroke-width="1.7" stroke-linecap="round"/><path class="flp" d="${flagPath(h, d, w)}" fill="${color}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>${label == null ? "" : `<text x="${d * w / 2}" y="${-h + 10.5}" text-anchor="middle" font-size="${o.fs || 9.5}" font-weight="700" fill="#fff" stroke="none">${label}</text>`}<circle r="4.2" fill="${color}" stroke="#fff" stroke-width="1.6"/></g>`;
+    return `<g class="fl${o.cls ? " " + o.cls : ""}"${k} transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)})">${k ? `<rect x="${d > 0 ? -6 : -w - 2}" y="${-h - 4}" width="${w + 8}" height="${h + 10}" fill="#000" fill-opacity="0" stroke="none"/>` : ""}<line x1="0" y1="-1" x2="0" y2="${-h}" stroke="#37474f" stroke-width="1.7" stroke-linecap="round"/><path class="flp" d="${flagPath(h, d, w)}" fill="${color2}" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>${label == null ? "" : `<text x="${d * w / 2}" y="${-h + 10.5}" text-anchor="middle" font-size="${o.fs || 9.5}" font-weight="700" fill="#fff" stroke="none">${label}</text>`}<circle r="4.2" fill="${color2}" stroke="#fff" stroke-width="1.6"/></g>`;
   }
-  function flagIcon(label, color, px) {
+  function flagIcon(label, color2, px) {
     px = px || 24;
-    return `<svg viewBox="-4 -34 36 40" width="${px}" height="${Math.round(px * 40 / 36)}" aria-hidden="true">${flagG(0, 0, label, color, { h: 28, w: 26, fs: 9 })}</svg>`;
+    return `<svg viewBox="-4 -34 36 40" width="${px}" height="${Math.round(px * 40 / 36)}" aria-hidden="true">${flagG(0, 0, label, color2, { h: 28, w: 26, fs: 9 })}</svg>`;
   }
 
   // src/js/trail/geo.js
@@ -2101,13 +2101,13 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       const o = cache[c[0]];
       return o && !o.err ? o[key][i] : null;
     };
-    const stat = (key, i) => {
+    const stat2 = (key, i) => {
       const v = valid.map((c) => get(c, key, i)).filter((x) => x != null).sort((a, b) => a - b);
       return { v, med: v.length ? v[Math.floor((v.length - 1) / 2)] : null, sp: v.length > 1 ? v[v.length - 1] - v[0] : null };
     };
     const lvlT = (sp) => sp == null ? null : sp <= 1.5 ? 0 : sp <= 3 ? 1 : 2;
     const verdict = (i) => {
-      const st = stat("r", i);
+      const st = stat2("r", i);
       if (st.v.length < 2) return null;
       const wet = st.v.filter((x) => x >= 1).length;
       if (wet > 0 && wet < st.v.length) return { lv: 2, t: `اختلاف خشک/بارانی (${fa(wet)} از ${fa(st.v.length)} منبع باران می‌گویند)` };
@@ -2115,7 +2115,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     };
     const LVT = ["اطمینان بالا", "اطمینان متوسط", "اطمینان پایین"], LVC2 = ["ok", "warn", "bad"];
     const days = dates.map((_, i) => {
-      const a = stat("x", i), b = stat("n", i), c = verdict(i);
+      const a = stat2("x", i), b = stat2("n", i), c = verdict(i);
       const lv = Math.max(lvlT(a.sp) ?? 0, lvlT(b.sp) ?? 0, c ? c.lv : 0);
       return { a, b, c, lv };
     });
@@ -2145,7 +2145,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         cls: "sm",
         head: ["روز", ...valid.map((c) => ({ t: esc(c[1]) })), "میانه", "پراکندگی"],
         rows: dates.map((t, i) => {
-          const st = stat(key, i);
+          const st = stat2(key, i);
           return [{ h: `<b>${dn(i)}</b><small style="display:block;font-weight:400">${fDm.format(noonOf(t))}</small>` }, ...valid.map((c) => {
             const v = get(c, key, i), df = v != null && st.med != null ? Math.abs(v - st.med) : 0;
             return { h: tmp(v), c: df >= 3 ? "dev2" : df >= 1.5 ? "dev1" : "" };
@@ -2161,7 +2161,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       cls: "sm",
       head: ["روز", ...valid.map((c) => ({ t: esc(c[1]) })), "بیشینه‌ی اختلاف"],
       rows: dates.map((t, i) => {
-        const st = stat("r", i);
+        const st = stat2("r", i);
         return [{ h: `<b>${dn(i)}</b><small style="display:block;font-weight:400">${fDm.format(noonOf(t))}</small>` }, ...valid.map((c) => {
           const v = get(c, "r", i), dis = v != null && st.v.length > 1 && v >= 1 !== st.med >= 1;
           return { h: v == null ? "—" : mm1(v), c: dis ? "dev2" : v != null && st.med != null && Math.abs(v - st.med) >= 2 ? "dev1" : "" };
@@ -2337,14 +2337,14 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         });
         const ok = vals.filter((v) => v != null).sort((a, b) => a - b);
         const med = ok.length ? ok[Math.floor((ok.length - 1) / 2)] : null;
-        const spread = ok.length > 1 ? ok[ok.length - 1] - ok[0] : null;
+        const spread2 = ok.length > 1 ? ok[ok.length - 1] - ok[0] : null;
         const cls2 = (v) => {
           if (v == null || med == null) return "";
           const df = Math.abs(v - med);
           if (metric === "rain") return v >= 1 !== med >= 1 ? "dev2" : df >= 2 ? "dev1" : "";
           return df >= 3 ? "dev2" : df >= 1.5 ? "dev1" : "";
         };
-        return `<tr><th class="sticky"><b>${i === 0 ? "امروز" : fWd.format(dt)}</b><small>${fDm.format(dt)}</small></th>${vals.map((v) => `<td class="${cls2(v)}">${fmt(v)}</td>`).join("")}<td class="sp">${spread == null ? "—" : metric === "rain" ? mm1(spread) : fa(Math.round(spread)) + "°"}</td></tr>`;
+        return `<tr><th class="sticky"><b>${i === 0 ? "امروز" : fWd.format(dt)}</b><small>${fDm.format(dt)}</small></th>${vals.map((v) => `<td class="${cls2(v)}">${fmt(v)}</td>`).join("")}<td class="sp">${spread2 == null ? "—" : metric === "rain" ? mm1(spread2) : fa(Math.round(spread2)) + "°"}</td></tr>`;
       }).join("");
       const bad = cols.filter((c) => cache[c[0]] && cache[c[0]].err).map((c) => c[1]);
       $("#ct").innerHTML = `<div class="tw"><table>${head}${rows}</table></div>` + (bad.length ? `<p class="note" style="margin-top:10px">دریافت نشد: ${bad.join("، ")}. ممکن است این منبع در مرورگر شما یا برای این شهر در دسترس نباشد.</p>` : "");
@@ -2435,7 +2435,8 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     tesseractOptions: {},
     pdfJs: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
     pdfWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
-    fontCss: "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap",
+    fontDir: null,
+    // the offline site points this at its bundled report fonts
     ...globalThis.AAI_ASSETS
   };
 
@@ -2514,9 +2515,9 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       $("#fname").textContent = files.length ? files.map((x) => x.name).join("، ") : "انتخاب فایل (عکس یا PDF)";
       $("#go").disabled = !files.length;
     };
-    const setP = (frac, txt) => {
+    const setP = (frac, txt2) => {
       $("#pb").style.width = Math.round(frac * 100) + "%";
-      if (txt != null) $("#ps").textContent = txt;
+      if (txt2 != null) $("#ps").textContent = txt2;
     };
     const items = [];
     setReporter(() => items.length ? rpOcr({ items, lang, scale, fileNames: files.map((f) => f.name) }) : null);
@@ -2930,6 +2931,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         mh: max(rows, "hs"),
         mw: max(rows, "ws"),
         mg: max(rows, "gu"),
+        ad: rows.reduce((a, r) => r.ws != null && (!a || r.ws > a.ws) ? r : a, null)?.ad,
         peak: Math.max(0, ...loads),
         mean: loads.reduce((a, v) => a + v, 0) / (loads.length || 1)
       };
@@ -2973,6 +2975,578 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (course == null || waveFrom == null) return "";
     const a = Math.abs(((waveFrom - course) % 360 + 540) % 360 - 180);
     return a <= 45 ? "از سینه" : a < 135 ? "از پهلو" : "از پاشنه";
+  }
+
+  // src/js/report/visuals.js
+  var level = (v, l) => v == null ? -1 : v >= l[1] ? 2 : v >= l[0] ? 1 : 0;
+  var color = (lv) => lv < 0 ? "#80868b" : LVC[lv];
+  var txt = (x, y, s, size, o) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" direction="rtl" ${o || 'fill="#1f2328"'}>${s}</text>`;
+  function dial(cx, cy, r, value, lim) {
+    const top = Math.max(lim[1] * 1.4, (value || 0) * 1.1);
+    const pt = (v, rad3) => {
+      const a = Math.PI * (1 - Math.min(v, top) / top);
+      return (cx + rad3 * Math.cos(a)).toFixed(1) + " " + (cy - rad3 * Math.sin(a)).toFixed(1);
+    };
+    const arc = (a, b, c) => `<path d="M${pt(a, r)} A${r} ${r} 0 0 1 ${pt(b, r)}" fill="none" stroke="${c}" stroke-width="14"/>`;
+    let g = arc(0, lim[0], LVC[0]) + arc(lim[0], lim[1], LVC[1]) + arc(lim[1], top, LVC[2]);
+    if (value != null) g += `<path d="M${cx} ${cy} L${pt(value, r - 4)}" stroke="#1f2328" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="#1f2328"/>`;
+    return g;
+  }
+  function gaugesSvg(items) {
+    const W = 700, w = W / items.length;
+    const g = items.map((it, i) => {
+      const cx = W - w * (i + 0.5), lv = level(it.v, it.lim);
+      return dial(cx, 92, 68, it.v, it.lim) + txt(cx, 122, (it.v == null ? "—" : it.fmt(it.v)) + " " + it.unit, 22, `font-weight="800" fill="${color(lv)}"`) + txt(cx, 140, it.label, 12) + txt(cx, 156, "حد توقف " + fa(it.lim[1]) + " " + it.unit, 10.5, 'fill="#59636e"');
+    }).join("");
+    return `<svg class="ch" viewBox="0 0 ${W} 164" role="img" aria-label="بیشینه‌ها نسبت به حدود مجاز" direction="ltr">${g}</svg>`;
+  }
+  function water(x, y, w, h, hs, fill) {
+    const amp = Math.min(14, (hs || 0) * 5), mid = y + h * 0.45, step = w / 4;
+    let d = `M${x} ${mid}`;
+    for (let i = 0; i < 4; i++) d += ` Q${x + step * (i + 0.5)} ${mid + (i % 2 ? amp : -amp) * 2} ${x + step * (i + 1)} ${mid}`;
+    return `<path d="${d} L${x + w} ${y + h} L${x} ${y + h} Z" fill="${fill}" opacity=".28"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="2.2"/>`;
+  }
+  var arrow = (x, y, from, c) => from == null ? "" : `<g transform="translate(${x} ${y}) rotate(${(from + 180) % 360})"><path d="M0 -15 L9 2 L3 2 L3 15 L-3 15 L-3 2 L-9 2 Z" fill="${c}"/></g>`;
+  function storyboardSvg(items) {
+    const W = 700, n = Math.max(items.length, 4), w = W / n, H2 = 216;
+    const g = items.map((it, i) => {
+      const x = W - w * (i + 1) + 3, cw = w - 6, cx = x + cw / 2, c = color(it.lv);
+      return `<rect x="${x}" y="1" width="${cw}" height="${H2 - 2}" rx="10" fill="#f6f8fa" stroke="#d0d7de"/><rect x="${x}" y="1" width="${cw}" height="7" rx="3" fill="${c}"/>` + txt(cx, 27, fHM.format(it.t), 15, 'font-weight="800" fill="#1f2328"') + txt(cx, 43, it.title, 10.5, 'fill="#59636e"') + arrow(cx, 68, it.ad, c) + txt(cx, 97, m0(it.ws) + " گره " + dir8(it.ad), 11.5, 'font-weight="700" fill="#1f2328"') + txt(cx, 112, "تندباد " + m0(it.gu), 10.5, 'fill="#59636e"') + water(x + 1, 118, cw - 2, 58, it.hs, c) + txt(cx, 192, m1(it.hs) + " متر", 14, `font-weight="800" fill="${c}"`) + txt(cx, 207, it.note || "", 10, 'fill="#59636e"');
+    }).join("");
+    return `<svg class="ch" viewBox="0 0 ${W} ${H2}" role="img" aria-label="شرایط در مراحل سفر" direction="ltr">${g}</svg>`;
+  }
+  var spread = (list, n) => list.length <= n ? list : Array.from({ length: n }, (_, i) => list[Math.round(i * (list.length - 1) / (n - 1))]);
+
+  // src/js/report/planner.js
+  var TONE = ["ok", "warn", "bad"];
+  function planBlocks(plan) {
+    const r = plan.res;
+    const row = (n, x) => [n, { h: shortWhen(x.t) }, { h: shortWhen(x.eta) }, m1(x.mh), m0(x.mw), m0(x.mg), { h: LVN[x.lv], c: TONE[x.lv] }];
+    return [
+      { type: "table", cls: "sm", head: ["", { t: "حرکت" }, { t: "رسیدن" }, { t: "موج", s: "m" }, { t: "باد", s: "kn" }, { t: "تندباد", s: "kn" }, "وضعیت"], rows: [row("بهترین", r.best), ...r.worst ? [row("بدترین", r.worst)] : []] },
+      {
+        type: "table",
+        cls: "sm",
+        cap: "خلاصه‌ی روزانه",
+        head: ["روز", "بهترین ساعت", { t: "موج", s: "m" }, { t: "تندباد", s: "kn" }, "بدترین ساعت", "ساعتِ داخل حد"],
+        rows: r.days.map((d) => d.best ? [dayShort(new Date(d.k)), { h: fHM.format(d.best.t), c: TONE[d.best.lv] }, m1(d.best.mh), m0(d.best.mg), { h: fHM.format(d.worst.t), c: TONE[d.worst.lv] }, fa(d.ok) + " از " + fa(d.full)] : [dayShort(new Date(d.k)), { h: "داده‌ی ناقص", cs: 5 }])
+      }
+    ];
+  }
+  function gridSvg(days) {
+    const W = 700, L2 = 86, cw = (W - L2) / 24, rh = 18;
+    let g = "";
+    days.forEach((d, i) => {
+      const y = i * (rh + 3);
+      g += `<text x="${L2 - 8}" y="${y + 13}" text-anchor="middle" transform="translate(-34 0)" font-size="11" fill="#59636e" direction="rtl">${dayShort(new Date(d.k))}</text>`;
+      d.all.forEach((x) => {
+        g += `<rect x="${(L2 + new Date(x.t).getHours() * cw).toFixed(1)}" y="${y}" width="${(cw - 1.5).toFixed(1)}" height="${rh}" rx="2" fill="${x.miss ? "#bdc1c6" : LVC[x.lv]}"/>`;
+      });
+    });
+    const base = days.length * (rh + 3) + 11;
+    [0, 6, 12, 18].forEach((h) => {
+      g += `<text x="${L2 + h * cw + cw / 2}" y="${base}" text-anchor="middle" font-size="10" fill="#59636e">${fa(h)}</text>`;
+    });
+    return `<svg class="ch" viewBox="0 0 ${W} ${base + 4}" direction="ltr" role="img" aria-label="نمای ساعتی">${g}</svg>`;
+  }
+  function rpPlanner(plan) {
+    const { res, pts, lim, speed, hrs, total, from, to, at, hourNote } = plan;
+    if (!res.best) return null;
+    const a = pts[0], z = pts[pts.length - 1], range = `${dayName(new Date(from))} تا ${dayName(new Date(to))}`;
+    const B = [];
+    B.push({ type: "callout", tone: TONE[res.best.lv], title: (res.best.lv === 2 ? "کم‌خطرترین حرکت (همه خارج از حد): " : "بهترین حرکت: ") + shortWhen(res.best.t) + ".", t: `رسیدن ${shortWhen(res.best.eta)} • موج تا ${m1(res.best.mh)} m • تندباد تا ${m0(res.best.mg)} kn` });
+    if (res.worst) B.push({ type: "callout", tone: TONE[res.worst.lv], title: (res.worst.lv === 0 ? "ضعیف‌ترین حرکت (داخل حدود): " : "بدترین حرکت: ") + shortWhen(res.worst.t) + ".", t: `موج تا ${m1(res.worst.mh)} m • تندباد تا ${m0(res.worst.mg)} kn` });
+    const pair = res.worst ? [res.best, res.worst] : [res.best];
+    B.push({ type: "fig", title: "مقایسه‌ی تصویری بهترین و بدترین حرکت (بیشینه‌های طول سفر)", svg: storyboardSvg(pair.map((x, i) => ({ t: x.t, title: (i ? "بدترین • " : "بهترین • ") + dayShort(new Date(x.t)), lv: x.lv, hs: x.mh, ws: x.mw, gu: x.mg, ad: x.ad, note: "رسیدن " + fHM.format(x.eta) }))) });
+    const xs = res.list.map((x) => x.t), ticks = res.days.map((d) => ({ x: d.k, l: dayShort(new Date(d.k)), color: "#59636e" }));
+    const trend = (title, unit, key, l, col) => ({ type: "fig", title, svg: svgChart({ h: 200, xs, x0: xs[0], x1: xs[xs.length - 1], vlines: ticks, bands: [{ y0: l[0], y1: l[1], color: "#e37400", op: 0.13 }, { y0: l[1], y1: 999, color: "#d93025", op: 0.11, noScale: true }], hlines: [{ y: l[1], color: "#d93025", l: "توقف " + fa(l[1]) }], series: [{ xs, ys: res.list.map((x) => x.miss ? null : x[key]), color: col, w: 2.4 }], xFmt: () => "", yFmt: (v) => fa(+v.toFixed(1)), yTitle: unit, minSpan: 2, T: 26, label: title }) });
+    B.push({ type: "h", t: "روند شرایط بر حسب ساعت حرکت" });
+    B.push(trend("بیشینه‌ی موج سفر (m)", "m", "mh", lim.hs, "#1a73e8"));
+    B.push(trend("بیشینه‌ی تندباد سفر (kn)", "kn", "mg", lim.gu, "#e37400"));
+    B.push({ type: "h", t: "مقایسه و خلاصه‌ی روزانه" });
+    B.push(...planBlocks(plan));
+    B.push({ type: "h", t: "بازه‌های داخل حدود مجاز" });
+    B.push(res.runs.length ? { type: "bullets", items: res.runs.map((r) => shortWhen(r.s) + (r.e > r.s ? " تا " + shortWhen(r.e) : "")) } : { type: "p", t: "هیچ ساعتی کاملاً داخل حدود مجاز نیست." });
+    B.push({ type: "fig", title: "نمای ساعتی حرکت", svg: gridSvg(res.days), legend: [{ c: LVC[0], t: "مناسب", box: 1 }, { c: LVC[1], t: "احتیاط", box: 1 }, { c: LVC[2], t: "نامناسب", box: 1 }, { c: "#bdc1c6", t: "داده‌ی ناقص", box: 1 }] });
+    B.push({ type: "table", cls: "sm", cap: "حدود مجاز به‌کاررفته", head: ["معیار", "احتیاط از", "توقف از"], rows: [["ارتفاع موج (m)", fa(lim.hs[0]), fa(lim.hs[1])], ["باد پایدار (kn)", fa(lim.ws[0]), fa(lim.ws[1])], ["تندباد (kn)", fa(lim.gu[0]), fa(lim.gu[1])]] });
+    if (res.missing) B.push({ type: "callout", tone: "warn", title: "داده‌ی ناقص:", t: `${fa(res.missing)} ساعت حرکت رتبه‌بندی نشد (انتهای افق پیش‌بینی).` });
+    B.push({ type: "table", cls: "sm sign", rowHead: false, head: ["تهیه‌کننده", "ناخدا", "تأیید عملیات"], rows: [["نام و امضا", "نام و امضا", "نام و امضا"]] });
+    const text = [
+      `AAI Marine — Planner ${a.n} ← ${z.n}`,
+      `بازه: ${range} • سرعت ${fa(speed)} kn`,
+      `بهترین حرکت: ${shortWhen(res.best.t)} (${LVN[res.best.lv]})`,
+      res.worst ? `بدترین حرکت: ${shortWhen(res.worst.t)} (${LVN[res.worst.lv]})` : "",
+      "غربالگری بر اساس مدل؛ تصمیم حرکت با ناخدا و پیش‌بینی رسمی دریایی است."
+    ].filter(Boolean);
+    return {
+      kit: "marine",
+      kitName: "AAI Marine",
+      title: "برنامه‌ریز حرکت — " + esc(a.n) + " ← " + esc(z.n),
+      fileTag: "Planner " + a.n + " " + z.n,
+      sub: range + " • " + fa(total.toFixed(1)) + " مایل • " + durTxt(hrs),
+      meta: [["مبدأ", esc(a.n)], ["مقصد", esc(z.n)], ["سرعت متوسط", fa(speed) + " گره"], ["ساعت‌های حرکت", hourNote], ["دریافت پیش‌بینی", whenG(at)], ["منبع داده", "Open-Meteo"]],
+      blocks: B,
+      text,
+      foot: "AAI Marine • Open-Meteo.com",
+      disclaimer: "این گزارش برای برنامه‌ریزی و غربالگری است، نه تصمیم نهایی ناوبری. مسیر بین نقاط خط مستقیم فرض می‌شود و داده‌ی مدل نزدیک ساحل کم‌دقت‌تر است و جزر و مد ندارد. زمان‌ها به وقت دستگاه‌اند."
+    };
+  }
+
+  // src/js/core/fonts.js
+  var AR = "U+0600-06FF,U+0750-077F,U+200C-200F,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF";
+  var LA = "U+0000-00FF,U+2000-206F,U+2190-21FF";
+  var est = (s, range) => [`@fontsource-variable/estedad@6.0.0/files/estedad-${s}-wght-normal.woff2`, `estedad-${s}.woff2`, "100 900", range];
+  var stat = (pkg, name, weight) => [`${pkg}/dist/${name}.woff2`, `${name}.woff2`, weight];
+  var FONTS = [
+    { id: "vazirmatn", name: "وزیرمتن", family: "Vazirmatn", files: [["vazirmatn@33.0.3/fonts/webfonts/Vazirmatn%5Bwght%5D.woff2", "vazirmatn.woff2", "100 900"]] },
+    { id: "estedad", name: "استعداد", family: "Estedad", files: [est("arabic", AR), est("latin", LA)] },
+    { id: "shabnam", name: "شبنم", family: "Shabnam", files: [stat("shabnam-font@5.0.0", "Shabnam", "400"), stat("shabnam-font@5.0.0", "Shabnam-Bold", "700 900")] },
+    { id: "sahel", name: "ساحل", family: "Sahel", files: [stat("sahel-font@3.4.0", "Sahel", "400"), stat("sahel-font@3.4.0", "Sahel-Bold", "700"), stat("sahel-font@3.4.0", "Sahel-Black", "800 900")] },
+    { id: "samim", name: "صمیم", family: "Samim", files: [stat("samim-font@4.0.5", "Samim", "400"), stat("samim-font@4.0.5", "Samim-Bold", "700 900")] }
+  ];
+  var fontById = (id) => FONTS.find((f) => f.id === id) || FONTS[0];
+  var fontUrl = ([path, local]) => ASSETS.fontDir ? ASSETS.fontDir + local : "https://cdn.jsdelivr.net/npm/" + path;
+  var fontFace = (font, url = fontUrl) => font.files.map((f) => `@font-face{font-family:'${font.family}';src:url("${url(f)}") format('woff2');font-weight:${f[2]};font-display:swap${f[3] ? ";unicode-range:" + f[3] : ""}}`).join("");
+
+  // src/js/report/document.js
+  var RB = {
+    kpis(b) {
+      const n = b.items.length, c = b.cols || (n <= 4 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);
+      return `<div class="kp" style="--c:${c}">${b.items.map((i) => `<div class="k ${i.tone || ""}"><small>${i.l}</small><b>${i.v}</b>${i.s ? `<em>${i.s}</em>` : ""}</div>`).join("")}</div>`;
+    },
+    h(b) {
+      return `<h2>${b.t}</h2>${b.s ? `<p class="sub">${b.s}</p>` : ""}`;
+    },
+    h3(b) {
+      return `<h3>${b.t}</h3>`;
+    },
+    p(b) {
+      return `<p class="${b.c || ""}">${b.t}</p>`;
+    },
+    bullets(b) {
+      return `<ul class="bl">${b.items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+    },
+    callout(b) {
+      return `<div class="co ${b.tone || "info"}">${b.title ? `<b>${b.title}</b> ` : ""}${b.t || ""}</div>`;
+    },
+    html(b) {
+      return b.h;
+    },
+    fig(b) {
+      return `<figure>${b.title ? `<div class="ft">${b.title}</div>` : ""}${b.svg}${b.legend ? legendHtml(b.legend) : ""}${b.cap ? `<figcaption>${b.cap}</figcaption>` : ""}</figure>`;
+    },
+    pb() {
+      return '<div class="pb"></div>';
+    },
+    pre(b) {
+      return `<div class="pr ${b.dir === "ltr" ? "ltr" : ""}">${esc(b.t)}</div>`;
+    },
+    notes(b) {
+      return b.items.length ? `<div class="nts">${b.items.map((n) => `<div class="nt"><small>${n.when}</small><p>${esc(n.text)}</p></div>`).join("")}</div>` : "";
+    },
+    table(b) {
+      const th = b.head.map((h) => {
+        const o = typeof h === "string" ? { t: h } : h;
+        return `<th class="${o.c || ""}"${o.cs ? ` colspan="${o.cs}"` : ""}${o.w ? ` style="width:${o.w}"` : ""}>${o.t}${o.s ? `<small>${o.s}</small>` : ""}</th>`;
+      }).join("");
+      const rows = b.rows.map((r) => {
+        const row = Array.isArray(r) ? { c: r } : r;
+        return `<tr class="${row.cls || ""}">${row.c.map((c, i) => {
+          const o = c !== null && typeof c === "object" ? c : { h: c }, tag = i === 0 && b.rowHead !== false ? "th" : "td";
+          return `<${tag} class="${o.c || ""}${i === 0 ? " l" : ""}"${o.cs ? ` colspan="${o.cs}"` : ""}${o.s ? ` style="${o.s}"` : ""}>${o.h == null || o.h === "" ? o.keep ? "" : "—" : o.h}</${tag}>`;
+        }).join("")}</tr>`;
+      }).join("");
+      return `<div class="tw">${b.cap ? `<div class="ft">${b.cap}</div>` : ""}<table class="t ${b.cls || ""}"><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${b.note ? `<p class="tn">${b.note}</p>` : ""}`;
+    }
+  };
+  var LOGO = `<svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><defs><linearGradient id="rpbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#00c8e6"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#rpbg)"/><g transform="translate(18 4) scale(.64)"><g stroke="#ffc83c" stroke-width="5" stroke-linecap="round"><path d="M33 8v8M33 62v8M6 35h8M52 35h8M14 16l6 6M46 48l6 6M14 54l6-6M46 22l6-6"/></g><circle cx="33" cy="35" r="15" fill="#ffc83c"/><rect x="22" y="48" width="70" height="28" rx="14" fill="#f0f5fc"/><circle cx="46" cy="46" r="15" fill="#f0f5fc"/><circle cx="66" cy="40" r="21" fill="#f0f5fc"/></g><text x="50" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="21" fill="#fff">AAI</text></svg>`;
+  var RP_CSS = `
+:root{--rpf:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#e6e9ee;color:#1f2328;font-family:var(--rpf);overflow-x:hidden}
+#fit{width:794px;transform-origin:0 0;position:relative}
+.rp{font-family:var(--rpf);--ink:#1f2328;--muted:#59636e;--faint:#8c959f;--line:#d0d7de;--accent:#1a73e8;--card:#fff;--surface:#f6f8fa;--sunf:#fbbc04;--cloud:#cfd8e6;--cloudd:#9aa8bf;--ok:#188038;--warn:#e37400;--bad:#d93025;--kit:#1a73e8;counter-reset:sec;background:#fff;width:794px;padding:36px 45px 30px;direction:rtl;text-align:right;font-size:13px;line-height:1.8;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
+.rp-top{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.rp-bn{line-height:1.25}.rp-bn b{display:block;font-size:17px;font-weight:800;direction:ltr;text-align:right}.rp-bn small{display:block;color:var(--muted);font-size:11px;direction:ltr;text-align:right}
+.rp-kit{margin-inline-start:auto;background:var(--kit);color:#fff;border-radius:99px;padding:3px 16px;font-weight:700;font-size:13px;direction:ltr}
+.rp-title{margin:16px 0 4px;border-inline-start:6px solid var(--kit);padding-inline-start:13px}
+.rp-title h1{font-size:26px;line-height:1.4;margin:0;font-weight:800}
+.rp-title p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.rp-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0 8px}
+.rp-meta>div{background:var(--surface);padding:5px 12px;min-height:46px}
+.rp-meta small{display:block;color:var(--muted);font-size:10.5px;line-height:1.5}
+.rp-meta span{display:block;font-size:12.5px;font-weight:600;line-height:1.55;overflow-wrap:anywhere}
+.kp{display:grid;grid-template-columns:repeat(var(--c,4),1fr);gap:8px;margin:12px 0}
+.k{border:1px solid var(--line);border-inline-start:5px solid var(--tone,#8c959f);border-radius:10px;padding:7px 11px;background:#fff;break-inside:avoid;min-width:0}
+.k.ok{--tone:var(--ok)}.k.warn{--tone:var(--warn)}.k.bad{--tone:var(--bad)}.k.info{--tone:var(--accent)}
+.k small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.k b{display:block;font-size:20px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
+.k em{display:block;font-style:normal;font-size:11px;color:var(--muted);line-height:1.5}
+h2{counter-increment:sec;font-size:17px;margin:24px 0 8px;padding-bottom:5px;border-bottom:1.5px solid var(--line);break-after:avoid;font-weight:800}
+h2::before{content:counter(sec,persian) '. ';color:var(--kit)}
+h3{font-size:14px;margin:16px 0 6px;break-after:avoid;font-weight:700}
+.sub{margin:-2px 0 8px;color:var(--muted);font-size:12px}
+p{margin:6px 0}
+.tn{font-size:11px;color:var(--muted);margin:4px 0 10px}
+.bl{margin:6px 0 10px;padding-inline-start:22px}.bl li{margin:3px 0}
+.co{border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:8px;padding:8px 13px;margin:10px 0;background:#f2f7fe;break-inside:avoid}
+.co.ok{border-inline-start-color:var(--ok);background:#eef8f1}.co.warn{border-inline-start-color:var(--warn);background:#fff8ea}.co.bad{border-inline-start-color:var(--bad);background:#fdeeed}.co.plain{border-inline-start-color:var(--faint);background:var(--surface)}
+.tw{margin:8px 0 12px}.ft{font-weight:700;font-size:12.5px;margin-bottom:4px;break-after:avoid}
+table.t{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--line)}
+table.t th,table.t td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;line-height:1.55}
+table.t thead th{background:#eef1f4;color:#3d464f;font-weight:700;font-size:11px;border-bottom:1.5px solid #b8c0c8}
+table.t th small{display:block;font-weight:400;color:var(--muted);font-size:10px}
+table.t tbody th{font-weight:600;background:var(--surface)}
+table.t .l{text-align:right}
+table.t thead{display:table-header-group}
+table.t tr{break-inside:avoid}
+table.t tbody tr:nth-child(even) td{background-image:linear-gradient(rgba(0,0,0,.018),rgba(0,0,0,.018))}
+table.sign tbody td{height:56px;vertical-align:bottom;color:var(--muted);font-size:10px}
+table.sm{font-size:11px}table.xs{font-size:10px}table.xs th,table.xs td{padding:2px 4px}
+td.ok,tr.ok td{background:#e6f4ea!important}td.warn,tr.warn td{background:#fef3d6!important}td.bad,tr.bad td{background:#fbe3e0!important}td.nod,tr.nod td{background:#eceff1!important;color:#59636e}
+td.best{background:#d7efdf!important;font-weight:800}td.dev1{background:#fef3d6!important}td.dev2{background:#fbe3e0!important}
+td.mu{color:var(--muted)}
+svg.ic{width:26px;height:26px;vertical-align:middle}
+.ch{width:100%;height:auto;display:block;direction:ltr}
+figure{margin:8px 0 14px;break-inside:avoid}
+figcaption{font-size:11px;color:var(--muted);margin-top:3px}
+.lg2{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--muted);margin:3px 2px 0}
+.lg2 i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
+.nts{display:grid;gap:8px;margin:8px 0}.nt{border:1px solid var(--line);border-inline-start:4px solid var(--kit);border-radius:8px;padding:6px 12px;background:#fff;break-inside:avoid}.nt small{color:var(--muted);font-size:11px}.nt p{margin:2px 0;white-space:pre-wrap}
+.pr{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.9;margin:6px 0 12px}.pr.ltr{direction:ltr;text-align:left}
+.hm{border-collapse:collapse;width:100%;font-size:8.5px;table-layout:fixed;direction:ltr}
+.hm th,.hm td{border:1px solid #fff;text-align:center;padding:1px 0;height:19px;line-height:1.2;overflow:hidden}
+.hm th{background:#eef1f4;color:#3d464f;font-weight:600}
+.hm th.d{width:84px;text-align:right;padding:0 5px;font-size:10px;direction:rtl;white-space:nowrap}
+.hm td{color:#1f2328}
+.hm td.w{outline:2px solid #1f2328;outline-offset:-2px}
+.rp-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:26px;padding-top:8px;color:var(--muted);font-size:10.5px}
+.rp-foot span:last-child{direction:rtl}
+.dsc{font-size:10.5px;color:var(--muted);line-height:1.8;margin-top:12px;border:1px dashed var(--line);border-radius:8px;padding:8px 12px;break-inside:avoid}
+.pb{break-after:page;height:0}
+.trmap{width:100%;height:auto;display:block;direction:ltr;border:1px solid var(--line);border-radius:10px;background:#fff}
+.gr3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.th{border:1px solid var(--line);border-radius:10px;padding:6px;break-inside:avoid}.thn{font-weight:700;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thm{font-size:10.5px;color:var(--muted);margin-top:3px}.th .trmap{border:0}
+.fkeys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--muted);margin:2px 0 8px}.fkey{display:inline-flex;align-items:center;gap:4px}.fkey svg{vertical-align:middle}
+@page{size:A4;margin:12mm 12mm 15mm;@bottom-center{content:'AAI Suite  •  صفحه ' counter(page,persian) ' از ' counter(pages,persian);font:9pt Vazirmatn,Tahoma,sans-serif;color:#59636e}}
+@media print{
+html,body{background:#fff!important;height:auto!important;overflow:visible!important}
+#fit{width:auto!important;transform:none!important;margin:0!important}
+.rp{width:auto!important;padding:0!important;box-shadow:none!important;font-size:11.5px}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h2{margin-top:18px}
+}`;
+  var RP_FIT = `(function(){var f=document.getElementById('fit');if(!f)return;var pr=false;function go(){if(pr)return;var w=document.documentElement.clientWidth,s=Math.min(1,(w-12)/794);f.style.transform='scale('+s+')';f.style.marginLeft=Math.max(6,(w-794*s)/2)+'px';f.style.marginTop='10px';document.body.style.height=(f.offsetHeight*s+24)+'px'}addEventListener('resize',go);addEventListener('load',go);addEventListener('beforeprint',function(){pr=true;f.style.transform='none';f.style.marginLeft='0';f.style.marginTop='0';document.body.style.height='auto'});addEventListener('afterprint',function(){pr=false;go()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);go();setTimeout(go,300)})();`;
+  function rpArticle(m, id, when) {
+    const meta = (m.meta || []).filter((x) => x && x[1] != null && x[1] !== "");
+    while (meta.length % 3) meta.push(["", ""]);
+    const blocks = m.blocks.filter(Boolean).map((b) => RB[b.type](b)).join("\n");
+    return `<article class="rp" dir="rtl" lang="fa" style="--kit:${KIT_COL[m.kit] || "#1a73e8"}">
+<header class="rp-top">${LOGO}<div class="rp-bn"><b>AAI Suite</b><small>by Amin AI</small></div><div class="rp-kit">${esc(m.kitName)}</div></header>
+<div class="rp-title"><h1>${m.title}</h1>${m.sub ? `<p>${m.sub}</p>` : ""}</div>
+<div class="rp-meta">${meta.map((x) => `<div>${x[0] ? `<small>${x[0]}</small><span>${x[1]}</span>` : ""}</div>`).join("")}</div>
+${blocks}
+${m.disclaimer ? `<div class="dsc">${m.disclaimer}</div>` : ""}
+<footer class="rp-foot"><span>${m.foot || "AAI Suite • Amin AI"}</span><span>تهیه‌شده: ${whenTxt(when)} • شناسه‌ی گزارش ${ltr(id)}</span></footer>
+</article>`;
+  }
+  function rpDocHtml(m, id, when, title, fontId) {
+    const font = fontById(fontId);
+    return `<!doctype html><html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="AAI Suite"><title>${esc(title)}</title><style>${fontFace(font)}${RP_CSS}:root{--rpf:'${font.family}',Tahoma,sans-serif}</style></head><body><div id="fit">${rpArticle(m, id, when)}</div><script>${RP_FIT}<\/script></body></html>`;
+  }
+  function rpId(m, when) {
+    let h = 0;
+    const s = m.kit + m.title + when;
+    for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) >>> 0;
+    const d = new Date(when);
+    return "AAI-" + String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + h.toString(36).toUpperCase().slice(0, 4);
+  }
+  function rpText(m) {
+    if (m.text && m.text.length) return m.text.join("\n");
+    const out = [m.kitName + " — " + String(m.title).replace(/<[^>]+>/g, "")];
+    m.blocks.filter(Boolean).forEach((b) => {
+      if (b.type === "kpis") b.items.forEach((i) => out.push(String(i.l).replace(/<[^>]+>/g, "") + ": " + String(i.v).replace(/<[^>]+>/g, "")));
+      if (b.type === "callout") out.push(String(b.t).replace(/<[^>]+>/g, ""));
+    });
+    return out.join("\n");
+  }
+
+  // src/js/trail/gpx.js
+  var xe = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function toGpx(t) {
+    const mk = Object.fromEntries(MARKS);
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AAI Breadcrumbs" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xe(t.name)}</name><time>${new Date(t.t0).toISOString()}</time></metadata>
+` + t.marks.map((m) => `<wpt lat="${m.lat}" lon="${m.lon}"><time>${new Date(m.t).toISOString()}</time><name>${xe((mk[m.type] || m.type).replace(/^\S+\s/, ""))}</name><desc>${xe(m.note)}</desc><type>${xe(m.type)}</type></wpt>
+`).join("") + `<trk><name>${xe(t.name)}</name><desc>${xe(t.note || "")}</desc><type>${xe(t.kind)}</type><trkseg>
+` + t.pts.map((p) => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[4] != null ? `<ele>${p[4]}</ele>` : ""}<time>${new Date(p[2]).toISOString()}</time></trkpt>`).join("\n") + `
+</trkseg></trk></gpx>`;
+  }
+  function toCsv(t) {
+    let cum = 0;
+    const rows = ["time_iso,lat,lon,accuracy_m,altitude_m,distance_m"];
+    t.pts.forEach((p, i) => {
+      if (i) cum += hmm(t.pts[i - 1], p) >= 1 ? hmm(t.pts[i - 1], p) : 0;
+      rows.push([new Date(p[2]).toISOString(), p[0], p[1], p[3] == null ? "" : p[3], p[4] == null ? "" : p[4], cum.toFixed(1)].join(","));
+    });
+    return rows.join("\n");
+  }
+  function parseGpx(txt2, fname) {
+    const d = new DOMParser().parseFromString(txt2, "application/xml");
+    if (d.querySelector("parsererror")) throw new Error("فایل GPX معتبر نیست");
+    let ns = [...d.querySelectorAll("trkpt")];
+    if (!ns.length) ns = [...d.querySelectorAll("rtept")];
+    if (ns.length < 2) throw new Error("مسیری در فایل پیدا نشد");
+    const base = Date.now();
+    const pts = ns.map((n, i) => {
+      const tm = n.querySelector("time"), el = n.querySelector("ele");
+      const t = tm ? Date.parse(tm.textContent) : NaN;
+      return [+(+n.getAttribute("lat")).toFixed(6), +(+n.getAttribute("lon")).toFixed(6), isNaN(t) ? base + i * 5e3 : t, 5, el ? Math.round(+el.textContent) : null];
+    }).filter((p) => !isNaN(p[0]) && !isNaN(p[1]));
+    const marks = [...d.querySelectorAll("wpt")].map((w) => ({ lat: +w.getAttribute("lat"), lon: +w.getAttribute("lon"), t: Date.now(), type: (w.querySelector("type") || {}).textContent && MARKS.some((m) => m[0] === w.querySelector("type").textContent) ? w.querySelector("type").textContent : "other", note: ((w.querySelector("name") || {}).textContent || "") + ((w.querySelector("desc") || {}).textContent ? " — " + w.querySelector("desc").textContent : "") }));
+    marks.forEach((m) => {
+      m.imp = 1;
+      let bi = 0, bd = 1e12;
+      pts.forEach((p, i) => {
+        const dd = hmm(p, [m.lat, m.lon]);
+        if (dd < bd) {
+          bd = dd;
+          bi = i;
+        }
+      });
+      m.i = bi;
+    });
+    const nm = (d.querySelector("trk > name") || d.querySelector("metadata > name") || {}).textContent || (fname || "مسیر واردشده").replace(/\.gpx$/i, "");
+    const s = calc(pts), kd = ((d.querySelector("trk > type") || {}).textContent || "").trim();
+    return { id: "t" + base + Math.floor(Math.random() * 1e3), name: nm.trim() || "مسیر واردشده", kind: Object.prototype.hasOwnProperty.call(KINDS, kd) ? kd : "walk", t0: pts[0][2], t1: pts[pts.length - 1][2], pts, marks, dist: s.dist, mov: s.mov, max: s.max, dur: s.dur, note: "واردشده از فایل GPX", live: false, imp: 1 };
+  }
+  function safeName(n) {
+    return String(n).replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 60) || "track";
+  }
+  async function giveFile(name, mime, text, share) {
+    const f = new File([text], name, { type: mime });
+    if (share && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try {
+        await navigator.share({ files: [f], title: name });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const u = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement("a");
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4e3);
+  }
+
+  // src/js/report/ui.js
+  var RPT_UI_CSS = `
+#rpt{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font)}
+#rpt[hidden]{display:none!important}
+.rpt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--card)}
+.rpt-bar strong{flex:1 1 110px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.rpt-bar select{width:auto;flex:none;padding:5px 10px;font-size:14px}
+.rpt-acts{display:flex;gap:6px;flex-wrap:wrap}
+.rpt-bar .btn{padding:5px 14px;font-size:14px}
+#rpt-fr{flex:1;width:100%;border:0;background:#e6e9ee;min-height:0}
+#rpt-toast{position:absolute;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:#202124;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#rpt-toast.on{opacity:.96}
+body.rpt-open{overflow:hidden}
+.rbtn{display:inline-flex;align-items:center;gap:6px}.rbtn svg{width:16px;height:16px}
+`;
+  var RPCUR = null;
+  var toastT = 0;
+  function rpToast(msg) {
+    const t = $("#rpt-toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.classList.remove("on"), 3800);
+  }
+  function rpSafe(n) {
+    return String(n).replace(/<[^>]+>/g, "").replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 70) || "report";
+  }
+  function rpUi() {
+    if ($("#rpt")) return;
+    const st = document.createElement("style");
+    st.textContent = RPT_UI_CSS;
+    document.head.appendChild(st);
+    const el = document.createElement("div");
+    el.id = "rpt";
+    el.hidden = true;
+    el.dir = "rtl";
+    el.lang = "fa";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "پیش‌نمایش گزارش");
+    el.innerHTML = `<div class="rpt-bar"><button class="btn" id="rpt-x" aria-label="بستن گزارش">✕ بستن</button><strong id="rpt-t"></strong><select id="rpt-font" aria-label="قلم گزارش">${FONTS.map((f) => `<option value="${f.id}">قلم ${f.name}</option>`).join("")}</select><span class="rpt-acts"><button class="btn primary" id="rpt-pdf">PDF / چاپ</button><button class="btn" id="rpt-html">فایل HTML</button><button class="btn" id="rpt-png">تصویر PNG</button><button class="btn" id="rpt-txt">متن خلاصه</button></span></div><iframe id="rpt-fr" title="گزارش"></iframe><div id="rpt-toast" role="status" aria-live="polite"></div>`;
+    document.body.appendChild(el);
+    $("#rpt-x").onclick = rpClose;
+    $("#rpt-font").value = curFont().id;
+    $("#rpt-font").onchange = (e) => {
+      store.set("rpfont", e.target.value);
+      if (RPCUR) rpShow();
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !el.hidden) rpClose();
+    });
+    $("#rpt-pdf").onclick = () => {
+      if (!RPCUR) return;
+      const fr = $("#rpt-fr"), old = document.title;
+      document.title = RPCUR.file;
+      try {
+        fr.contentWindow.focus();
+        fr.contentWindow.print();
+      } catch (e) {
+        rpToast("چاپ در این مرورگر ممکن نشد. فایل HTML را ذخیره و از مرورگر چاپ کنید.");
+      }
+      setTimeout(() => {
+        document.title = old;
+      }, 1500);
+    };
+    $("#rpt-html").onclick = () => {
+      if (!RPCUR) return;
+      giveFile(RPCUR.file + ".html", "text/html;charset=utf-8", RPCUR.html, false);
+      rpToast("فایل HTML ذخیره شد. روی هر دستگاهی با مرورگر باز می‌شود.");
+    };
+    $("#rpt-txt").onclick = async () => {
+      if (!RPCUR) return;
+      const tx = RPCUR.text;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: RPCUR.title, text: tx });
+          return;
+        } catch (e) {
+          if (e && e.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(tx);
+        rpToast("خلاصه‌ی گزارش کپی شد. در پیام‌رسان بچسبانید.");
+      } catch (e) {
+        giveFile(RPCUR.file + ".txt", "text/plain;charset=utf-8", tx, false);
+      }
+    };
+    $("#rpt-png").onclick = rpPng;
+  }
+  function rpClose() {
+    const el = $("#rpt");
+    if (!el) return;
+    el.hidden = true;
+    document.body.classList.remove("rpt-open");
+    const fr = $("#rpt-fr");
+    if (fr) fr.srcdoc = "";
+    RPCUR = null;
+  }
+  function rpOpen(build) {
+    let m;
+    const make = typeof build === "function" ? build : REPORTER;
+    try {
+      m = make && make();
+    } catch (e) {
+      console.error(e);
+      rpUi();
+      m = null;
+    }
+    rpUi();
+    if (!m) {
+      const el = $("#rpt");
+      el.hidden = false;
+      document.body.classList.add("rpt-open");
+      $("#rpt-t").textContent = "گزارش";
+      $("#rpt-fr").srcdoc = "";
+      rpToast("هنوز داده‌ای برای گزارش آماده نیست. بعد از بارگذاری کامل صفحه دوباره بزنید.");
+      setTimeout(rpClose, 1800);
+      return;
+    }
+    const when = Date.now(), id = rpId(m, when), stamp = new Date(when), file = "AAI-" + rpSafe(m.kitName.replace(/^AAI\s*/, "")) + "-" + rpSafe(m.fileTag || m.title) + "-" + stamp.getFullYear() + p2(stamp.getMonth() + 1) + p2(stamp.getDate()) + "-" + p2(stamp.getHours()) + p2(stamp.getMinutes()), title = m.kitName + " — " + String(m.title).replace(/<[^>]+>/g, "");
+    RPCUR = { m, id, when, file, title, text: rpText(m) };
+    $("#rpt").hidden = false;
+    document.body.classList.add("rpt-open");
+    $("#rpt-t").textContent = title;
+    rpShow();
+  }
+  var FONT_DATA = {};
+  var asDataUrl = async (u) => {
+    const res = await fetch(u);
+    if (!res.ok) throw new Error("font");
+    const b = await res.blob();
+    return new Promise((r) => {
+      const f = new FileReader();
+      f.onload = () => r(f.result);
+      f.readAsDataURL(b);
+    });
+  };
+  async function rpFontCss(font) {
+    if (!FONT_DATA[font.id]) {
+      try {
+        const data = new Map(await Promise.all(font.files.map(async (f) => [f, await asDataUrl(fontUrl(f))])));
+        FONT_DATA[font.id] = fontFace(font, (f) => data.get(f));
+      } catch (e) {
+        return "";
+      }
+    }
+    return FONT_DATA[font.id] + `:root,.rp{--rpf:'${font.family}',Tahoma,sans-serif}`;
+  }
+  var curFont = () => fontById(store.get("rpfont", "vazirmatn"));
+  function rpShow() {
+    RPCUR.html = rpDocHtml(RPCUR.m, RPCUR.id, RPCUR.when, RPCUR.file, curFont().id);
+    $("#rpt-fr").srcdoc = RPCUR.html;
+  }
+  async function rpPng() {
+    if (!RPCUR) return;
+    const b = $("#rpt-png");
+    b.disabled = true;
+    const old = b.textContent;
+    b.textContent = "در حال ساخت…";
+    try {
+      const fr = $("#rpt-fr"), doc = fr.contentDocument, node = doc.querySelector(".rp");
+      const w = 794, h = node.scrollHeight;
+      const sc = Math.min(2, 15e3 / h, Math.sqrt(16e6 / (w * h)));
+      if (sc < 0.75) throw new Error("long");
+      const fonts = await rpFontCss(curFont());
+      const xml = new XMLSerializer().serializeToString(node);
+      const css = RP_CSS.replace(/@page\{[\s\S]*?\}\}/, "").replace(/@media print\{[\s\S]*$/, "").replace(/#fit\{[^}]*\}/, "").replace(/body\{[^}]*\}/, "body{margin:0}");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px"><style>${fonts}${css}</style>${xml}</div></foreignObject></svg>`;
+      const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+      const img = new Image();
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = () => rej(new Error("img"));
+        img.src = url;
+      });
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(w * sc);
+      cv.height = Math.round(h * sc);
+      const cx = cv.getContext("2d");
+      cx.fillStyle = "#fff";
+      cx.fillRect(0, 0, cv.width, cv.height);
+      cx.drawImage(img, 0, 0, cv.width, cv.height);
+      const blob = await new Promise((res, rej) => {
+        try {
+          cv.toBlob((x) => x ? res(x) : rej(new Error("blob")), "image/png");
+        } catch (e) {
+          rej(e);
+        }
+      });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = RPCUR.file + ".png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+      rpToast("تصویر گزارش ذخیره شد.");
+    } catch (e) {
+      rpToast(e && e.message === "long" ? "گزارش برای یک تصویر خیلی بلند است. از PDF استفاده کنید." : "ساخت تصویر در این مرورگر ممکن نشد. از PDF یا فایل HTML استفاده کنید.");
+    } finally {
+      b.disabled = false;
+      b.textContent = old;
+    }
   }
 
   // src/js/marine/planner-view.js
@@ -3049,7 +3623,8 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       }
       const allGood = res.worst && res.worst.lv === 0;
       box.innerHTML = head + card(res.best, res.best.lv === 2 ? "کم‌خطرترین زمان (همه خارج از حد)" : "بهترین زمان حرکت", "best") + (res.worst ? card(res.worst, allGood ? "ضعیف‌ترین زمان (همچنان داخل حدود)" : "بدترین زمان حرکت", "worst") : "") + `<h3 class="mh">بازه‌های داخل حدود مجاز</h3>` + (res.runs.length ? `<ul class="mwhy">${res.runs.map((r) => `<li>${shortWhen(r.s)}${r.e > r.s ? " تا " + (new Date(r.s).toDateString() === new Date(r.e).toDateString() ? fHM.format(r.e) : shortWhen(r.e)) : ""}</li>`).join("")}</ul>` : '<p class="mwarn">هیچ ساعتی کاملاً داخل حدود مجاز نیست.</p>') + `<h3 class="mh">نمای ساعتی</h3><div class="pgrid" dir="ltr">${res.days.map((d) => `<div class="pday"><span>${dayShort(new Date(d.k))}</span><div>${d.all.map((x) => `<button class="pc ${cls(x.lv)}" data-t="${x.t}" style="grid-column:${new Date(x.t).getHours() + 1}" aria-label="${shortWhen(x.t)} ${lvName(x.lv)}" title="${fHM.format(x.t)} ${lvName(x.lv)}"></button>`).join("")}</div></div>`).join("")}
-        <div class="pday pax"><span></span><div>${[0, 6, 12, 18].map((h) => `<i style="grid-column:${h + 1}/span 6">${fa(h)}</i>`).join("")}</div></div></div><h3 class="mh">خلاصه‌ی روزانه</h3><div class="tw"><table class="mtb"><tr><th>روز</th><th>بهترین</th><th>بدترین</th><th>داخل حد</th></tr>${res.days.map((d) => `<tr><th>${dayShort(new Date(d.k))}</th>${d.best ? [d.best, d.worst].map((x) => `<td class="${cls(x.lv)}">${fHM.format(x.t)}<small>${m1(x.mh)} m • ${m0(x.mg)} kn</small></td>`).join("") + `<td>${fa(d.ok)}<small>از ${fa(d.full)} ساعت</small></td>` : '<td colspan="3">داده‌ی ناقص</td>'}</tr>`).join("")}</table></div>` + (res.missing ? `<p class="muted">${fa(res.missing)} ساعت حرکت به‌دلیل نبود داده‌ی کامل (انتهای افق پیش‌بینی) رتبه‌بندی نشد.</p>` : "") + (Math.max(...res.list.map((x) => x.t)) - Date.now() > 5 * 864e5 ? '<p class="mwarn">روزهای دورتر از ۵ روز اطمینان کمتری دارند؛ نزدیک زمان حرکت دوباره محاسبه کنید.</p>' : "") + '<div class="mtools"><button class="btn" id="pshare">ارسال خلاصه‌ی Planner</button></div>';
+        <div class="pday pax"><span></span><div>${[0, 6, 12, 18].map((h) => `<i style="grid-column:${h + 1}/span 6">${fa(h)}</i>`).join("")}</div></div></div><h3 class="mh">خلاصه‌ی روزانه</h3><div class="tw"><table class="mtb"><tr><th>روز</th><th>بهترین</th><th>بدترین</th><th>داخل حد</th></tr>${res.days.map((d) => `<tr><th>${dayShort(new Date(d.k))}</th>${d.best ? [d.best, d.worst].map((x) => `<td class="${cls(x.lv)}">${fHM.format(x.t)}<small>${m1(x.mh)} m • ${m0(x.mg)} kn</small></td>`).join("") + `<td>${fa(d.ok)}<small>از ${fa(d.full)} ساعت</small></td>` : '<td colspan="3">داده‌ی ناقص</td>'}</tr>`).join("")}</table></div>` + (res.missing ? `<p class="muted">${fa(res.missing)} ساعت حرکت به‌دلیل نبود داده‌ی کامل (انتهای افق پیش‌بینی) رتبه‌بندی نشد.</p>` : "") + (Math.max(...res.list.map((x) => x.t)) - Date.now() > 5 * 864e5 ? '<p class="mwarn">روزهای دورتر از ۵ روز اطمینان کمتری دارند؛ نزدیک زمان حرکت دوباره محاسبه کنید.</p>' : "") + '<div class="mtools"><button class="btn primary" id="prep">گزارش Planner (PDF / عکس)</button><button class="btn" id="pshare">ارسال خلاصه‌ی Planner</button></div>';
+      $("#prep").onclick = () => rpOpen(() => rpPlanner(PLAN));
       $("#pshare").onclick = async (e) => {
         const text = summary(PLAN), b = e.currentTarget;
         if (navigator.share) {
@@ -3090,7 +3665,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         if (my !== seq || !box.isConnected) return;
         const hrs = G.total / speed;
         const res = planDepartures({ times: hoursIn(from, to, h0, h1), evaluate: (t) => evalRoute(G, speed, t, lim), lim, hours: hrs, now: Date.now() });
-        PLAN = { key, pts, from, to, speed, hrs, total: G.total, res, hourNote: HOURS[opt.hr][2], at: G.at };
+        PLAN = { key, pts, lim, from, to, speed, hrs, total: G.total, res, hourNote: HOURS[opt.hr][2], at: G.at };
         render();
       } catch (err) {
         if (my === seq && box.isConnected) box.innerHTML = `<div class="msg err" style="margin-top:12px">دریافت پیش‌بینی ناموفق بود (${esc(err.message)}). اتصال اینترنت را بررسی و دوباره تلاش کنید.</div>`;
@@ -3392,6 +3967,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       { l: "مدت سفر", v: hm(hrs), s: "با سرعت " + fa(speed) + " گره", tone: "info" },
       { l: "مسافت", v: fa(G.total.toFixed(1)) + " nm", s: fa((G.total * KT).toFixed(0)) + " کیلومتر", tone: "info" }
     ] });
+    B.push({ type: "fig", title: "بیشینه‌ی سفر روی حدود مجاز", svg: gaugesSvg([
+      { label: "ارتفاع موج", unit: "متر", v: ev.maxHs && ev.maxHs.hs, lim: lim.hs, fmt: m1 },
+      { label: "باد پایدار", unit: "گره", v: ev.maxWs && ev.maxWs.ws, lim: lim.ws, fmt: m0 },
+      { label: "تندباد", unit: "گره", v: ev.maxGu && ev.maxGu.gu, lim: lim.gu, fmt: m0 }
+    ]) });
     B.push({ type: "h", t: "شرایط در برابر حدود مجاز" });
     const crits = [["ارتفاع موج (m)", ev.maxHs, "hs", lim.hs, m1], ["باد پایدار (kn)", ev.maxWs, "ws", lim.ws, m0], ["تندباد (kn)", ev.maxGu, "gu", lim.gu, m0]];
     B.push({
@@ -3414,6 +3994,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         lastT = r.t;
       }
     });
+    B.push({ type: "fig", svg: storyboardSvg(spread(stops, 6).map((r) => ({ t: r.t, title: r.wp >= 0 ? esc(P2[r.wp].n) : "مایل " + m0(r.nm), lv: r.lv, hs: r.hs, ws: r.ws, gu: r.gu, ad: r.ad, note: aspect(r) ? "موج " + aspect(r) : "" }))), cap: "ترتیب از راست به چپ. فلش جهت حرکت باد را نشان می‌دهد و بلندی موجِ ترسیمی متناسب با ارتفاع موج است." });
     B.push({
       type: "table",
       cls: "sm",
@@ -3421,16 +4002,8 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       rows: stops.map((r) => [fHM.format(r.t), { h: r.wp >= 0 ? `<b>${labf(r.wp)}</b> ${esc(P2[r.wp].n)}` : "در راه" }, m0(r.nm), brgTxt(legOf(r).br), m0(r.ws) + " " + dir8(r.ad), m0(r.gu), m1(r.hs) + " " + dir8(r.wdir), aspect(r) || "—", { h: lvT(r.lv), c: r.lv < 0 ? "nod" : ["ok", "warn", "bad"][r.lv] }])
     });
     if (plan && plan.res.best) {
-      const r = plan.res, row = (n, x) => [n, { h: shortWhen(x.t) }, { h: shortWhen(x.eta) }, m1(x.mh), m0(x.mg), { h: x.lv === 0 ? LVN[0] : LVN[x.lv], c: ["ok", "warn", "bad"][x.lv] }];
       B.push({ type: "h", t: "زمان‌بندی جایگزین (Planner)", s: `حرکت‌های ${dayName(new Date(plan.from))} تا ${dayName(new Date(plan.to))} • ${plan.hourNote}` });
-      B.push({ type: "table", cls: "sm", head: ["", { t: "حرکت" }, { t: "رسیدن" }, { t: "موج", s: "m" }, { t: "تندباد", s: "kn" }, "وضعیت"], rows: [row("بهترین", r.best), ...r.worst ? [row("بدترین", r.worst)] : []] });
-      B.push({
-        type: "table",
-        cls: "sm",
-        cap: "خلاصه‌ی روزانه",
-        head: ["روز", "بهترین ساعت", { t: "موج", s: "m" }, { t: "تندباد", s: "kn" }, "بدترین ساعت", "ساعتِ داخل حد"],
-        rows: r.days.map((d) => d.best ? [dayShort(new Date(d.k)), { h: fHM.format(d.best.t), c: ["ok", "warn", "bad"][d.best.lv] }, m1(d.best.mh), m0(d.best.mg), { h: fHM.format(d.worst.t), c: ["ok", "warn", "bad"][d.worst.lv] }, fa(d.ok) + " از " + fa(d.full)] : [dayShort(new Date(d.k)), { h: "داده‌ی ناقص", cs: 5 }])
-      });
+      B.push(...planBlocks(plan));
     } else {
       B.push({ type: "h", t: "بهترین زمان حرکت", s: "ارزیابی همین مسیر برای حرکت در هر ۳ ساعت از ۷۲ ساعت آینده؛ کادر تیره = زمان انتخابی" });
       if (wins.length) {
@@ -3983,12 +4556,12 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var GL_START = 0;
   var GL_PACK = "smart";
   function postTool() {
-    const FONTS = "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Lalezar&family=EB+Garamond:wght@500&family=Playfair+Display:wght@600&family=Cormorant+Garamond:wght@600&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@800&family=Roboto+Slab:wght@900&family=Courier+Prime&display=swap";
+    const FONTS2 = "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Lalezar&family=EB+Garamond:wght@500&family=Playfair+Display:wght@600&family=Cormorant+Garamond:wght@600&family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@800&family=Roboto+Slab:wght@900&family=Courier+Prime&display=swap";
     if (!document.getElementById("postfonts")) {
       const l = document.createElement("link");
       l.id = "postfonts";
       l.rel = "stylesheet";
-      l.href = FONTS;
+      l.href = FONTS2;
       document.head.appendChild(l);
     }
     const TA = "width:100%;min-height:70px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);line-height:1.8;resize:vertical";
@@ -4942,437 +5515,6 @@ Mindset</textarea>
       runGen();
     } else setT(Math.max(0, GL_START || 0));
     hist = [];
-  }
-
-  // src/js/report/document.js
-  var RB = {
-    kpis(b) {
-      const n = b.items.length, c = b.cols || (n <= 4 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);
-      return `<div class="kp" style="--c:${c}">${b.items.map((i) => `<div class="k ${i.tone || ""}"><small>${i.l}</small><b>${i.v}</b>${i.s ? `<em>${i.s}</em>` : ""}</div>`).join("")}</div>`;
-    },
-    h(b) {
-      return `<h2>${b.t}</h2>${b.s ? `<p class="sub">${b.s}</p>` : ""}`;
-    },
-    h3(b) {
-      return `<h3>${b.t}</h3>`;
-    },
-    p(b) {
-      return `<p class="${b.c || ""}">${b.t}</p>`;
-    },
-    bullets(b) {
-      return `<ul class="bl">${b.items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
-    },
-    callout(b) {
-      return `<div class="co ${b.tone || "info"}">${b.title ? `<b>${b.title}</b> ` : ""}${b.t || ""}</div>`;
-    },
-    html(b) {
-      return b.h;
-    },
-    fig(b) {
-      return `<figure>${b.title ? `<div class="ft">${b.title}</div>` : ""}${b.svg}${b.legend ? legendHtml(b.legend) : ""}${b.cap ? `<figcaption>${b.cap}</figcaption>` : ""}</figure>`;
-    },
-    pb() {
-      return '<div class="pb"></div>';
-    },
-    pre(b) {
-      return `<div class="pr ${b.dir === "ltr" ? "ltr" : ""}">${esc(b.t)}</div>`;
-    },
-    notes(b) {
-      return b.items.length ? `<div class="nts">${b.items.map((n) => `<div class="nt"><small>${n.when}</small><p>${esc(n.text)}</p></div>`).join("")}</div>` : "";
-    },
-    table(b) {
-      const th = b.head.map((h) => {
-        const o = typeof h === "string" ? { t: h } : h;
-        return `<th class="${o.c || ""}"${o.cs ? ` colspan="${o.cs}"` : ""}${o.w ? ` style="width:${o.w}"` : ""}>${o.t}${o.s ? `<small>${o.s}</small>` : ""}</th>`;
-      }).join("");
-      const rows = b.rows.map((r) => {
-        const row = Array.isArray(r) ? { c: r } : r;
-        return `<tr class="${row.cls || ""}">${row.c.map((c, i) => {
-          const o = c !== null && typeof c === "object" ? c : { h: c }, tag = i === 0 && b.rowHead !== false ? "th" : "td";
-          return `<${tag} class="${o.c || ""}${i === 0 ? " l" : ""}"${o.cs ? ` colspan="${o.cs}"` : ""}${o.s ? ` style="${o.s}"` : ""}>${o.h == null || o.h === "" ? o.keep ? "" : "—" : o.h}</${tag}>`;
-        }).join("")}</tr>`;
-      }).join("");
-      return `<div class="tw">${b.cap ? `<div class="ft">${b.cap}</div>` : ""}<table class="t ${b.cls || ""}"><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${b.note ? `<p class="tn">${b.note}</p>` : ""}`;
-    }
-  };
-  var LOGO = `<svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><defs><linearGradient id="rpbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#00c8e6"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#rpbg)"/><g transform="translate(18 4) scale(.64)"><g stroke="#ffc83c" stroke-width="5" stroke-linecap="round"><path d="M33 8v8M33 62v8M6 35h8M52 35h8M14 16l6 6M46 48l6 6M14 54l6-6M46 22l6-6"/></g><circle cx="33" cy="35" r="15" fill="#ffc83c"/><rect x="22" y="48" width="70" height="28" rx="14" fill="#f0f5fc"/><circle cx="46" cy="46" r="15" fill="#f0f5fc"/><circle cx="66" cy="40" r="21" fill="#f0f5fc"/></g><text x="50" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="21" fill="#fff">AAI</text></svg>`;
-  var RP_CSS = `
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#e6e9ee;color:#1f2328;font-family:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
-#fit{width:794px;transform-origin:0 0;position:relative}
-.rp{--ink:#1f2328;--muted:#59636e;--faint:#8c959f;--line:#d0d7de;--accent:#1a73e8;--card:#fff;--surface:#f6f8fa;--sunf:#fbbc04;--cloud:#cfd8e6;--cloudd:#9aa8bf;--ok:#188038;--warn:#e37400;--bad:#d93025;--kit:#1a73e8;counter-reset:sec;background:#fff;width:794px;padding:36px 45px 30px;direction:rtl;text-align:right;font-size:13px;line-height:1.8;color:var(--ink);box-shadow:0 2px 14px rgba(0,0,0,.2);font-variant-numeric:tabular-nums}
-.rp-top{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:10px}
-.rp-bn{line-height:1.25}.rp-bn b{display:block;font-size:17px;font-weight:800;direction:ltr;text-align:right}.rp-bn small{display:block;color:var(--muted);font-size:11px;direction:ltr;text-align:right}
-.rp-kit{margin-inline-start:auto;background:var(--kit);color:#fff;border-radius:99px;padding:3px 16px;font-weight:700;font-size:13px;direction:ltr}
-.rp-title{margin:16px 0 4px;border-inline-start:6px solid var(--kit);padding-inline-start:13px}
-.rp-title h1{font-size:26px;line-height:1.4;margin:0;font-weight:800}
-.rp-title p{margin:2px 0 0;color:var(--muted);font-size:14px}
-.rp-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0 8px}
-.rp-meta>div{background:var(--surface);padding:5px 12px;min-height:46px}
-.rp-meta small{display:block;color:var(--muted);font-size:10.5px;line-height:1.5}
-.rp-meta span{display:block;font-size:12.5px;font-weight:600;line-height:1.55;overflow-wrap:anywhere}
-.kp{display:grid;grid-template-columns:repeat(var(--c,4),1fr);gap:8px;margin:12px 0}
-.k{border:1px solid var(--line);border-inline-start:5px solid var(--tone,#8c959f);border-radius:10px;padding:7px 11px;background:#fff;break-inside:avoid;min-width:0}
-.k.ok{--tone:var(--ok)}.k.warn{--tone:var(--warn)}.k.bad{--tone:var(--bad)}.k.info{--tone:var(--accent)}
-.k small{display:block;color:var(--muted);font-size:11px;line-height:1.5}
-.k b{display:block;font-size:20px;line-height:1.35;font-weight:800;overflow-wrap:anywhere}
-.k em{display:block;font-style:normal;font-size:11px;color:var(--muted);line-height:1.5}
-h2{counter-increment:sec;font-size:17px;margin:24px 0 8px;padding-bottom:5px;border-bottom:1.5px solid var(--line);break-after:avoid;font-weight:800}
-h2::before{content:counter(sec,persian) '. ';color:var(--kit)}
-h3{font-size:14px;margin:16px 0 6px;break-after:avoid;font-weight:700}
-.sub{margin:-2px 0 8px;color:var(--muted);font-size:12px}
-p{margin:6px 0}
-.tn{font-size:11px;color:var(--muted);margin:4px 0 10px}
-.bl{margin:6px 0 10px;padding-inline-start:22px}.bl li{margin:3px 0}
-.co{border:1px solid var(--line);border-inline-start:5px solid var(--accent);border-radius:8px;padding:8px 13px;margin:10px 0;background:#f2f7fe;break-inside:avoid}
-.co.ok{border-inline-start-color:var(--ok);background:#eef8f1}.co.warn{border-inline-start-color:var(--warn);background:#fff8ea}.co.bad{border-inline-start-color:var(--bad);background:#fdeeed}.co.plain{border-inline-start-color:var(--faint);background:var(--surface)}
-.tw{margin:8px 0 12px}.ft{font-weight:700;font-size:12.5px;margin-bottom:4px;break-after:avoid}
-table.t{width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--line)}
-table.t th,table.t td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle;line-height:1.55}
-table.t thead th{background:#eef1f4;color:#3d464f;font-weight:700;font-size:11px;border-bottom:1.5px solid #b8c0c8}
-table.t th small{display:block;font-weight:400;color:var(--muted);font-size:10px}
-table.t tbody th{font-weight:600;background:var(--surface)}
-table.t .l{text-align:right}
-table.t thead{display:table-header-group}
-table.t tr{break-inside:avoid}
-table.t tbody tr:nth-child(even) td{background-image:linear-gradient(rgba(0,0,0,.018),rgba(0,0,0,.018))}
-table.sign tbody td{height:56px;vertical-align:bottom;color:var(--muted);font-size:10px}
-table.sm{font-size:11px}table.xs{font-size:10px}table.xs th,table.xs td{padding:2px 4px}
-td.ok,tr.ok td{background:#e6f4ea!important}td.warn,tr.warn td{background:#fef3d6!important}td.bad,tr.bad td{background:#fbe3e0!important}td.nod,tr.nod td{background:#eceff1!important;color:#59636e}
-td.best{background:#d7efdf!important;font-weight:800}td.dev1{background:#fef3d6!important}td.dev2{background:#fbe3e0!important}
-td.mu{color:var(--muted)}
-svg.ic{width:26px;height:26px;vertical-align:middle}
-.ch{width:100%;height:auto;display:block;direction:ltr}
-figure{margin:8px 0 14px;break-inside:avoid}
-figcaption{font-size:11px;color:var(--muted);margin-top:3px}
-.lg2{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--muted);margin:3px 2px 0}
-.lg2 i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
-.nts{display:grid;gap:8px;margin:8px 0}.nt{border:1px solid var(--line);border-inline-start:4px solid var(--kit);border-radius:8px;padding:6px 12px;background:#fff;break-inside:avoid}.nt small{color:var(--muted);font-size:11px}.nt p{margin:2px 0;white-space:pre-wrap}
-.pr{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.9;margin:6px 0 12px}.pr.ltr{direction:ltr;text-align:left}
-.hm{border-collapse:collapse;width:100%;font-size:8.5px;table-layout:fixed;direction:ltr}
-.hm th,.hm td{border:1px solid #fff;text-align:center;padding:1px 0;height:19px;line-height:1.2;overflow:hidden}
-.hm th{background:#eef1f4;color:#3d464f;font-weight:600}
-.hm th.d{width:84px;text-align:right;padding:0 5px;font-size:10px;direction:rtl;white-space:nowrap}
-.hm td{color:#1f2328}
-.hm td.w{outline:2px solid #1f2328;outline-offset:-2px}
-.rp-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:26px;padding-top:8px;color:var(--muted);font-size:10.5px}
-.rp-foot span:last-child{direction:rtl}
-.dsc{font-size:10.5px;color:var(--muted);line-height:1.8;margin-top:12px;border:1px dashed var(--line);border-radius:8px;padding:8px 12px;break-inside:avoid}
-.pb{break-after:page;height:0}
-.trmap{width:100%;height:auto;display:block;direction:ltr;border:1px solid var(--line);border-radius:10px;background:#fff}
-.gr3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.th{border:1px solid var(--line);border-radius:10px;padding:6px;break-inside:avoid}.thn{font-weight:700;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.thm{font-size:10.5px;color:var(--muted);margin-top:3px}.th .trmap{border:0}
-.fkeys{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11.5px;color:var(--muted);margin:2px 0 8px}.fkey{display:inline-flex;align-items:center;gap:4px}.fkey svg{vertical-align:middle}
-@page{size:A4;margin:12mm 12mm 15mm;@bottom-center{content:'AAI Suite  •  صفحه ' counter(page,persian) ' از ' counter(pages,persian);font:9pt Vazirmatn,Tahoma,sans-serif;color:#59636e}}
-@media print{
-html,body{background:#fff!important;height:auto!important;overflow:visible!important}
-#fit{width:auto!important;transform:none!important;margin:0!important}
-.rp{width:auto!important;padding:0!important;box-shadow:none!important;font-size:11.5px}
-*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-h2{margin-top:18px}
-}`;
-  var RP_FIT = `(function(){var f=document.getElementById('fit');if(!f)return;var pr=false;function go(){if(pr)return;var w=document.documentElement.clientWidth,s=Math.min(1,(w-12)/794);f.style.transform='scale('+s+')';f.style.marginLeft=Math.max(6,(w-794*s)/2)+'px';f.style.marginTop='10px';document.body.style.height=(f.offsetHeight*s+24)+'px'}addEventListener('resize',go);addEventListener('load',go);addEventListener('beforeprint',function(){pr=true;f.style.transform='none';f.style.marginLeft='0';f.style.marginTop='0';document.body.style.height='auto'});addEventListener('afterprint',function(){pr=false;go()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);go();setTimeout(go,300)})();`;
-  var FONT_LINK = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap">';
-  function rpArticle(m, id, when) {
-    const meta = (m.meta || []).filter((x) => x && x[1] != null && x[1] !== "");
-    while (meta.length % 3) meta.push(["", ""]);
-    const blocks = m.blocks.filter(Boolean).map((b) => RB[b.type](b)).join("\n");
-    return `<article class="rp" dir="rtl" lang="fa" style="--kit:${KIT_COL[m.kit] || "#1a73e8"}">
-<header class="rp-top">${LOGO}<div class="rp-bn"><b>AAI Suite</b><small>by Amin AI</small></div><div class="rp-kit">${esc(m.kitName)}</div></header>
-<div class="rp-title"><h1>${m.title}</h1>${m.sub ? `<p>${m.sub}</p>` : ""}</div>
-<div class="rp-meta">${meta.map((x) => `<div>${x[0] ? `<small>${x[0]}</small><span>${x[1]}</span>` : ""}</div>`).join("")}</div>
-${blocks}
-${m.disclaimer ? `<div class="dsc">${m.disclaimer}</div>` : ""}
-<footer class="rp-foot"><span>${m.foot || "AAI Suite • Amin AI"}</span><span>تهیه‌شده: ${whenTxt(when)} • شناسه‌ی گزارش ${ltr(id)}</span></footer>
-</article>`;
-  }
-  function rpDocHtml(m, id, when, title) {
-    return `<!doctype html><html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="AAI Suite"><title>${esc(title)}</title>${FONT_LINK}<style>${RP_CSS}</style></head><body><div id="fit">${rpArticle(m, id, when)}</div><script>${RP_FIT}<\/script></body></html>`;
-  }
-  function rpId(m, when) {
-    let h = 0;
-    const s = m.kit + m.title + when;
-    for (let i = 0; i < s.length; i++) h = h * 31 + s.charCodeAt(i) >>> 0;
-    const d = new Date(when);
-    return "AAI-" + String(d.getFullYear()).slice(2) + p2(d.getMonth() + 1) + p2(d.getDate()) + "-" + h.toString(36).toUpperCase().slice(0, 4);
-  }
-  function rpText(m) {
-    if (m.text && m.text.length) return m.text.join("\n");
-    const out = [m.kitName + " — " + String(m.title).replace(/<[^>]+>/g, "")];
-    m.blocks.filter(Boolean).forEach((b) => {
-      if (b.type === "kpis") b.items.forEach((i) => out.push(String(i.l).replace(/<[^>]+>/g, "") + ": " + String(i.v).replace(/<[^>]+>/g, "")));
-      if (b.type === "callout") out.push(String(b.t).replace(/<[^>]+>/g, ""));
-    });
-    return out.join("\n");
-  }
-
-  // src/js/trail/gpx.js
-  var xe = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  function toGpx(t) {
-    const mk = Object.fromEntries(MARKS);
-    return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="AAI Breadcrumbs" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xe(t.name)}</name><time>${new Date(t.t0).toISOString()}</time></metadata>
-` + t.marks.map((m) => `<wpt lat="${m.lat}" lon="${m.lon}"><time>${new Date(m.t).toISOString()}</time><name>${xe((mk[m.type] || m.type).replace(/^\S+\s/, ""))}</name><desc>${xe(m.note)}</desc><type>${xe(m.type)}</type></wpt>
-`).join("") + `<trk><name>${xe(t.name)}</name><desc>${xe(t.note || "")}</desc><type>${xe(t.kind)}</type><trkseg>
-` + t.pts.map((p) => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[4] != null ? `<ele>${p[4]}</ele>` : ""}<time>${new Date(p[2]).toISOString()}</time></trkpt>`).join("\n") + `
-</trkseg></trk></gpx>`;
-  }
-  function toCsv(t) {
-    let cum = 0;
-    const rows = ["time_iso,lat,lon,accuracy_m,altitude_m,distance_m"];
-    t.pts.forEach((p, i) => {
-      if (i) cum += hmm(t.pts[i - 1], p) >= 1 ? hmm(t.pts[i - 1], p) : 0;
-      rows.push([new Date(p[2]).toISOString(), p[0], p[1], p[3] == null ? "" : p[3], p[4] == null ? "" : p[4], cum.toFixed(1)].join(","));
-    });
-    return rows.join("\n");
-  }
-  function parseGpx(txt, fname) {
-    const d = new DOMParser().parseFromString(txt, "application/xml");
-    if (d.querySelector("parsererror")) throw new Error("فایل GPX معتبر نیست");
-    let ns = [...d.querySelectorAll("trkpt")];
-    if (!ns.length) ns = [...d.querySelectorAll("rtept")];
-    if (ns.length < 2) throw new Error("مسیری در فایل پیدا نشد");
-    const base = Date.now();
-    const pts = ns.map((n, i) => {
-      const tm = n.querySelector("time"), el = n.querySelector("ele");
-      const t = tm ? Date.parse(tm.textContent) : NaN;
-      return [+(+n.getAttribute("lat")).toFixed(6), +(+n.getAttribute("lon")).toFixed(6), isNaN(t) ? base + i * 5e3 : t, 5, el ? Math.round(+el.textContent) : null];
-    }).filter((p) => !isNaN(p[0]) && !isNaN(p[1]));
-    const marks = [...d.querySelectorAll("wpt")].map((w) => ({ lat: +w.getAttribute("lat"), lon: +w.getAttribute("lon"), t: Date.now(), type: (w.querySelector("type") || {}).textContent && MARKS.some((m) => m[0] === w.querySelector("type").textContent) ? w.querySelector("type").textContent : "other", note: ((w.querySelector("name") || {}).textContent || "") + ((w.querySelector("desc") || {}).textContent ? " — " + w.querySelector("desc").textContent : "") }));
-    marks.forEach((m) => {
-      m.imp = 1;
-      let bi = 0, bd = 1e12;
-      pts.forEach((p, i) => {
-        const dd = hmm(p, [m.lat, m.lon]);
-        if (dd < bd) {
-          bd = dd;
-          bi = i;
-        }
-      });
-      m.i = bi;
-    });
-    const nm = (d.querySelector("trk > name") || d.querySelector("metadata > name") || {}).textContent || (fname || "مسیر واردشده").replace(/\.gpx$/i, "");
-    const s = calc(pts), kd = ((d.querySelector("trk > type") || {}).textContent || "").trim();
-    return { id: "t" + base + Math.floor(Math.random() * 1e3), name: nm.trim() || "مسیر واردشده", kind: Object.prototype.hasOwnProperty.call(KINDS, kd) ? kd : "walk", t0: pts[0][2], t1: pts[pts.length - 1][2], pts, marks, dist: s.dist, mov: s.mov, max: s.max, dur: s.dur, note: "واردشده از فایل GPX", live: false, imp: 1 };
-  }
-  function safeName(n) {
-    return String(n).replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 60) || "track";
-  }
-  async function giveFile(name, mime, text, share) {
-    const f = new File([text], name, { type: mime });
-    if (share && navigator.canShare && navigator.canShare({ files: [f] })) {
-      try {
-        await navigator.share({ files: [f], title: name });
-        return;
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
-      }
-    }
-    const u = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement("a");
-    a.href = u;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 4e3);
-  }
-
-  // src/js/report/ui.js
-  var RPT_UI_CSS = `
-#rpt{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font)}
-#rpt[hidden]{display:none!important}
-.rpt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--card)}
-.rpt-bar strong{flex:1 1 110px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
-.rpt-acts{display:flex;gap:6px;flex-wrap:wrap}
-.rpt-bar .btn{padding:5px 14px;font-size:14px}
-#rpt-fr{flex:1;width:100%;border:0;background:#e6e9ee;min-height:0}
-#rpt-toast{position:absolute;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));margin:auto;max-width:460px;background:#202124;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
-#rpt-toast.on{opacity:.96}
-body.rpt-open{overflow:hidden}
-.rbtn{display:inline-flex;align-items:center;gap:6px}.rbtn svg{width:16px;height:16px}
-`;
-  var RPCUR = null;
-  var FONT_CSS = null;
-  var toastT = 0;
-  function rpToast(msg) {
-    const t = $("#rpt-toast");
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.add("on");
-    clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.remove("on"), 3800);
-  }
-  function rpSafe(n) {
-    return String(n).replace(/<[^>]+>/g, "").replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 70) || "report";
-  }
-  function rpUi() {
-    if ($("#rpt")) return;
-    const st = document.createElement("style");
-    st.textContent = RPT_UI_CSS;
-    document.head.appendChild(st);
-    const el = document.createElement("div");
-    el.id = "rpt";
-    el.hidden = true;
-    el.dir = "rtl";
-    el.lang = "fa";
-    el.setAttribute("role", "dialog");
-    el.setAttribute("aria-modal", "true");
-    el.setAttribute("aria-label", "پیش‌نمایش گزارش");
-    el.innerHTML = `<div class="rpt-bar"><button class="btn" id="rpt-x" aria-label="بستن گزارش">✕ بستن</button><strong id="rpt-t"></strong><span class="rpt-acts"><button class="btn primary" id="rpt-pdf">PDF / چاپ</button><button class="btn" id="rpt-html">فایل HTML</button><button class="btn" id="rpt-png">تصویر PNG</button><button class="btn" id="rpt-txt">متن خلاصه</button></span></div><iframe id="rpt-fr" title="گزارش"></iframe><div id="rpt-toast" role="status" aria-live="polite"></div>`;
-    document.body.appendChild(el);
-    $("#rpt-x").onclick = rpClose;
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !el.hidden) rpClose();
-    });
-    $("#rpt-pdf").onclick = () => {
-      if (!RPCUR) return;
-      const fr = $("#rpt-fr"), old = document.title;
-      document.title = RPCUR.file;
-      try {
-        fr.contentWindow.focus();
-        fr.contentWindow.print();
-      } catch (e) {
-        rpToast("چاپ در این مرورگر ممکن نشد. فایل HTML را ذخیره و از مرورگر چاپ کنید.");
-      }
-      setTimeout(() => {
-        document.title = old;
-      }, 1500);
-    };
-    $("#rpt-html").onclick = () => {
-      if (!RPCUR) return;
-      giveFile(RPCUR.file + ".html", "text/html;charset=utf-8", RPCUR.html, false);
-      rpToast("فایل HTML ذخیره شد. روی هر دستگاهی با مرورگر باز می‌شود.");
-    };
-    $("#rpt-txt").onclick = async () => {
-      if (!RPCUR) return;
-      const tx = RPCUR.text;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: RPCUR.title, text: tx });
-          return;
-        } catch (e) {
-          if (e && e.name === "AbortError") return;
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(tx);
-        rpToast("خلاصه‌ی گزارش کپی شد. در پیام‌رسان بچسبانید.");
-      } catch (e) {
-        giveFile(RPCUR.file + ".txt", "text/plain;charset=utf-8", tx, false);
-      }
-    };
-    $("#rpt-png").onclick = rpPng;
-  }
-  function rpClose() {
-    const el = $("#rpt");
-    if (!el) return;
-    el.hidden = true;
-    document.body.classList.remove("rpt-open");
-    const fr = $("#rpt-fr");
-    if (fr) fr.srcdoc = "";
-    RPCUR = null;
-  }
-  function rpOpen() {
-    let m;
-    try {
-      m = REPORTER && REPORTER();
-    } catch (e) {
-      console.error(e);
-      rpUi();
-      m = null;
-    }
-    rpUi();
-    if (!m) {
-      const el = $("#rpt");
-      el.hidden = false;
-      document.body.classList.add("rpt-open");
-      $("#rpt-t").textContent = "گزارش";
-      $("#rpt-fr").srcdoc = "";
-      rpToast("هنوز داده‌ای برای گزارش آماده نیست. بعد از بارگذاری کامل صفحه دوباره بزنید.");
-      setTimeout(rpClose, 1800);
-      return;
-    }
-    const when = Date.now(), id = rpId(m, when), stamp = new Date(when), file = "AAI-" + rpSafe(m.kitName.replace(/^AAI\s*/, "")) + "-" + rpSafe(m.fileTag || m.title) + "-" + stamp.getFullYear() + p2(stamp.getMonth() + 1) + p2(stamp.getDate()) + "-" + p2(stamp.getHours()) + p2(stamp.getMinutes()), title = m.kitName + " — " + String(m.title).replace(/<[^>]+>/g, "");
-    const html = rpDocHtml(m, id, when, file);
-    RPCUR = { m, id, when, file, title, html, text: rpText(m) };
-    $("#rpt").hidden = false;
-    document.body.classList.add("rpt-open");
-    $("#rpt-t").textContent = title;
-    $("#rpt-fr").srcdoc = html;
-  }
-  async function rpFontCss() {
-    if (FONT_CSS != null) return FONT_CSS;
-    FONT_CSS = "";
-    try {
-      const css = await (await fetch(ASSETS.fontCss)).text();
-      const urls = [...new Set([...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map((x) => x[1]))];
-      let out = css;
-      await Promise.all(urls.map(async (u) => {
-        const b = await (await fetch(new URL(u, ASSETS.fontCss))).blob();
-        const d = await new Promise((r) => {
-          const f = new FileReader();
-          f.onload = () => r(f.result);
-          f.readAsDataURL(b);
-        });
-        out = out.split(u).join(d);
-      }));
-      FONT_CSS = out;
-    } catch (e) {
-      FONT_CSS = "";
-    }
-    return FONT_CSS;
-  }
-  async function rpPng() {
-    if (!RPCUR) return;
-    const b = $("#rpt-png");
-    b.disabled = true;
-    const old = b.textContent;
-    b.textContent = "در حال ساخت…";
-    try {
-      const fr = $("#rpt-fr"), doc = fr.contentDocument, node = doc.querySelector(".rp");
-      const w = 794, h = node.scrollHeight;
-      const sc = Math.min(2, 15e3 / h, Math.sqrt(16e6 / (w * h)));
-      if (sc < 0.75) throw new Error("long");
-      const fonts = await rpFontCss();
-      const xml = new XMLSerializer().serializeToString(node);
-      const css = RP_CSS.replace(/@page\{[\s\S]*?\}\}/, "").replace(/@media print\{[\s\S]*$/, "").replace(/#fit\{[^}]*\}/, "").replace(/body\{[^}]*\}/, "body{margin:0}");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px"><style>${fonts}${css}</style>${xml}</div></foreignObject></svg>`;
-      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
-      const img = new Image();
-      await new Promise((res, rej) => {
-        img.onload = res;
-        img.onerror = () => rej(new Error("img"));
-        img.src = url;
-      });
-      const cv = document.createElement("canvas");
-      cv.width = Math.round(w * sc);
-      cv.height = Math.round(h * sc);
-      const cx = cv.getContext("2d");
-      cx.fillStyle = "#fff";
-      cx.fillRect(0, 0, cv.width, cv.height);
-      cx.drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(url);
-      const blob = await new Promise((res, rej) => {
-        try {
-          cv.toBlob((x) => x ? res(x) : rej(new Error("blob")), "image/png");
-        } catch (e) {
-          rej(e);
-        }
-      });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = RPCUR.file + ".png";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
-      rpToast("تصویر گزارش ذخیره شد.");
-    } catch (e) {
-      rpToast(e && e.message === "long" ? "گزارش برای یک تصویر خیلی بلند است. از PDF استفاده کنید." : "ساخت تصویر در این مرورگر ممکن نشد. از PDF یا فایل HTML استفاده کنید.");
-    } finally {
-      b.disabled = false;
-      b.textContent = old;
-    }
   }
 
   // src/js/report/trail.js

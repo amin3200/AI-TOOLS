@@ -1,8 +1,10 @@
 import { esc, fa } from '../core/dom.js';
 import { KT, LVC, LVN, WAVEM, dir8, durTxt, fT, hav, hm, m0, m1 } from '../marine/route.js';
 import { svgChart } from './chart.js';
-import { coordDms, dayName, dayShort, fHM, pct1, shortWhen, whenG, whenTxt } from './format.js';
+import { coordDms, dayName, fHM, pct1, shortWhen, whenG, whenTxt } from './format.js';
 import { seaAspect } from '../marine/planner.js';
+import { planBlocks } from './planner.js';
+import { gaugesSvg, spread, storyboardSvg } from './visuals.js';
 import { brg, brgTxt, levelStrip, routeMapSvg, winStripSvg } from './map.js';
 import { MODELS } from '../weather/common.js';
 
@@ -32,6 +34,10 @@ export function rpMarine(S){
     {l:'مدت سفر',v:hm(hrs),s:'با سرعت '+fa(speed)+' گره',tone:'info'},
     {l:'مسافت',v:fa(G.total.toFixed(1))+' nm',s:fa((G.total*KT).toFixed(0))+' کیلومتر',tone:'info'}]});
   /* شرایط در برابر حدود */
+  B.push({type:'fig',title:'بیشینه‌ی سفر روی حدود مجاز',svg:gaugesSvg([
+    {label:'ارتفاع موج',unit:'متر',v:ev.maxHs&&ev.maxHs.hs,lim:lim.hs,fmt:m1},
+    {label:'باد پایدار',unit:'گره',v:ev.maxWs&&ev.maxWs.ws,lim:lim.ws,fmt:m0},
+    {label:'تندباد',unit:'گره',v:ev.maxGu&&ev.maxGu.gu,lim:lim.gu,fmt:m0}])});
   B.push({type:'h',t:'شرایط در برابر حدود مجاز'});
   const crits=[['ارتفاع موج (m)',ev.maxHs,'hs',lim.hs,m1],['باد پایدار (kn)',ev.maxWs,'ws',lim.ws,m0],['تندباد (kn)',ev.maxGu,'gu',lim.gu,m0]];
   B.push({type:'table',cls:'sm',head:['معیار',{t:'بیشینه در سفر'},{t:'محل و ساعت'},{t:'احتیاط از'},{t:'توقف از'},{t:'فاصله تا توقف'},'وضعیت'],
@@ -44,14 +50,12 @@ export function rpMarine(S){
   B.push({type:'h',t:'برنامه‌ی سفر',s:'شرایط در هر نقطه و در ساعت رسیدن شناور به آن؛ جهت موج نسبت به راه شناور'});
   const stops=[],stepH=Math.max(1,Math.ceil(hrs/7));let lastT=-Infinity;
   rows.forEach((r,i)=>{if(r.wp>=0||i===rows.length-1||r.t-lastT>=stepH*36e5){stops.push(r);lastT=r.t}});
+  B.push({type:'fig',svg:storyboardSvg(spread(stops,6).map(r=>({t:r.t,title:r.wp>=0?esc(P[r.wp].n):'مایل '+m0(r.nm),lv:r.lv,hs:r.hs,ws:r.ws,gu:r.gu,ad:r.ad,note:aspect(r)?'موج '+aspect(r):''}))),cap:'ترتیب از راست به چپ. فلش جهت حرکت باد را نشان می‌دهد و بلندی موجِ ترسیمی متناسب با ارتفاع موج است.'});
   B.push({type:'table',cls:'sm',head:['ساعت','محل',{t:'مایل'},{t:'راه',s:'درجه‌ی حقیقی'},{t:'باد',s:'kn'},{t:'تندباد',s:'kn'},{t:'موج',s:'m'},{t:'وضع دریا'},'وضعیت'],
     rows:stops.map(r=>[fHM.format(r.t),{h:r.wp>=0?`<b>${labf(r.wp)}</b> ${esc(P[r.wp].n)}`:'در راه'},m0(r.nm),brgTxt(legOf(r).br),m0(r.ws)+' '+dir8(r.ad),m0(r.gu),m1(r.hs)+' '+dir8(r.wdir),aspect(r)||'—',{h:lvT(r.lv),c:r.lv<0?'nod':['ok','warn','bad'][r.lv]}])});
   if(plan&&plan.res.best){
-    const r=plan.res,row=(n,x)=>[n,{h:shortWhen(x.t)},{h:shortWhen(x.eta)},m1(x.mh),m0(x.mg),{h:x.lv===0?LVN[0]:LVN[x.lv],c:['ok','warn','bad'][x.lv]}];
     B.push({type:'h',t:'زمان‌بندی جایگزین (Planner)',s:`حرکت‌های ${dayName(new Date(plan.from))} تا ${dayName(new Date(plan.to))} • ${plan.hourNote}`});
-    B.push({type:'table',cls:'sm',head:['',{t:'حرکت'},{t:'رسیدن'},{t:'موج',s:'m'},{t:'تندباد',s:'kn'},'وضعیت'],rows:[row('بهترین',r.best),...(r.worst?[row('بدترین',r.worst)]:[])]});
-    B.push({type:'table',cls:'sm',cap:'خلاصه‌ی روزانه',head:['روز','بهترین ساعت',{t:'موج',s:'m'},{t:'تندباد',s:'kn'},'بدترین ساعت','ساعتِ داخل حد'],
-      rows:r.days.map(d=>d.best?[dayShort(new Date(d.k)),{h:fHM.format(d.best.t),c:['ok','warn','bad'][d.best.lv]},m1(d.best.mh),m0(d.best.mg),{h:fHM.format(d.worst.t),c:['ok','warn','bad'][d.worst.lv]},fa(d.ok)+' از '+fa(d.full)]:[dayShort(new Date(d.k)),{h:'داده‌ی ناقص',cs:5}])});
+    B.push(...planBlocks(plan));
   }else{
   B.push({type:'h',t:'بهترین زمان حرکت',s:'ارزیابی همین مسیر برای حرکت در هر ۳ ساعت از ۷۲ ساعت آینده؛ کادر تیره = زمان انتخابی'});
   if(wins.length){
