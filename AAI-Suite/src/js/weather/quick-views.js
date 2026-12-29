@@ -139,10 +139,16 @@ function qCurve(cv,Q,S){
  qT(c,'نقطه‌ی رنگی: اطمینان',1030,870,24,P[4]);
  qT(c,'Weather data from Open-Meteo',50,870,24,P[4],400,'left','ltr');
 }
-async function qSave(cv,name){
-  const blob=await new Promise((res,rej)=>{try{cv.toBlob(x=>x?res(x):rej(new Error('blob')),'image/png')}catch(e){rej(e)}}),f=new File([blob],name,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
-  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+const qFile=async(cv,name)=>{
+  const blob=await new Promise((res,rej)=>{try{cv.toBlob(x=>x?res(x):rej(new Error('blob')),'image/png')}catch(e){rej(e)}});
+  return new File([blob],name,{type:'image/png'});
+};
+function qSave(f){
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+async function qShare(f){
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name})}catch(e){if(e&&e.name!=='AbortError')qSave(f)}}
+  else qSave(f);
 }
 export function quickViews(root,city,model){
   if(!root)return;
@@ -156,7 +162,11 @@ export function quickViews(root,city,model){
   const qs=root.querySelector('#qsty');qs.onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;store.set('qstyle',+b.dataset.s);qs.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
   QSEL=0;cv.style.cursor='pointer';cv.onclick=e=>{if(mode!=='curve'||!Q)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1080,n=Math.min(8,Q.T.length);QSEL=Math.min(n-1,Math.max(0,Math.floor((x-40)/(1000/n))));draw()};
   root.querySelector('#qconf').onchange=e=>{conf=e.target.checked;draw()};
-  root.querySelector('#qsave').onclick=async()=>{if(!Q)return;await draw();await qSave(cv,safeName(`weather-${mode}-${city.name}-${Q.T[0]}`)+'.png')};
+  const picture=async()=>{await draw();return qFile(cv,safeName(`weather-${mode}-${city.name}-${Q.T[0]}`)+'.png')};
+  root.querySelector('#qsave').onclick=async()=>{if(Q)qSave(await picture())};
+  const sh=root.querySelector('#qshare');
+  sh.hidden=!navigator.canShare;
+  sh.onclick=async()=>{if(Q)await qShare(await picture())};
   qFetch(city,model).then(async q=>{
     Q=q;note.textContent='';await draw();
     let how='ens';

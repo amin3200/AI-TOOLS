@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { chromium } from 'playwright';
+import { preparePage } from './helpers.js';
+
+const APP = new URL('../AAI%20Suite%20Updated.html', import.meta.url).href;
+
+describe('Windy map and weekly image', () => {
+  let browser, context, page;
+  before(async () => {
+    // A UTF-8 locale, so Chromium keeps the Persian city name in the download's file name.
+    browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
+    context = await browser.newContext({ acceptDownloads: true });
+    ({ page } = await preparePage(context));
+    // A device that can share files: saving must still download.
+    await context.addInitScript(() => {
+      window.shared = 0;
+      navigator.canShare = () => true;
+      navigator.share = async () => { window.shared++; };
+    });
+    await page.goto(APP);
+  });
+  after(async () => { await browser.close(); });
+
+  const src = () => page.locator('.windy iframe').getAttribute('src');
+
+  it('shows the map by default and follows the chosen layer', async () => {
+    await page.evaluate(() => { location.hash = 'marine'; });
+    assert.match(await src(), /overlay=wind&product=ecmwf&/);
+    await page.locator('[data-w="waves"]').click();
+    assert.match(await src(), /overlay=waves&product=ecmwfWaves/);
+    await page.locator('#wy-t').click();
+    assert.equal(await page.locator('.windy iframe').count(), 0);
+  });
+
+  it('saves the weekly picture, and shares only from the share button', async () => {
+    await page.evaluate(() => { location.hash = 'weather'; });
+    await page.locator('#qsave').waitFor({ state: 'attached' });
+    if (!(await page.locator('#qsave').isVisible())) await page.locator('#qtabs [data-m]').nth(1).click();
+    await page.waitForTimeout(800);
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#qsave').click()]);
+    assert.match(download.suggestedFilename(), /\.png$/);
+    assert.equal(await page.evaluate(() => window.shared), 0);
+    await page.locator('#qshare').click();
+    await page.waitForFunction(() => window.shared === 1);
+  });
+});

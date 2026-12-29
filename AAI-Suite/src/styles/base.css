@@ -268,3 +268,6 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .mobhead{padding:10px;border-radius:12px;background:#b80000;color:#fff;text-align:center;font-size:20px;font-weight:800}
 .mobarrow{text-align:center;margin-top:12px}.mobarrow svg{width:150px;height:150px;fill:#d93025}.mobarrow small{display:block;color:var(--muted)}
 .mob .mgrid .wide{grid-column:1/-1}
+.windy{margin:0 0 16px}
+.windy iframe{display:block;width:100%;height:min(65vh,460px);border:1px solid var(--line);border-radius:14px;margin-top:10px}
+#wy-b .msg{margin-top:10px}
