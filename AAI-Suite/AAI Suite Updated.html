@@ -251,12 +251,12 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 #fsvg{width:100%;height:auto;display:block}
 .farrow{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:12px}
 
-.wbig{font-size:18px;font-weight:800;margin:10px 0 4px}
+.owbig{font-size:18px;font-weight:800;margin:10px 0 4px}
 .wlist{display:flex;flex-direction:column;gap:8px}
 .wl{--sc:#188038;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sc) 50%,var(--line));border-inline-start:5px solid var(--sc);background:color-mix(in srgb,var(--sc) 8%,var(--card))}
 .wl span{color:var(--sc);font-weight:700;font-size:13px}
 .wh{display:flex;flex-direction:column;gap:3px;margin:8px 0}
-.whr{display:flex;align-items:center;gap:6px}
+.owr{display:flex;align-items:center;gap:6px}
 .whd{flex:0 0 74px;font-size:11px;color:var(--muted);text-align:end}
 .whc{flex:1;display:grid;grid-template-columns:repeat(24,1fr);gap:1px;direction:ltr}
 .whh .whc span{font-size:9px;color:var(--muted);text-align:start}
@@ -7327,7 +7327,7 @@ Mindset</textarea>
         let head;
         if (first) {
           head = `<div class="mcard st0"><div class="mtop"><span class="mst">پنجره دارید</span><span class="mmeta">${esc(OPS[W.op].n)} • ${esc(W.fav)}</span></div>
-          <p class="wbig">${when(recs[first.s].ms)} تا ${fDay.format(recs[first.e - 1].ms + 36e5)} ${fH(recs[first.e - 1].ms + 36e5)}</p>
+          <p class="owbig">${when(recs[first.s].ms)} تا ${fDay.format(recs[first.e - 1].ms + 36e5)} ${fH(recs[first.e - 1].ms + 36e5)}</p>
           <p class="muted">نزدیک‌ترین بازه‌ی ${fa(first.n)} ساعته${first.worst === 1 ? " (با شرایط احتیاط)" : ""}. ${good.length > 1 ? `در مجموع ${fa(good.length)} پنجره‌ی مناسب در ۷ روز آینده هست.` : ""}</p></div>`;
         } else {
           head = `<div class="mcard st2"><div class="mtop"><span class="mst">پنجره‌ای پیدا نشد</span><span class="mmeta">${esc(OPS[W.op].n)} • ${esc(W.fav)}</span></div>
@@ -7346,8 +7346,8 @@ Mindset</textarea>
           rows[rows.length - 1].cells[d.getHours()] = i;
         });
         const hm2 = `<h3 class="mh">۷ روز آینده، ساعت‌به‌ساعت</h3><div class="lg"><span><i style="background:#188038"></i>مناسب</span><span><i style="background:#e37400"></i>احتیاط</span><span><i style="background:#d93025"></i>نامناسب</span><span><i style="background:#9aa0a6"></i>داده ندارد</span></div>
-      <div class="wh"><div class="whr whh"><span class="whd"></span><div class="whc">${[0, 3, 6, 9, 12, 15, 18, 21].map((h) => `<span style="grid-column:${h + 1}/span 3">${fa(h)}</span>`).join("")}</div></div>
-      ${rows.map((row) => `<div class="whr"><span class="whd">${row.lab}</span><div class="whc">${row.cells.map((i) => i == null ? '<i class="whx"></i>' : `<button class="wcell l${lvl[i].lv}${inWin.has(i) ? " win" : ""}${i === sel ? " sel" : ""}" data-i="${i}" aria-label="${fH(recs[i].ms)}"></button>`).join("")}</div></div>`).join("")}</div>`;
+      <div class="wh"><div class="owr whh"><span class="whd"></span><div class="whc">${[0, 3, 6, 9, 12, 15, 18, 21].map((h) => `<span style="grid-column:${h + 1}/span 3">${fa(h)}</span>`).join("")}</div></div>
+      ${rows.map((row) => `<div class="owr"><span class="whd">${row.lab}</span><div class="whc">${row.cells.map((i) => i == null ? '<i class="whx"></i>' : `<button class="wcell l${lvl[i].lv}${inWin.has(i) ? " win" : ""}${i === sel ? " sel" : ""}" data-i="${i}" aria-label="${fH(recs[i].ms)}"></button>`).join("")}</div></div>`).join("")}</div>`;
         let det = '<p class="muted">برای دیدن مقدارها، روی یک ساعت بزنید.</p>';
         if (sel >= 0 && recs[sel]) {
           const r = recs[sel];

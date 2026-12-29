@@ -116,7 +116,7 @@ export function opwin(){
       let head;
       if(first){
         head=`<div class="mcard st0"><div class="mtop"><span class="mst">پنجره دارید</span><span class="mmeta">${esc(OPS[W.op].n)} • ${esc(W.fav)}</span></div>
-          <p class="wbig">${when(recs[first.s].ms)} تا ${fDay.format(recs[first.e-1].ms+36e5)} ${fH(recs[first.e-1].ms+36e5)}</p>
+          <p class="owbig">${when(recs[first.s].ms)} تا ${fDay.format(recs[first.e-1].ms+36e5)} ${fH(recs[first.e-1].ms+36e5)}</p>
           <p class="muted">نزدیک‌ترین بازه‌ی ${fa(first.n)} ساعته${first.worst===1?' (با شرایط احتیاط)':''}. ${good.length>1?`در مجموع ${fa(good.length)} پنجره‌ی مناسب در ۷ روز آینده هست.`:''}</p></div>`;
       }else{
         head=`<div class="mcard st2"><div class="mtop"><span class="mst">پنجره‌ای پیدا نشد</span><span class="mmeta">${esc(OPS[W.op].n)} • ${esc(W.fav)}</span></div>
@@ -133,8 +133,8 @@ export function opwin(){
         rows[rows.length-1].cells[d.getHours()]=i;
       });
       const hm=`<h3 class="mh">۷ روز آینده، ساعت‌به‌ساعت</h3><div class="lg"><span><i style="background:#188038"></i>مناسب</span><span><i style="background:#e37400"></i>احتیاط</span><span><i style="background:#d93025"></i>نامناسب</span><span><i style="background:#9aa0a6"></i>داده ندارد</span></div>
-      <div class="wh"><div class="whr whh"><span class="whd"></span><div class="whc">${[0,3,6,9,12,15,18,21].map(h=>`<span style="grid-column:${h+1}/span 3">${fa(h)}</span>`).join('')}</div></div>
-      ${rows.map(row=>`<div class="whr"><span class="whd">${row.lab}</span><div class="whc">${row.cells.map(i=>i==null?'<i class="whx"></i>':`<button class="wcell l${lvl[i].lv}${inWin.has(i)?' win':''}${i===sel?' sel':''}" data-i="${i}" aria-label="${fH(recs[i].ms)}"></button>`).join('')}</div></div>`).join('')}</div>`;
+      <div class="wh"><div class="owr whh"><span class="whd"></span><div class="whc">${[0,3,6,9,12,15,18,21].map(h=>`<span style="grid-column:${h+1}/span 3">${fa(h)}</span>`).join('')}</div></div>
+      ${rows.map(row=>`<div class="owr"><span class="whd">${row.lab}</span><div class="whc">${row.cells.map(i=>i==null?'<i class="whx"></i>':`<button class="wcell l${lvl[i].lv}${inWin.has(i)?' win':''}${i===sel?' sel':''}" data-i="${i}" aria-label="${fH(recs[i].ms)}"></button>`).join('')}</div></div>`).join('')}</div>`;
       /* جزئیات ساعت */
       let det='<p class="muted">برای دیدن مقدارها، روی یک ساعت بزنید.</p>';
       if(sel>=0&&recs[sel]){
