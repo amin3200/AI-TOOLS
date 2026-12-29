@@ -39,11 +39,11 @@ export function parseRouteGpx(text,fileName){
     n:clean((n.querySelector(':scope > name')||{}).textContent),
     lat:parseFloat(n.getAttribute('lat')),lon:parseFloat(n.getAttribute('lon'))
   })).filter(p=>Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180);
-  /* اولویت: اولین مسیر، سپس نقاط راه، سپس رد ضبط‌شده */
+  /* اولویت: اولین مسیر، سپس رد ضبط‌شده، سپس نقاط راه. در فایل ردپا، نقاط راه علامت رویدادند نه مسیر. */
   const rte=d.querySelector('rte');
   let pts=rte?read('rte:first-of-type > rtept'):[],kind='rte';
-  if(pts.length<2){pts=read('wpt');kind='wpt'}
   if(pts.length<2){pts=read('trkpt');kind='trk'}
+  if(pts.length<2){pts=read('wpt');kind='wpt'}
   if(pts.length<2)throw new Error('مسیری با دست‌کم دو نقطه در فایل پیدا نشد');
   const total=pts.length,cut=total>MAX_POINTS;
   if(cut)pts=simplify(pts,SIMPLE_POINTS);

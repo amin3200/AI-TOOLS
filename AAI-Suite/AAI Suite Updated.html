@@ -3225,12 +3225,12 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const rte = d.querySelector("rte");
     let pts = rte ? read("rte:first-of-type > rtept") : [], kind = "rte";
     if (pts.length < 2) {
-      pts = read("wpt");
-      kind = "wpt";
-    }
-    if (pts.length < 2) {
       pts = read("trkpt");
       kind = "trk";
+    }
+    if (pts.length < 2) {
+      pts = read("wpt");
+      kind = "wpt";
     }
     if (pts.length < 2) throw new Error("مسیری با دست‌کم دو نقطه در فایل پیدا نشد");
     const total = pts.length, cut = total > MAX_POINTS;

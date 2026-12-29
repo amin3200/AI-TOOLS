@@ -138,6 +138,13 @@ describe('marine route GPX exchange', () => {
     assert.deepEqual(await names(), before);
   });
 
+  it('takes the recorded track, not the event marks, from a breadcrumb file', async () => {
+    const mark = (lat) => `<wpt lat="${lat}" lon="50"><name>mark</name></wpt>`;
+    await upload('trail.gpx', `<gpx>${mark(20)}${mark(21)}<trk><name>trip</name><trkseg><trkpt lat="26.5" lon="54"/><trkpt lat="26.7" lon="53"/><trkpt lat="26.72" lon="52.07"/></trkseg></trk></gpx>`);
+    await page.locator('#mgmsg', { hasText: 'trip' }).waitFor();
+    assert.equal((await names()).length, 3);
+  });
+
   it('simplifies a long track and neutralises markup in names', async () => {
     const pts = Array.from({ length: 200 }, (_, i) => `<trkpt lat="${26.5 + Math.sin(i / 9) / 10}" lon="${54 - i / 100}"/>`).join('');
     await upload('long.gpx', `<gpx><trk><name>&lt;img src=x onerror=alert(1)&gt;</name><trkseg>${pts}</trkseg></trk></gpx>`);
