@@ -18,8 +18,17 @@ export function groupNav(k){
   el.hidden=!g||g.tools.length<2;
   el.innerHTML=g?g.tools.map(t=>`<a href="#${t[0]}"${t[0]===id?' aria-current="page"':''}>${t[1]}</a>`).join(''):'';
 }
+/* پس‌زمینه‌ی متحرک کاشی‌ها (کاشی هوا و دریا موج خودش را در CSS دارد) */
+const art=(body,cls)=>`<svg class="art ${cls||''}" viewBox="0 0 200 48" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${body}</svg>`;
+const ART={
+  sea:`<svg class="art art-sky" viewBox="0 0 90 70" aria-hidden="true"><circle class="a-sun" cx="62" cy="24" r="13"/><g class="a-cloud"><circle cx="28" cy="40" r="11"/><circle cx="42" cy="34" r="14"/><circle cx="56" cy="42" r="10"/><rect x="26" y="40" width="32" height="12" rx="6"/></g></svg>`,
+  nav:art('<path class="a-route" d="M6 40 C40 40 40 12 78 14 S120 42 150 30 172 16 180 14"/><circle class="a-ping" cx="180" cy="14" r="5"/><circle cx="180" cy="14" r="4" fill="#fff"/>'),
+  doc:art('<g class="a-page"><rect x="70" y="4" width="60" height="50" rx="6"/><path d="M80 16H120M80 25H120M80 34H106"/></g><rect class="a-scan" x="62" y="8" width="76" height="3" rx="1.5"/>'),
+  dl:art([24,62,100,138,176].map((x,i)=>`<path class="a-drop" style="animation-delay:${(i%3)*-.6-i*.15}s" d="M${x} 6v18m-7-7 7 7 7-7"/>`).join('')+'<path class="a-tray" d="M10 36v7h180v-7"/>')
+};
 /* کاشی هر دسته: کل کارت دسته را باز می‌کند و دکمه‌ها مستقیم به ابزار می‌روند */
 const catCard=g=>`<section class="cat cat-${g.key}">
+  ${ART[g.key]||''}
   <div class="icons">${g.tools.map(t=>TILE_SVG[t[0]]).join('')}</div>
   <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
   <p>${g.desc}</p>

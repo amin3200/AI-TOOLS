@@ -318,6 +318,25 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .mtb td.st0{background:color-mix(in srgb,#188038 16%,transparent)}.mtb td.st1{background:color-mix(in srgb,#e37400 18%,transparent)}.mtb td.st2{background:color-mix(in srgb,#d93025 16%,transparent)}
 .plan .mtb td small{display:block;white-space:nowrap;direction:ltr}
 .plan .mtb{width:100%;min-width:0}.plan .mtb th,.plan .mtb td{padding-inline:5px}
+/* کاشی‌های متحرک صفحه‌ی اصلی */
+.cat .art{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:48px;fill:none;stroke:none;pointer-events:none;opacity:.6}
+.cat-nav,.cat-doc,.cat-dl{padding-bottom:48px}
+.cat .art-sky{left:14px;bottom:auto;top:8px;width:90px;height:70px;opacity:.85}
+.a-sun{fill:#ffd45a;animation:sunpulse 3.5s ease-in-out infinite alternate;transform-origin:62px 24px}
+.a-cloud{fill:#fff;animation:drift 6s ease-in-out infinite alternate}
+.a-route{stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:2 8;animation:march 1.2s linear infinite}
+.a-ping{fill:#fff;transform-origin:180px 14px;animation:ping 1.8s ease-out infinite}
+.a-page{stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.7}
+.a-scan{fill:#8ff5ff;animation:scan 2.4s ease-in-out infinite alternate}
+.a-drop{stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;animation:drop 1.8s ease-in infinite}
+.a-tray{stroke:#fff;stroke-width:2.5;stroke-linecap:round}
+@keyframes sunpulse{to{transform:scale(1.14)}}
+@keyframes drift{from{transform:translateX(-5px)}to{transform:translateX(9px)}}
+@keyframes march{to{stroke-dashoffset:-20}}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.8);opacity:0}}
+@keyframes scan{to{transform:translateY(33px)}}
+@keyframes drop{0%{transform:translateY(-8px);opacity:0}40%{opacity:1}100%{transform:translateY(10px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cat .art *{animation:none}}
 </style><style id="wsty">.wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
 #qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
@@ -1343,7 +1362,15 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     el.hidden = !g || g.tools.length < 2;
     el.innerHTML = g ? g.tools.map((t) => `<a href="#${t[0]}"${t[0] === id ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("") : "";
   }
+  var art = (body, cls2) => `<svg class="art ${cls2 || ""}" viewBox="0 0 200 48" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${body}</svg>`;
+  var ART = {
+    sea: `<svg class="art art-sky" viewBox="0 0 90 70" aria-hidden="true"><circle class="a-sun" cx="62" cy="24" r="13"/><g class="a-cloud"><circle cx="28" cy="40" r="11"/><circle cx="42" cy="34" r="14"/><circle cx="56" cy="42" r="10"/><rect x="26" y="40" width="32" height="12" rx="6"/></g></svg>`,
+    nav: art('<path class="a-route" d="M6 40 C40 40 40 12 78 14 S120 42 150 30 172 16 180 14"/><circle class="a-ping" cx="180" cy="14" r="5"/><circle cx="180" cy="14" r="4" fill="#fff"/>'),
+    doc: art('<g class="a-page"><rect x="70" y="4" width="60" height="50" rx="6"/><path d="M80 16H120M80 25H120M80 34H106"/></g><rect class="a-scan" x="62" y="8" width="76" height="3" rx="1.5"/>'),
+    dl: art([24, 62, 100, 138, 176].map((x, i) => `<path class="a-drop" style="animation-delay:${i % 3 * -0.6 - i * 0.15}s" d="M${x} 6v18m-7-7 7 7 7-7"/>`).join("") + '<path class="a-tray" d="M10 36v7h180v-7"/>')
+  };
   var catCard = (g) => `<section class="cat cat-${g.key}">
+  ${ART[g.key] || ""}
   <div class="icons">${g.tools.map((t) => TILE_SVG[t[0]]).join("")}</div>
   <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
   <p>${g.desc}</p>
@@ -2906,6 +2933,140 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     return paint;
   }
 
+  // src/js/marine/gpx.js
+  var MAX_POINTS = 30;
+  var SIMPLE_POINTS = 20;
+  var xe = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var clean = (s) => String(s || "").replace(/[<>&"'`\p{Cc}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+  function routeToGpx(pts, name) {
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AAI Marine" xmlns="http://www.topografix.com/GPX/1/1">
+<metadata><name>${xe(name)}</name></metadata>
+<rte><name>${xe(name)}</name>
+` + pts.map((p) => `<rtept lat="${(+p.lat).toFixed(6)}" lon="${(+p.lon).toFixed(6)}"><name>${xe(p.n)}</name></rtept>`).join("\n") + "\n</rte>\n</gpx>\n";
+  }
+  function simplify(pts, max2) {
+    const k = Math.cos(pts[0].lat * Math.PI / 180);
+    const dist = (p, a, b) => {
+      const ax = a.lon * k, ay = a.lat, dx = b.lon * k - ax, dy = b.lat - ay, l = dx * dx + dy * dy;
+      const t = l ? Math.max(0, Math.min(1, ((p.lon * k - ax) * dx + (p.lat - ay) * dy) / l)) : 0;
+      return Math.hypot(p.lon * k - ax - t * dx, p.lat - ay - t * dy);
+    };
+    const keep = [0, pts.length - 1];
+    while (keep.length < max2) {
+      let best = -1, far = 2e-3;
+      for (let s = 1; s < keep.length; s++) for (let i = keep[s - 1] + 1; i < keep[s]; i++) {
+        const d = dist(pts[i], pts[keep[s - 1]], pts[keep[s]]);
+        if (d > far) {
+          far = d;
+          best = i;
+        }
+      }
+      if (best < 0) break;
+      keep.push(best);
+      keep.sort((a, b) => a - b);
+    }
+    return keep.map((i) => pts[i]);
+  }
+  function parseRouteGpx(text, fileName) {
+    const d = new DOMParser().parseFromString(text, "application/xml");
+    if (d.querySelector("parsererror")) throw new Error("فایل GPX معتبر نیست");
+    const read = (sel) => [...d.querySelectorAll(sel)].map((n) => ({
+      n: clean((n.querySelector(":scope > name") || {}).textContent),
+      lat: parseFloat(n.getAttribute("lat")),
+      lon: parseFloat(n.getAttribute("lon"))
+    })).filter((p) => Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180);
+    const rte = d.querySelector("rte");
+    let pts = rte ? read("rte:first-of-type > rtept") : [], kind = "rte";
+    if (pts.length < 2) {
+      pts = read("wpt");
+      kind = "wpt";
+    }
+    if (pts.length < 2) {
+      pts = read("trkpt");
+      kind = "trk";
+    }
+    if (pts.length < 2) throw new Error("مسیری با دست‌کم دو نقطه در فایل پیدا نشد");
+    const total = pts.length, cut = total > MAX_POINTS;
+    if (cut) pts = simplify(pts, SIMPLE_POINTS);
+    pts.forEach((p, i) => {
+      if (!p.n) p.n = i === 0 ? "مبدأ" : i === pts.length - 1 ? "مقصد" : "نقطه‌ی " + new Intl.NumberFormat("fa-IR").format(i);
+    });
+    const own = (d.querySelector("rte > name") || d.querySelector("metadata > name") || d.querySelector("trk > name") || {}).textContent;
+    return { name: clean(own) || clean(String(fileName || "").replace(/\.gpx$/i, "")) || "مسیر واردشده", pts, kind, total, cut };
+  }
+
+  // src/js/trail/gpx.js
+  var xe2 = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function toGpx(t) {
+    const mk = Object.fromEntries(MARKS);
+    return `<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AAI Breadcrumbs" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xe2(t.name)}</name><time>${new Date(t.t0).toISOString()}</time></metadata>
+` + t.marks.map((m) => `<wpt lat="${m.lat}" lon="${m.lon}"><time>${new Date(m.t).toISOString()}</time><name>${xe2((mk[m.type] || m.type).replace(/^\S+\s/, ""))}</name><desc>${xe2(m.note)}</desc><type>${xe2(m.type)}</type></wpt>
+`).join("") + `<trk><name>${xe2(t.name)}</name><desc>${xe2(t.note || "")}</desc><type>${xe2(t.kind)}</type><trkseg>
+` + t.pts.map((p) => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[4] != null ? `<ele>${p[4]}</ele>` : ""}<time>${new Date(p[2]).toISOString()}</time></trkpt>`).join("\n") + `
+</trkseg></trk></gpx>`;
+  }
+  function toCsv(t) {
+    let cum = 0;
+    const rows = ["time_iso,lat,lon,accuracy_m,altitude_m,distance_m"];
+    t.pts.forEach((p, i) => {
+      if (i) cum += hmm(t.pts[i - 1], p) >= 1 ? hmm(t.pts[i - 1], p) : 0;
+      rows.push([new Date(p[2]).toISOString(), p[0], p[1], p[3] == null ? "" : p[3], p[4] == null ? "" : p[4], cum.toFixed(1)].join(","));
+    });
+    return rows.join("\n");
+  }
+  function parseGpx(txt2, fname) {
+    const d = new DOMParser().parseFromString(txt2, "application/xml");
+    if (d.querySelector("parsererror")) throw new Error("فایل GPX معتبر نیست");
+    let ns = [...d.querySelectorAll("trkpt")];
+    if (!ns.length) ns = [...d.querySelectorAll("rtept")];
+    if (ns.length < 2) throw new Error("مسیری در فایل پیدا نشد");
+    const base = Date.now();
+    const pts = ns.map((n, i) => {
+      const tm = n.querySelector("time"), el = n.querySelector("ele");
+      const t = tm ? Date.parse(tm.textContent) : NaN;
+      return [+(+n.getAttribute("lat")).toFixed(6), +(+n.getAttribute("lon")).toFixed(6), isNaN(t) ? base + i * 5e3 : t, 5, el ? Math.round(+el.textContent) : null];
+    }).filter((p) => !isNaN(p[0]) && !isNaN(p[1]));
+    const marks = [...d.querySelectorAll("wpt")].map((w) => ({ lat: +w.getAttribute("lat"), lon: +w.getAttribute("lon"), t: Date.now(), type: (w.querySelector("type") || {}).textContent && MARKS.some((m) => m[0] === w.querySelector("type").textContent) ? w.querySelector("type").textContent : "other", note: ((w.querySelector("name") || {}).textContent || "") + ((w.querySelector("desc") || {}).textContent ? " — " + w.querySelector("desc").textContent : "") }));
+    marks.forEach((m) => {
+      m.imp = 1;
+      let bi = 0, bd = 1e12;
+      pts.forEach((p, i) => {
+        const dd = hmm(p, [m.lat, m.lon]);
+        if (dd < bd) {
+          bd = dd;
+          bi = i;
+        }
+      });
+      m.i = bi;
+    });
+    const nm = (d.querySelector("trk > name") || d.querySelector("metadata > name") || {}).textContent || (fname || "مسیر واردشده").replace(/\.gpx$/i, "");
+    const s = calc(pts), kd = ((d.querySelector("trk > type") || {}).textContent || "").trim();
+    return { id: "t" + base + Math.floor(Math.random() * 1e3), name: nm.trim() || "مسیر واردشده", kind: Object.prototype.hasOwnProperty.call(KINDS, kd) ? kd : "walk", t0: pts[0][2], t1: pts[pts.length - 1][2], pts, marks, dist: s.dist, mov: s.mov, max: s.max, dur: s.dur, note: "واردشده از فایل GPX", live: false, imp: 1 };
+  }
+  function safeName(n) {
+    return String(n).replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 60) || "track";
+  }
+  async function giveFile(name, mime, text, share) {
+    const f = new File([text], name, { type: mime });
+    if (share && navigator.canShare && navigator.canShare({ files: [f] })) {
+      try {
+        await navigator.share({ files: [f], title: name });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return;
+      }
+    }
+    const u = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement("a");
+    a.href = u;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4e3);
+  }
+
   // src/js/marine/planner.js
   var H = 36e5;
   var ratio = (v, l) => v == null ? 0 : v / (l[1] || 1);
@@ -3269,77 +3430,6 @@ ${m.disclaimer ? `<div class="dsc">${m.disclaimer}</div>` : ""}
       if (b.type === "callout") out.push(String(b.t).replace(/<[^>]+>/g, ""));
     });
     return out.join("\n");
-  }
-
-  // src/js/trail/gpx.js
-  var xe = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  function toGpx(t) {
-    const mk = Object.fromEntries(MARKS);
-    return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="AAI Breadcrumbs" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${xe(t.name)}</name><time>${new Date(t.t0).toISOString()}</time></metadata>
-` + t.marks.map((m) => `<wpt lat="${m.lat}" lon="${m.lon}"><time>${new Date(m.t).toISOString()}</time><name>${xe((mk[m.type] || m.type).replace(/^\S+\s/, ""))}</name><desc>${xe(m.note)}</desc><type>${xe(m.type)}</type></wpt>
-`).join("") + `<trk><name>${xe(t.name)}</name><desc>${xe(t.note || "")}</desc><type>${xe(t.kind)}</type><trkseg>
-` + t.pts.map((p) => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[4] != null ? `<ele>${p[4]}</ele>` : ""}<time>${new Date(p[2]).toISOString()}</time></trkpt>`).join("\n") + `
-</trkseg></trk></gpx>`;
-  }
-  function toCsv(t) {
-    let cum = 0;
-    const rows = ["time_iso,lat,lon,accuracy_m,altitude_m,distance_m"];
-    t.pts.forEach((p, i) => {
-      if (i) cum += hmm(t.pts[i - 1], p) >= 1 ? hmm(t.pts[i - 1], p) : 0;
-      rows.push([new Date(p[2]).toISOString(), p[0], p[1], p[3] == null ? "" : p[3], p[4] == null ? "" : p[4], cum.toFixed(1)].join(","));
-    });
-    return rows.join("\n");
-  }
-  function parseGpx(txt2, fname) {
-    const d = new DOMParser().parseFromString(txt2, "application/xml");
-    if (d.querySelector("parsererror")) throw new Error("فایل GPX معتبر نیست");
-    let ns = [...d.querySelectorAll("trkpt")];
-    if (!ns.length) ns = [...d.querySelectorAll("rtept")];
-    if (ns.length < 2) throw new Error("مسیری در فایل پیدا نشد");
-    const base = Date.now();
-    const pts = ns.map((n, i) => {
-      const tm = n.querySelector("time"), el = n.querySelector("ele");
-      const t = tm ? Date.parse(tm.textContent) : NaN;
-      return [+(+n.getAttribute("lat")).toFixed(6), +(+n.getAttribute("lon")).toFixed(6), isNaN(t) ? base + i * 5e3 : t, 5, el ? Math.round(+el.textContent) : null];
-    }).filter((p) => !isNaN(p[0]) && !isNaN(p[1]));
-    const marks = [...d.querySelectorAll("wpt")].map((w) => ({ lat: +w.getAttribute("lat"), lon: +w.getAttribute("lon"), t: Date.now(), type: (w.querySelector("type") || {}).textContent && MARKS.some((m) => m[0] === w.querySelector("type").textContent) ? w.querySelector("type").textContent : "other", note: ((w.querySelector("name") || {}).textContent || "") + ((w.querySelector("desc") || {}).textContent ? " — " + w.querySelector("desc").textContent : "") }));
-    marks.forEach((m) => {
-      m.imp = 1;
-      let bi = 0, bd = 1e12;
-      pts.forEach((p, i) => {
-        const dd = hmm(p, [m.lat, m.lon]);
-        if (dd < bd) {
-          bd = dd;
-          bi = i;
-        }
-      });
-      m.i = bi;
-    });
-    const nm = (d.querySelector("trk > name") || d.querySelector("metadata > name") || {}).textContent || (fname || "مسیر واردشده").replace(/\.gpx$/i, "");
-    const s = calc(pts), kd = ((d.querySelector("trk > type") || {}).textContent || "").trim();
-    return { id: "t" + base + Math.floor(Math.random() * 1e3), name: nm.trim() || "مسیر واردشده", kind: Object.prototype.hasOwnProperty.call(KINDS, kd) ? kd : "walk", t0: pts[0][2], t1: pts[pts.length - 1][2], pts, marks, dist: s.dist, mov: s.mov, max: s.max, dur: s.dur, note: "واردشده از فایل GPX", live: false, imp: 1 };
-  }
-  function safeName(n) {
-    return String(n).replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 60) || "track";
-  }
-  async function giveFile(name, mime, text, share) {
-    const f = new File([text], name, { type: mime });
-    if (share && navigator.canShare && navigator.canShare({ files: [f] })) {
-      try {
-        await navigator.share({ files: [f], title: name });
-        return;
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
-      }
-    }
-    const u = URL.createObjectURL(new Blob([text], { type: mime })), a = document.createElement("a");
-    a.href = u;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(u), 4e3);
   }
 
   // src/js/report/ui.js
@@ -4163,6 +4253,8 @@ body.rpt-open{overflow:hidden}
       ${LIMS.map(([k, n]) => `<tr><td>${n}</td><td><input type="text" inputmode="decimal" data-l="${k}" data-j="0" value="${S.lim[k][0]}"></td><td><input type="text" inputmode="decimal" data-l="${k}" data-j="1" value="${S.lim[k][1]}"></td></tr>`).join("")}</table>
     </details>
     <div class="mtools"><button class="btn" id="msave">ذخیره‌ی مسیر</button><select id="mload" aria-label="مسیرهای ذخیره‌شده"></select><button class="btn" id="mdel">حذف</button></div>
+    <div class="mtools"><button class="btn" id="mgpx">ذخیره GPX</button><button class="btn" id="mgpxs">ارسال GPX</button><label class="btn" for="mimp">ورود GPX</label><input type="file" id="mimp" accept=".gpx,application/gpx+xml,text/xml,application/xml" hidden></div>
+    <p class="muted" id="mgmsg" aria-live="polite"></p>
     <div id="mres"></div>
     ${plannerPanel()}
     <h3 class="mh">مقایسه‌ی مدل‌ها برای یک نقطه</h3>
@@ -4453,6 +4545,31 @@ body.rpt-open{overflow:hidden}
       delete s[k];
       store.set("mroutes", s);
       fillSaved();
+    };
+    const exportGpx = (share) => {
+      const name = ($("#mload").value || S.pts[0].n + " - " + S.pts[S.pts.length - 1].n).trim();
+      giveFile("AAI_Route_" + safeName(name) + ".gpx", "application/gpx+xml", routeToGpx(S.pts, name), share);
+    };
+    $("#mgpx").onclick = () => exportGpx(false);
+    $("#mgpxs").onclick = () => exportGpx(true);
+    $("#mimp").onchange = async (e) => {
+      const file = e.target.files[0], msg = $("#mgmsg");
+      if (!file) return;
+      try {
+        const r = parseRouteGpx(await file.text(), file.name), s = saved();
+        let n = r.name;
+        for (let i = 2; s[n] && JSON.stringify(s[n].pts) !== JSON.stringify(r.pts); i++) n = r.name + " " + i;
+        s[n] = { pts: r.pts };
+        store.set("mroutes", s);
+        fillSaved();
+        $("#mload").value = n;
+        S.pts = JSON.parse(JSON.stringify(r.pts));
+        changed(true);
+        msg.textContent = "مسیر «" + n + "» با " + fa(r.pts.length) + " نقطه وارد و ذخیره شد." + (r.cut ? " (از " + fa(r.total) + " نقطه‌ی فایل ساده شد؛ پیش از حرکت روی نقشه بررسی کنید.)" : "");
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+      e.target.value = "";
     };
     async function refetch() {
       const my = ++seq, B = buildSamples(S.pts);
