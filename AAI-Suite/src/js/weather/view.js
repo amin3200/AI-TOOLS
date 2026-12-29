@@ -87,7 +87,7 @@ export function weather(){
           <div class="chips" id="qtab"><button class="chip" aria-pressed="true" data-q="list">فهرست هفتگی</button><button class="chip" aria-pressed="false" data-q="curve">منحنی دما</button></div>
           <div class="chips" id="qsty">${QTH.map((t,i)=>`<button class="chip" type="button" data-s="${i}" aria-pressed="${i===store.get('qstyle',1)}">${t[0]}</button>`).join('')}</div>
           <canvas id="qc" width="1080" height="600" style="width:100%;height:auto;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:#fff"></canvas>
-          <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
+          <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><button class="btn" id="qshare" type="button" hidden>ارسال تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
           <div class="note" id="qnote">در حال آماده‌سازی…</div></div>
         <div class="foot">Weather data by Open-Meteo.com</div>`;
       wsInit(WS,()=>{const t=$('#qtab [aria-pressed="true"]');if(t)t.click()});quickViews($('#qv'),{...city},model);

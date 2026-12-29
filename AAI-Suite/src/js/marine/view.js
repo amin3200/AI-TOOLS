@@ -1,3 +1,4 @@
+import { bindWindy, windyPanel } from './windy.js';
 import { ensureLeaflet } from '../ui/leaflet.js';
 import { $, esc, fa, store } from '../core/dom.js';
 import { FURL, LATIN, LVC, LVN, MDEF, MON, MPORTS, MURL, P, WAVEM, buildSamples, chartSvg, dim, dir8, evalRoute, fT, hm, m0, m1, mFetch, mOk, nrm, parseLL, toMs } from './route.js';
@@ -33,6 +34,7 @@ export function marine(){
   $('#view').innerHTML=`
     <h1>AAI Marine</h1>
     <p class="lead">پیش‌بینی باد، تندباد و موج در طول مسیر دریایی، به تفکیک زمان رسیدن شناور به هر نقطه</p>
+    ${windyPanel()}
     <div class="label">مسیر (مبدأ، نقاط میانی، مقصد)</div>
     <div id="mpts"></div>
     <div class="mtools">
@@ -64,6 +66,7 @@ export function marine(){
     <p class="muted">برای یک نقطه (مثلاً سکو یا مقصد)، بیشینه‌ی باد و موج ۴۸ ساعتِ بعد از زمان حرکت را در مدل‌های مختلف کنار هم ببینید. هرچه مدل‌ها به هم نزدیک‌تر باشند، اطمینان بیشتر است.</p>
     <div class="row"><select id="mcp" aria-label="نقطه"></select><button class="btn" id="mcb">مقایسه</button></div>
     <div id="mcr"></div>`;
+  const paintWindy=bindWindy(()=>S.pts);
   let G=null,seq=0,timer=0,MAP=null,LAY=null,addMode=false,first=true,LCMP=null;
   setReporter(()=>G&&G.ev?rpMarine({P:S.pts,G,speed:S.speed,start:S.start,lim:S.lim,wm:S.wm,wd:S.wd,labf:lab,LCMP}):null);
   const mapEl=$('#mmap');
@@ -107,7 +110,7 @@ export function marine(){
       <span class="mbt"><button data-a="fav" aria-label="علاقه‌مندی" class="${isFav(p)?'on':''}">★</button><button data-a="up" aria-label="بالا" ${i===0?'disabled':''}>▲</button><button data-a="dn" aria-label="پایین" ${i===S.pts.length-1?'disabled':''}>▼</button><button data-a="rm" aria-label="حذف" ${S.pts.length<=2?'disabled':''}>✕</button></span></div>`).join('');
     const cp=$('#mcp');if(cp){const cur=cp.value;cp.innerHTML=S.pts.map((p,i)=>`<option value="${i}">${lab(i)} — ${esc(p.n)}</option>`).join('');if(cur&&cp.options[+cur])cp.value=cur}
   }
-  function changed(fit){persist();ptsHtml();clearTimeout(timer);timer=setTimeout(refetch,600);drawMap(!!fit)}
+  function changed(fit){persist();ptsHtml();paintWindy();clearTimeout(timer);timer=setTimeout(refetch,600);drawMap(!!fit)}
   function addPt(p,atEnd){
     if(S.pts.length>=12){alert('حداکثر ۱۲ نقطه');return}
     if(atEnd)S.pts.push(p);else S.pts.splice(S.pts.length-1,0,p);

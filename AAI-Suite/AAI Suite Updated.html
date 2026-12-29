@@ -275,6 +275,9 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .mobhead{padding:10px;border-radius:12px;background:#b80000;color:#fff;text-align:center;font-size:20px;font-weight:800}
 .mobarrow{text-align:center;margin-top:12px}.mobarrow svg{width:150px;height:150px;fill:#d93025}.mobarrow small{display:block;color:var(--muted)}
 .mob .mgrid .wide{grid-column:1/-1}
+.windy{margin:0 0 16px}
+.windy iframe{display:block;width:100%;height:min(65vh,460px);border:1px solid var(--line);border-radius:14px;margin-top:10px}
+#wy-b .msg{margin-top:10px}
 </style><style id="wsty">.wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
 #qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
@@ -2732,6 +2735,94 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (back) host.appendChild(back.parentElement);
   }
 
+  // src/js/marine/windy.js
+  var LAYERS = [
+    ["wind", "باد", "ecmwf"],
+    ["gust", "تندباد", "ecmwf"],
+    ["waves", "موج", "ecmwfWaves"],
+    ["swell1", "سوئل", "ecmwfWaves"]
+  ];
+  function windyUrl(points, layer) {
+    const [overlay, , product] = LAYERS.find((l) => l[0] === layer) || LAYERS[0];
+    const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
+    const mid = (a) => ((Math.min(...a) + Math.max(...a)) / 2).toFixed(3);
+    const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lons) - Math.min(...lons));
+    const zoom = span > 6 ? 5 : span > 3 ? 6 : span > 1.2 ? 7 : 8;
+    const dest = points[points.length - 1];
+    const q = new URLSearchParams({
+      lat: mid(lats),
+      lon: mid(lons),
+      detailLat: dest.lat.toFixed(3),
+      detailLon: dest.lon.toFixed(3),
+      zoom,
+      level: "surface",
+      overlay,
+      product,
+      menu: "",
+      message: "",
+      marker: "",
+      calendar: "now",
+      type: "map",
+      location: "coordinates",
+      detail: "",
+      metricWind: "kt",
+      metricTemp: "°C",
+      radarRange: "-1"
+    });
+    return `https://embed.windy.com/embed2.html?${q}`;
+  }
+  var windyPanel = () => `<section class="windy">
+  <div class="chips" id="wy-c">${LAYERS.map(([k, n]) => `<button type="button" class="chip" data-w="${k}">${n}</button>`).join("")}<button type="button" class="chip" id="wy-t"></button></div>
+  <div id="wy-b"></div>
+</section>`;
+  function bindWindy(getPoints) {
+    const box = $("#wy-b"), bar = $("#wy-c"), toggle = $("#wy-t");
+    let layer = store.get("windyLayer", "wind"), open = store.get("windyOpen", true);
+    const paint = () => {
+      if (!box.isConnected) {
+        window.removeEventListener("online", paint);
+        window.removeEventListener("offline", paint);
+        return;
+      }
+      toggle.textContent = open ? "بستن نقشه" : "نمایش نقشه‌ی Windy";
+      bar.querySelectorAll("[data-w]").forEach((b) => {
+        b.hidden = !open;
+        b.setAttribute("aria-pressed", b.dataset.w === layer);
+      });
+      if (!open) {
+        box.innerHTML = "";
+        return;
+      }
+      if (!navigator.onLine) {
+        box.innerHTML = '<div class="msg">نقشه‌ی Windy به اینترنت نیاز دارد.</div>';
+        return;
+      }
+      let frame = box.querySelector("iframe");
+      if (!frame) {
+        box.innerHTML = '<iframe title="نقشه‌ی Windy"></iframe><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>';
+        frame = box.querySelector("iframe");
+      }
+      const url = windyUrl(getPoints(), layer);
+      if (frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+    };
+    bar.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b === toggle) {
+        open = !open;
+        store.set("windyOpen", open);
+      } else {
+        layer = b.dataset.w;
+        store.set("windyLayer", layer);
+      }
+      paint();
+    };
+    window.addEventListener("online", paint);
+    window.addEventListener("offline", paint);
+    paint();
+    return paint;
+  }
+
   // src/js/ui/leaflet.js
   var LFP = null;
   function ensureLeaflet() {
@@ -3123,6 +3214,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     $("#view").innerHTML = `
     <h1>AAI Marine</h1>
     <p class="lead">پیش‌بینی باد، تندباد و موج در طول مسیر دریایی، به تفکیک زمان رسیدن شناور به هر نقطه</p>
+    ${windyPanel()}
     <div class="label">مسیر (مبدأ، نقاط میانی، مقصد)</div>
     <div id="mpts"></div>
     <div class="mtools">
@@ -3154,6 +3246,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     <p class="muted">برای یک نقطه (مثلاً سکو یا مقصد)، بیشینه‌ی باد و موج ۴۸ ساعتِ بعد از زمان حرکت را در مدل‌های مختلف کنار هم ببینید. هرچه مدل‌ها به هم نزدیک‌تر باشند، اطمینان بیشتر است.</p>
     <div class="row"><select id="mcp" aria-label="نقطه"></select><button class="btn" id="mcb">مقایسه</button></div>
     <div id="mcr"></div>`;
+    const paintWindy = bindWindy(() => S.pts);
     let G = null, seq = 0, timer2 = 0, MAP = null, LAY = null, addMode = false, first = true, LCMP = null;
     setReporter(() => G && G.ev ? rpMarine({ P: S.pts, G, speed: S.speed, start: S.start, lim: S.lim, wm: S.wm, wd: S.wd, labf: lab, LCMP }) : null);
     const mapEl = $("#mmap");
@@ -3222,6 +3315,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     function changed(fit) {
       persist();
       ptsHtml();
+      paintWindy();
       clearTimeout(timer2);
       timer2 = setTimeout(refetch, 600);
       drawMap(!!fit);
@@ -6161,29 +6255,33 @@ body.rpt-open{overflow:hidden}
     qT(c, "نقطه‌ی رنگی: اطمینان", 1030, 870, 24, P2[4]);
     qT(c, "Weather data from Open-Meteo", 50, 870, 24, P2[4], 400, "left", "ltr");
   }
-  async function qSave(cv, name) {
+  var qFile = async (cv, name) => {
     const blob = await new Promise((res, rej) => {
       try {
         cv.toBlob((x) => x ? res(x) : rej(new Error("blob")), "image/png");
       } catch (e) {
         rej(e);
       }
-    }), f = new File([blob], name, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      try {
-        await navigator.share({ files: [f], title: name });
-        return;
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
-      }
-    }
-    const u = URL.createObjectURL(blob), a = document.createElement("a");
+    });
+    return new File([blob], name, { type: "image/png" });
+  };
+  function qSave(f) {
+    const u = URL.createObjectURL(f), a = document.createElement("a");
     a.href = u;
-    a.download = name;
+    a.download = f.name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 4e3);
+  }
+  async function qShare(f) {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      try {
+        await navigator.share({ files: [f], title: f.name });
+      } catch (e) {
+        if (e && e.name !== "AbortError") qSave(f);
+      }
+    } else qSave(f);
   }
   function quickViews(root, city, model) {
     if (!root) return;
@@ -6224,10 +6322,17 @@ body.rpt-open{overflow:hidden}
       conf = e.target.checked;
       draw();
     };
-    root.querySelector("#qsave").onclick = async () => {
-      if (!Q) return;
+    const picture = async () => {
       await draw();
-      await qSave(cv, safeName(`weather-${mode}-${city.name}-${Q.T[0]}`) + ".png");
+      return qFile(cv, safeName(`weather-${mode}-${city.name}-${Q.T[0]}`) + ".png");
+    };
+    root.querySelector("#qsave").onclick = async () => {
+      if (Q) qSave(await picture());
+    };
+    const sh = root.querySelector("#qshare");
+    sh.hidden = !navigator.canShare;
+    sh.onclick = async () => {
+      if (Q) await qShare(await picture());
     };
     qFetch(city, model).then(async (q) => {
       Q = q;
@@ -6389,7 +6494,7 @@ body.rpt-open{overflow:hidden}
           <div class="chips" id="qtab"><button class="chip" aria-pressed="true" data-q="list">فهرست هفتگی</button><button class="chip" aria-pressed="false" data-q="curve">منحنی دما</button></div>
           <div class="chips" id="qsty">${QTH.map((t, i) => `<button class="chip" type="button" data-s="${i}" aria-pressed="${i === store.get("qstyle", 1)}">${t[0]}</button>`).join("")}</div>
           <canvas id="qc" width="1080" height="600" style="width:100%;height:auto;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:#fff"></canvas>
-          <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
+          <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><button class="btn" id="qshare" type="button" hidden>ارسال تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
           <div class="note" id="qnote">در حال آماده‌سازی…</div></div>
         <div class="foot">Weather data by Open-Meteo.com</div>`;
         wsInit(WS, () => {
