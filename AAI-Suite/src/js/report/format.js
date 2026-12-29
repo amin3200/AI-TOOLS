@@ -19,6 +19,11 @@ const fFull=new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month
 export const fHM=new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',hour12:false});
 export const whenTxt=ms=>fFull.format(ms)+' ساعت '+fHM.format(ms);
 export const whenG=ms=>whenTxt(ms)+' '+ltr('('+gYMD(ms)+')');
+const fDN=new Intl.DateTimeFormat('fa-IR',{weekday:'long',month:'long',day:'numeric'});
+const fDS=new Intl.DateTimeFormat('fa-IR',{weekday:'short',month:'numeric',day:'numeric'});
+export const dayName=d=>fDN.format(d);
+export const dayShort=d=>fDS.format(d);
+export const shortWhen=ms=>dayName(new Date(ms))+'، '+fHM.format(ms);
 const WD_AB=['ی','د','س','چ','پ','ج','ش'];
 /* یکشنبه..شنبه */
 export const dayAb=d=>WD_AB[d.getDay()];

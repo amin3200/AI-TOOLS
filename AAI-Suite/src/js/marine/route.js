@@ -73,7 +73,7 @@ export const nrm=(a,mod)=>{if(mod&&mod!=='best_match')a.forEach(o=>{const h=o.ho
 export async function mFetch(B,wm,wd){
   const S=B.samples;
   const key=S.map(s=>s.lat.toFixed(3)+','+s.lon.toFixed(3)).join(';')+'|'+wm+'|'+wd;
-  if(mcache[key])return mcache[key];
+  if(mcache[key]&&Date.now()-mcache[key].at<36e5)return mcache[key];
   const lat=S.map(s=>s.lat.toFixed(3)).join(','),lon=S.map(s=>s.lon.toFixed(3)).join(',');
   const q=(o,mod)=>new URLSearchParams({latitude:lat,longitude:lon,timezone:'GMT',past_days:1,forecast_days:8,...o,...(mod&&mod!=='best_match'?{models:mod}:{})});
   const get=async(url,mod,o)=>{
@@ -91,7 +91,7 @@ export async function mFetch(B,wm,wd){
   if(M.length!==S.length||W.length!==S.length)throw new Error('پاسخ ناقص از سرور');
   const tz=a=>Date.parse(a[0].hourly.time[0]+':00Z');
   const snap=S.map((s,k)=>M[k].latitude==null?null:hav(s,{lat:M[k].latitude,lon:M[k].longitude})*KT);
-  return mcache[key]={...B,m:M,w:W,c:C,tm0:tz(M),tw0:tz(W),tc0:C?tz(C):0,snap,fbm:m.fb,fbw:w.fb};
+  return mcache[key]={...B,at:Date.now(),m:M,w:W,c:C,tm0:tz(M),tw0:tz(W),tc0:C?tz(C):0,snap,fbm:m.fb,fbw:w.fb};
 }
 function lerp(a,i){
   if(!a||!(i>=0)||i>a.length-1)return null;

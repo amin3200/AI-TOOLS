@@ -9,7 +9,7 @@
     "build": "node build.mjs",
     "check": "node build.mjs --check",
     "lint": "eslint .",
-    "test": "node --test --test-concurrency=1 tests/unit.test.js tests/app.test.js tests/safety.test.js tests/marine.test.js tests/offline.test.js",
+    "test": "node --test --test-concurrency=1 tests/unit.test.js tests/planner.test.js tests/app.test.js tests/safety.test.js tests/marine.test.js tests/offline.test.js",
     "verify": "npm run lint && npm run check && npm run build:site && npm test",
     "build:site": "node build.mjs --site"
   },
