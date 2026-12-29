@@ -1,6 +1,7 @@
 import { FPSO } from '../core/places.js';
 import { baseTiles } from '../ui/basemap.js';
 import { bindWindy, windyPanel } from './windy.js';
+import { bindPlanner, plannerPanel } from './planner-view.js';
 import { ensureLeaflet } from '../ui/leaflet.js';
 import { $, esc, fa, store } from '../core/dom.js';
 import { FURL, LATIN, LVC, LVN, MDEF, MON, MPORTS, MURL, P, WAVEM, buildSamples, chartSvg, dim, dir8, evalRoute, fT, hm, m0, m1, mFetch, mOk, nrm, parseLL, toMs } from './route.js';
@@ -64,13 +65,20 @@ export function marine(){
     </details>
     <div class="mtools"><button class="btn" id="msave">ذخیره‌ی مسیر</button><select id="mload" aria-label="مسیرهای ذخیره‌شده"></select><button class="btn" id="mdel">حذف</button></div>
     <div id="mres"></div>
+    ${plannerPanel()}
     <h3 class="mh">مقایسه‌ی مدل‌ها برای یک نقطه</h3>
     <p class="muted">برای یک نقطه (مثلاً سکو یا مقصد)، بیشینه‌ی باد و موج ۴۸ ساعتِ بعد از زمان حرکت را در مدل‌های مختلف کنار هم ببینید. هرچه مدل‌ها به هم نزدیک‌تر باشند، اطمینان بیشتر است.</p>
     <div class="row"><select id="mcp" aria-label="نقطه"></select><button class="btn" id="mcb">مقایسه</button></div>
     <div id="mcr"></div>`;
   const paintWindy=bindWindy(()=>S.pts);
   let G=null,seq=0,timer=0,MAP=null,LAY=null,addMode=false,first=true,LCMP=null;
-  setReporter(()=>G&&G.ev?rpMarine({P:S.pts,G,speed:S.speed,start:S.start,lim:S.lim,wm:S.wm,wd:S.wd,labf:lab,LCMP}):null);
+  const planner=bindPlanner({S,open:openTrip});
+  setReporter(()=>G&&G.ev?rpMarine({P:S.pts,G,speed:S.speed,start:S.start,lim:S.lim,wm:S.wm,wd:S.wd,labf:lab,LCMP,plan:planner.current(S.pts)}):null);
+  async function openTrip(pts,t){
+    S.pts=pts;S.start=t;persist();ptsHtml();paintWindy();renderDt();clearTimeout(timer);drawMap(true);
+    await refetch();
+    const el=$('#mres');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  }
   const mapEl=$('#mmap');
   /* --- نقشه --- */
   (async()=>{
@@ -238,6 +246,7 @@ export function marine(){
       <div class="note">این ابزار برای برنامه‌ریزی و غربالگری است، نه تصمیم نهایی ناوبری. مسیر بین نقاط خط مستقیم فرض می‌شود و خشکی و جزیره را خودتان باید با نقاط میانی دور بزنید. داده‌ی مدل (Open-Meteo: موج و باد) در نزدیکی ساحل و بندر کم‌دقت‌تر است و جزر و مد در آن نیست. برای تصمیم حرکت، پیش‌بینی رسمی دریایی و دستور ناخدا یا مسئول ایمنی معتبر است. زمان‌ها به وقت دستگاه شما نمایش داده می‌شوند.</div>
       <div class="foot">Marine &amp; weather data by Open-Meteo.com</div>`;
     $('#mwin').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;S.start=+b.dataset.t;persist();renderDt();recompute()};
+    planner.sync();
     drawMap(first);first=false;
   }
   $('#mcb').onclick=async()=>{

@@ -65,6 +65,7 @@ table.t .l{text-align:right}
 table.t thead{display:table-header-group}
 table.t tr{break-inside:avoid}
 table.t tbody tr:nth-child(even) td{background-image:linear-gradient(rgba(0,0,0,.018),rgba(0,0,0,.018))}
+table.sign tbody td{height:56px;vertical-align:bottom;color:var(--muted);font-size:10px}
 table.sm{font-size:11px}table.xs{font-size:10px}table.xs th,table.xs td{padding:2px 4px}
 td.ok,tr.ok td{background:#e6f4ea!important}td.warn,tr.warn td{background:#fef3d6!important}td.bad,tr.bad td{background:#fbe3e0!important}td.nod,tr.nod td{background:#eceff1!important;color:#59636e}
 td.best{background:#d7efdf!important;font-weight:800}td.dev1{background:#fef3d6!important}td.dev2{background:#fbe3e0!important}

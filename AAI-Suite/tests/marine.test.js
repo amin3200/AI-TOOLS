@@ -6,12 +6,12 @@ import { preparePage } from './helpers.js';
 const APP = new URL('../AAI%20Suite%20Updated.html', import.meta.url).href;
 
 describe('Windy map and weekly image', () => {
-  let browser, context, page;
+  let browser, context, page, errors;
   before(async () => {
     // A UTF-8 locale, so Chromium keeps the Persian city name in the download's file name.
     browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
     context = await browser.newContext({ acceptDownloads: true });
-    ({ page } = await preparePage(context));
+    ({ page, errors } = await preparePage(context));
     // A device that can share files: saving must still download.
     await context.addInitScript(() => {
       window.shared = 0;
@@ -42,6 +42,27 @@ describe('Windy map and weekly image', () => {
     await page.locator('[data-f="route"]').click();
     assert.equal(await page.locator('.wy-star').isVisible(), false);
     assert.doesNotMatch(await src(), /&lon=52\.0726&detail/);
+  });
+
+  it('plans FPSO departures for a day range and puts them in the trip report', async () => {
+    await page.evaluate(() => { location.hash = 'home'; });
+    await page.evaluate(() => { location.hash = 'marine'; });
+    await page.locator('#pfrom').selectOption('0');
+    await page.locator('#pto').selectOption('3');
+    await page.locator('#pgo').click();
+    await page.locator('[data-card="best"]').waitFor();
+    assert.equal(await page.locator('[data-card="worst"]').count(), 1);
+    assert.equal(await page.locator('#plr .pday:not(.pax)').count(), 4);
+    await page.locator('[data-card="best"] button').click();
+    await page.locator('#mres .mcard').waitFor();
+    assert.match(await page.locator('#mpts .mn').last().inputValue(), /FPSO/);
+    await page.getByRole('button', { name: /گزارش/ }).first().click();
+    const report = page.frameLocator('#rpt-fr').locator('.rp');
+    await report.waitFor();
+    const text = await report.innerText();
+    for (const part of ['نتیجه:', 'برنامه‌ی سفر', 'زمان‌بندی جایگزین', 'ناخدا', 'پیوست']) assert.ok(text.includes(part), part);
+    await page.locator('#rpt-x').click();
+    assert.deepEqual(errors, []);
   });
 
   it('saves the weekly picture, and shares only from the share button', async () => {
