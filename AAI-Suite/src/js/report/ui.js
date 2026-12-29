@@ -1,5 +1,5 @@
-import { ASSETS } from '../core/assets.js';
-import { $ } from '../core/dom.js';
+import { $, store } from '../core/dom.js';
+import { FONTS, fontById, fontFace, fontUrl } from '../core/fonts.js';
 import { RP_CSS, rpDocHtml, rpId, rpText } from './document.js';
 import { REPORTER, p2 } from './format.js';
 import { giveFile } from '../trail/gpx.js';
@@ -10,6 +10,7 @@ const RPT_UI_CSS=`
 #rpt[hidden]{display:none!important}
 .rpt-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top,0px));border-bottom:1px solid var(--line);background:var(--card)}
 .rpt-bar strong{flex:1 1 110px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.rpt-bar select{width:auto;flex:none;padding:5px 10px;font-size:14px}
 .rpt-acts{display:flex;gap:6px;flex-wrap:wrap}
 .rpt-bar .btn{padding:5px 14px;font-size:14px}
 #rpt-fr{flex:1;width:100%;border:0;background:#e6e9ee;min-height:0}
@@ -18,16 +19,18 @@ const RPT_UI_CSS=`
 body.rpt-open{overflow:hidden}
 .rbtn{display:inline-flex;align-items:center;gap:6px}.rbtn svg{width:16px;height:16px}
 `;
-let RPCUR=null,FONT_CSS=null,toastT=0;
+let RPCUR=null,toastT=0;
 function rpToast(msg){const t=$('#rpt-toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3800)}
 function rpSafe(n){return String(n).replace(/<[^>]+>/g,'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,70)||'report'}
 function rpUi(){
   if($('#rpt'))return;
   const st=document.createElement('style');st.textContent=RPT_UI_CSS;document.head.appendChild(st);
   const el=document.createElement('div');el.id='rpt';el.hidden=true;el.dir='rtl';el.lang='fa';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','پیش‌نمایش گزارش');
-  el.innerHTML=`<div class="rpt-bar"><button class="btn" id="rpt-x" aria-label="بستن گزارش">✕ بستن</button><strong id="rpt-t"></strong><span class="rpt-acts"><button class="btn primary" id="rpt-pdf">PDF / چاپ</button><button class="btn" id="rpt-html">فایل HTML</button><button class="btn" id="rpt-png">تصویر PNG</button><button class="btn" id="rpt-txt">متن خلاصه</button></span></div><iframe id="rpt-fr" title="گزارش"></iframe><div id="rpt-toast" role="status" aria-live="polite"></div>`;
+  el.innerHTML=`<div class="rpt-bar"><button class="btn" id="rpt-x" aria-label="بستن گزارش">✕ بستن</button><strong id="rpt-t"></strong><select id="rpt-font" aria-label="قلم گزارش">${FONTS.map(f=>`<option value="${f.id}">قلم ${f.name}</option>`).join('')}</select><span class="rpt-acts"><button class="btn primary" id="rpt-pdf">PDF / چاپ</button><button class="btn" id="rpt-html">فایل HTML</button><button class="btn" id="rpt-png">تصویر PNG</button><button class="btn" id="rpt-txt">متن خلاصه</button></span></div><iframe id="rpt-fr" title="گزارش"></iframe><div id="rpt-toast" role="status" aria-live="polite"></div>`;
   document.body.appendChild(el);
   $('#rpt-x').onclick=rpClose;
+  $('#rpt-font').value=curFont().id;
+  $('#rpt-font').onchange=e=>{store.set('rpfont',e.target.value);if(RPCUR)rpShow()};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden)rpClose()});
   $('#rpt-pdf').onclick=()=>{if(!RPCUR)return;const fr=$('#rpt-fr'),old=document.title;document.title=RPCUR.file;try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){rpToast('چاپ در این مرورگر ممکن نشد. فایل HTML را ذخیره و از مرورگر چاپ کنید.')}setTimeout(()=>{document.title=old},1500)};
   $('#rpt-html').onclick=()=>{if(!RPCUR)return;giveFile(RPCUR.file+'.html','text/html;charset=utf-8',RPCUR.html,false);rpToast('فایل HTML ذخیره شد. روی هر دستگاهی با مرورگر باز می‌شود.')};
@@ -46,20 +49,26 @@ export function rpOpen(build){
   const when=Date.now(),id=rpId(m,when),stamp=new Date(when),
     file='AAI-'+rpSafe(m.kitName.replace(/^AAI\s*/,''))+'-'+rpSafe(m.fileTag||m.title)+'-'+stamp.getFullYear()+p2(stamp.getMonth()+1)+p2(stamp.getDate())+'-'+p2(stamp.getHours())+p2(stamp.getMinutes()),
     title=m.kitName+' — '+String(m.title).replace(/<[^>]+>/g,'');
-  const html=rpDocHtml(m,id,when,file);
-  RPCUR={m,id,when,file,title,html,text:rpText(m)};
+  RPCUR={m,id,when,file,title,text:rpText(m)};
   $('#rpt').hidden=false;document.body.classList.add('rpt-open');$('#rpt-t').textContent=title;
-  $('#rpt-fr').srcdoc=html;
+  rpShow();
 }
-async function rpFontCss(){
-  if(FONT_CSS!=null)return FONT_CSS;FONT_CSS='';
-  try{
-    const css=await(await fetch(ASSETS.fontCss)).text();
-    const urls=[...new Set([...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map(x=>x[1]))];let out=css;
-    await Promise.all(urls.map(async u=>{const b=await(await fetch(new URL(u,ASSETS.fontCss))).blob();const d=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});out=out.split(u).join(d)}));
-    FONT_CSS=out;
-  }catch(e){FONT_CSS=''}
-  return FONT_CSS;
+const FONT_DATA={};
+const asDataUrl=async u=>{const res=await fetch(u);if(!res.ok)throw new Error('font');const b=await res.blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
+/* در تصویر، قلم باید داخل خود فایل باشد */
+async function rpFontCss(font){
+  if(!FONT_DATA[font.id]){
+    try{
+      const data=new Map(await Promise.all(font.files.map(async f=>[f,await asDataUrl(fontUrl(f))])));
+      FONT_DATA[font.id]=fontFace(font,f=>data.get(f));
+    }catch(e){return''}
+  }
+  return FONT_DATA[font.id]+`:root,.rp{--rpf:'${font.family}',Tahoma,sans-serif}`;
+}
+const curFont=()=>fontById(store.get('rpfont','vazirmatn'));
+function rpShow(){
+  RPCUR.html=rpDocHtml(RPCUR.m,RPCUR.id,RPCUR.when,RPCUR.file,curFont().id);
+  $('#rpt-fr').srcdoc=RPCUR.html;
 }
 async function rpPng(){
   if(!RPCUR)return;const b=$('#rpt-png');b.disabled=true;const old=b.textContent;b.textContent='در حال ساخت…';
@@ -68,7 +77,7 @@ async function rpPng(){
     const w=794,h=node.scrollHeight;
     const sc=Math.min(2,15000/h,Math.sqrt(16e6/(w*h)));
     if(sc<.75)throw new Error('long');
-    const fonts=await rpFontCss();
+    const fonts=await rpFontCss(curFont());
     const xml=new XMLSerializer().serializeToString(node);
     const css=RP_CSS.replace(/@page\{[\s\S]*?\}\}/,'').replace(/@media print\{[\s\S]*$/,'').replace(/#fit\{[^}]*\}/,'').replace(/body\{[^}]*\}/,'body{margin:0}');
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px"><style>${fonts}${css}</style>${xml}</div></foreignObject></svg>`;

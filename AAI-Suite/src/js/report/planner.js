@@ -1,5 +1,7 @@
 import { esc, fa } from '../core/dom.js';
 import { LVC, LVN, durTxt, m0, m1 } from '../marine/route.js';
+import { svgChart } from './chart.js';
+import { storyboardSvg } from './visuals.js';
 import { dayName, dayShort, fHM, shortWhen, whenG } from './format.js';
 
 /* ---------- گزارش Planner ---------- */
@@ -36,6 +38,13 @@ export function rpPlanner(plan){
   const B=[];
   B.push({type:'callout',tone:TONE[res.best.lv],title:(res.best.lv===2?'کم‌خطرترین حرکت (همه خارج از حد): ':'بهترین حرکت: ')+shortWhen(res.best.t)+'.',t:`رسیدن ${shortWhen(res.best.eta)} • موج تا ${m1(res.best.mh)} m • تندباد تا ${m0(res.best.mg)} kn`});
   if(res.worst)B.push({type:'callout',tone:TONE[res.worst.lv],title:(res.worst.lv===0?'ضعیف‌ترین حرکت (داخل حدود): ':'بدترین حرکت: ')+shortWhen(res.worst.t)+'.',t:`موج تا ${m1(res.worst.mh)} m • تندباد تا ${m0(res.worst.mg)} kn`});
+  const pair=res.worst?[res.best,res.worst]:[res.best];
+  B.push({type:'fig',title:'مقایسه‌ی تصویری بهترین و بدترین حرکت (بیشینه‌های طول سفر)',svg:storyboardSvg(pair.map((x,i)=>({t:x.t,title:(i?'بدترین • ':'بهترین • ')+dayShort(new Date(x.t)),lv:x.lv,hs:x.mh,ws:x.mw,gu:x.mg,ad:x.ad,note:'رسیدن '+fHM.format(x.eta)})))});
+  const xs=res.list.map(x=>x.t),ticks=res.days.map(d=>({x:d.k,l:dayShort(new Date(d.k)),color:'#59636e'}));
+  const trend=(title,unit,key,l,col)=>({type:'fig',title,svg:svgChart({h:200,xs,x0:xs[0],x1:xs[xs.length-1],vlines:ticks,bands:[{y0:l[0],y1:l[1],color:'#e37400',op:.13},{y0:l[1],y1:999,color:'#d93025',op:.11,noScale:true}],hlines:[{y:l[1],color:'#d93025',l:'توقف '+fa(l[1])}],series:[{xs,ys:res.list.map(x=>x.miss?null:x[key]),color:col,w:2.4}],xFmt:()=>'',yFmt:v=>fa(+v.toFixed(1)),yTitle:unit,minSpan:2,T:26,label:title})});
+  B.push({type:'h',t:'روند شرایط بر حسب ساعت حرکت'});
+  B.push(trend('بیشینه‌ی موج سفر (m)','m','mh',lim.hs,'#1a73e8'));
+  B.push(trend('بیشینه‌ی تندباد سفر (kn)','kn','mg',lim.gu,'#e37400'));
   B.push({type:'h',t:'مقایسه و خلاصه‌ی روزانه'});
   B.push(...planBlocks(plan));
   B.push({type:'h',t:'بازه‌های داخل حدود مجاز'});

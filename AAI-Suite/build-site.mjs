@@ -14,6 +14,10 @@ const core = [
   ...['layers.png', 'layers-2x.png', 'marker-icon.png', 'marker-icon-2x.png', 'marker-shadow.png']
     .map((f) => [nm(`leaflet/dist/images/${f}`), `vendor/leaflet/images/${f}`]),
   [nm('vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2'), 'vendor/font/vazirmatn.woff2'],
+  // Report fonts; the file names must match src/js/core/fonts.js.
+  ...['arabic', 'latin'].map((s) => [nm(`@fontsource-variable/estedad/files/estedad-${s}-wght-normal.woff2`), `vendor/font/estedad-${s}.woff2`]),
+  ...[['shabnam-font', ['Shabnam', 'Shabnam-Bold']], ['sahel-font', ['Sahel', 'Sahel-Bold', 'Sahel-Black']], ['samim-font', ['Samim', 'Samim-Bold']]]
+    .flatMap(([pkg, names]) => names.map((n) => [nm(`${pkg}/dist/${n}.woff2`), `vendor/font/${n}.woff2`])),
   [new URL('src/pwa/font.css', root), 'vendor/font/font.css'],
   [new URL('src/pwa/pwa.js', root), 'pwa.js'],
   [new URL('src/pwa/manifest.webmanifest', root), 'manifest.webmanifest'],
@@ -35,7 +39,7 @@ const assets = `<script>
 window.AAI_ASSETS={leafletCss:u('vendor/leaflet/leaflet.css'),leafletJs:u('vendor/leaflet/leaflet.js'),
 tesseractJs:u('vendor/ocr/tesseract.min.js'),
 tesseractOptions:{workerPath:u('vendor/ocr/worker.min.js'),corePath:u('vendor/ocr/core'),langPath:u('vendor/ocr/lang')},
-pdfJs:u('vendor/pdf/pdf.min.js'),pdfWorker:u('vendor/pdf/pdf.worker.min.js'),fontCss:u('vendor/font/font.css')};})();
+pdfJs:u('vendor/pdf/pdf.min.js'),pdfWorker:u('vendor/pdf/pdf.worker.min.js'),fontDir:u('vendor/font/')};})();
 </script>
 `;
 const head = `<link rel="manifest" href="manifest.webmanifest">

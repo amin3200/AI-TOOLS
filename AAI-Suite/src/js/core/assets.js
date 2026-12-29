@@ -7,6 +7,6 @@ export const ASSETS = {
   tesseractOptions: {},
   pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  fontCss: 'https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap',
+  fontDir: null, // the offline site points this at its bundled report fonts
   ...globalThis.AAI_ASSETS,
 };

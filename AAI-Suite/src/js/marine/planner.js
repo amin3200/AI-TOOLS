@@ -20,6 +20,7 @@ export function planDepartures({times,evaluate,lim,hours,now}){
     const e=evaluate(t),rows=e.rows,miss=e.miss||rows.some(r=>r.ws==null);
     const loads=rows.map(r=>rowLoad(r,lim));
     return{t,eta:t+hours*H,miss,lv:miss?-1:e.lv,mh:max(rows,'hs'),mw:max(rows,'ws'),mg:max(rows,'gu'),
+      ad:rows.reduce((a,r)=>r.ws!=null&&(!a||r.ws>a.ws)?r:a,null)?.ad,
       peak:Math.max(0,...loads),mean:loads.reduce((a,v)=>a+v,0)/(loads.length||1)};
   });
   const full=list.filter(x=>!x.miss),sorted=[...full].sort(rank);
