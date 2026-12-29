@@ -244,12 +244,12 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 #fsvg{width:100%;height:auto;display:block}
 .farrow{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 8px;font-size:12px}
 
-.wbig{font-size:18px;font-weight:800;margin:10px 0 4px}
+.owbig{font-size:18px;font-weight:800;margin:10px 0 4px}
 .wlist{display:flex;flex-direction:column;gap:8px}
 .wl{--sc:#188038;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--sc) 50%,var(--line));border-inline-start:5px solid var(--sc);background:color-mix(in srgb,var(--sc) 8%,var(--card))}
 .wl span{color:var(--sc);font-weight:700;font-size:13px}
 .wh{display:flex;flex-direction:column;gap:3px;margin:8px 0}
-.whr{display:flex;align-items:center;gap:6px}
+.owr{display:flex;align-items:center;gap:6px}
 .whd{flex:0 0 74px;font-size:11px;color:var(--muted);text-align:end}
 .whc{flex:1;display:grid;grid-template-columns:repeat(24,1fr);gap:1px;direction:ltr}
 .whh .whc span{font-size:9px;color:var(--muted);text-align:start}

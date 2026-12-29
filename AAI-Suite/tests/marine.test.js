@@ -87,3 +87,27 @@ describe('Windy map and weekly image', () => {
     await page.waitForFunction(() => window.shared === 1);
   });
 });
+
+describe('operation window page', () => {
+  let browser, context, page, errors;
+  before(async () => {
+    browser = await chromium.launch();
+    context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    ({ page, errors } = await preparePage(context));
+    await page.goto(APP + '#window');
+  });
+  after(async () => { await browser.close(); });
+
+  // The weather page's styles once reused these class names and broke this page.
+  it('draws the hourly grid and keeps the headline a normal size', async () => {
+    await page.locator('#wres .wh').waitFor();
+    const cell = await page.locator('#wres .wcell').nth(5).boundingBox();
+    assert.ok(cell.width > 5 && cell.height > 15, JSON.stringify(cell));
+    const grid = await page.locator('#wres .wh').boundingBox();
+    assert.ok(grid.height < 320, JSON.stringify(grid));
+    for (const big of await page.locator('#wres .mcard p').first().all()) {
+      assert.ok(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) < 24);
+    }
+    assert.deepEqual(errors, []);
+  });
+});
