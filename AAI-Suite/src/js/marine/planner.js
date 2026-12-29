@@ -43,13 +43,14 @@ export function planDepartures({times,evaluate,lim,hours,now}){
   return{list,days,runs,best:sorted[0]||null,worst:sorted.length>1?sorted[sorted.length-1]:null,missing:list.length-full.length};
 }
 
-/* مسیر رفت یا برگشت FPSO بر اساس مسیر فعلی */
-export function planRoute(pts,fpso,back){
-  const is=p=>Math.abs(p.lat-fpso.lat)<.005&&Math.abs(p.lon-fpso.lon)<.005;
+/* مسیر رفت یا برگشت به مقصد. مسیر فعلی (با نقاط میانی) فقط وقتی به‌کار می‌رود که دو سر آن بخورد. */
+export function planRoute(pts,dest,back,origin){
+  const is=(p,q)=>Math.abs(p.lat-q.lat)<.005&&Math.abs(p.lon-q.lon)<.005;
+  const first=pts[0],last=pts[pts.length-1],from=origin||(is(last,dest)?first:is(first,dest)?last:first);
   let go;
-  if(is(pts[pts.length-1]))go=pts;
-  else if(is(pts[0]))go=[...pts].reverse();
-  else go=[pts[0],{...fpso}];
+  if(is(first,from)&&is(last,dest))go=pts;
+  else if(is(first,dest)&&is(last,from))go=[...pts].reverse();
+  else go=[from,{...dest}];
   return(back?[...go].reverse():go).map(p=>({n:p.n,lat:p.lat,lon:p.lon}));
 }
 

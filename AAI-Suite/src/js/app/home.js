@@ -1,5 +1,6 @@
 import { $ } from '../core/dom.js';
 import { TILE_SVG } from '../ui/tile-icons.js';
+import { bindLiveTile, bindTileSettings, tileCfg, tileSettings } from './live-tile.js';
 
 /* ---------- صفحه‌ی اصلی ---------- */
 let installEvt=null;
@@ -27,20 +28,23 @@ const ART={
   dl:art([24,62,100,138,176].map((x,i)=>`<path class="a-drop" style="animation-delay:${(i%3)*-.6-i*.15}s" d="M${x} 6v18m-7-7 7 7 7-7"/>`).join('')+'<path class="a-tray" d="M10 36v7h180v-7"/>')
 };
 /* کاشی هر دسته: کل کارت دسته را باز می‌کند و دکمه‌ها مستقیم به ابزار می‌روند */
-const catCard=g=>`<section class="cat cat-${g.key}">
+const catCard=(g,live)=>`<section class="cat cat-${g.key}">
   ${ART[g.key]||''}
   <div class="icons">${g.tools.map(t=>TILE_SVG[t[0]]).join('')}</div>
   <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
-  <p>${g.desc}</p>
+  ${g.key!=='sea'?`<p>${g.desc}</p>`:live?'<div class="live" id="livebox" aria-live="polite"></div>':`<p>${g.desc}</p>`}
   <div class="cat-tools">${g.tools.map(t=>`<a href="#${t[0]}">${t[1]}</a>`).join('')}</div>
-</section>`;
-export function home(){
+  ${g.key==='sea'?'<button class="tgear" id="tgear" aria-expanded="false" aria-controls="tset">⚙ تنظیم نمایش</button>':''}
+</section>${g.key==='sea'?tileSettings():''}`;
+export function home(keepOpen){
   $('#view').innerHTML=`
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${GROUPS.map(catCard).join('')}</div>
+    <div class="cats">${GROUPS.map(g=>catCard(g,tileCfg().mode===2)).join('')}</div>
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>`;
+  bindTileSettings(home);bindLiveTile();
+  if(keepOpen===true){$('#tset').hidden=false;$('#tgear').setAttribute('aria-expanded','true')}
   const b=$('#install');if(installEvt)b.hidden=false;
   b.onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;b.hidden=true};
 }
