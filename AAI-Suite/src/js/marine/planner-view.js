@@ -1,5 +1,6 @@
-import { $, esc, fa } from '../core/dom.js';
-import { FPSO } from '../core/places.js';
+import { $, esc, fa, store } from '../core/dom.js';
+import { samePlace } from '../core/places.js';
+import { allPlaces } from '../app/live-tile.js';
 import { LVN, buildSamples, evalRoute, m0, m1, mFetch } from './route.js';
 import { hoursIn, planDepartures, planRoute } from './planner.js';
 import { rpPlanner } from '../report/planner.js';
@@ -15,10 +16,12 @@ const lvName=l=>l<0?'داده‌ی ناقص':LVN[l];
 export function plannerPanel(){
   const t0=new Date();t0.setHours(12,0,0,0);
   const opts=sel=>Array.from({length:AHEAD},(_,i)=>{const d=new Date(t0);d.setDate(d.getDate()+i);return `<option value="${i}"${i===sel?' selected':''}>${dayName(d)}</option>`}).join('');
+  const places=sel=>allPlaces().map((p,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(p.n)}</option>`).join('');
   return `<section class="plan" id="plan">
-    <h3 class="mh">Planner رفت‌وآمد ${esc(FPSO.n)}</h3>
+    <h3 class="mh">Planner رفت‌وآمد</h3>
     <p class="muted">بازه‌ی روزها را انتخاب کنید؛ تمام ساعت‌های حرکت با سرعت و حدود مجاز همین صفحه ارزیابی و رتبه‌بندی می‌شوند.</p>
-    <div class="chips" id="pdir"><button class="chip" data-v="go" aria-pressed="true">رفت به FPSO</button><button class="chip" data-v="back" aria-pressed="false">برگشت از FPSO</button></div>
+    <div class="row mtools2"><label class="mf">مبدأ<select id="porigin"><option value="-1">مبدأ مسیر فعلی</option>${places(-1)}</select></label><label class="mf">مقصد<select id="pdest">${places(0)}</select></label></div>
+    <div class="chips" id="pdir"><button class="chip" data-v="go" aria-pressed="true">رفت به مقصد</button><button class="chip" data-v="back" aria-pressed="false">برگشت از مقصد</button></div>
     <div class="row mtools2"><label class="mf">از روز<select id="pfrom">${opts(0)}</select></label><label class="mf">تا روز<select id="pto">${opts(4)}</select></label></div>
     <div class="chips" id="phr">${Object.entries(HOURS).map(([k,v],i)=>`<button class="chip" data-v="${k}" aria-pressed="${!i}">${v[2]}</button>`).join('')}</div>
     <button class="btn primary" id="pgo">محاسبه‌ی بهترین و بدترین زمان</button>
@@ -29,12 +32,16 @@ export function plannerPanel(){
 export function bindPlanner({S,open}){
   let PLAN=null,seq=0;
   const opt={dir:'go',hr:'all'};
+  const list=allPlaces();
+  const ends=()=>({dest:list[+$('#pdest').value]||list[0],origin:list[+$('#porigin').value]});
+  const route=()=>{const {dest,origin}=ends();return planRoute(S.pts,dest,opt.dir==='back',origin)};
   const keyOf=pts=>JSON.stringify([pts.map(p=>[p.lat,p.lon]),S.speed,S.lim,S.wm,S.wd]);
   const reset=()=>{seq++;if(PLAN||$('#plr').innerHTML){PLAN=null;$('#plr').innerHTML='<p class="muted">تنظیمات تغییر کرد؛ دوباره محاسبه کنید.</p>'}};
   [['pdir','dir'],['phr','hr']].forEach(([id,k])=>$('#'+id).onclick=e=>{
     const b=e.target.closest('[data-v]');if(!b)return;
     opt[k]=b.dataset.v;$('#'+id).querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));reset();
   });
+  $('#porigin').onchange=$('#pdest').onchange=()=>reset();
   $('#pfrom').onchange=()=>{if(+$('#pto').value<+$('#pfrom').value)$('#pto').value=$('#pfrom').value;reset()};
   $('#pto').onchange=()=>{if(+$('#pfrom').value>+$('#pto').value)$('#pfrom').value=$('#pto').value;reset()};
 
@@ -81,9 +88,10 @@ export function bindPlanner({S,open}){
 
   $('#pgo').onclick=async()=>{
     const my=++seq,box=$('#plr'),btn=$('#pgo');
-    const pts=planRoute(S.pts,FPSO,opt.dir==='back'),speed=S.speed,lim=JSON.parse(JSON.stringify(S.lim));
+    const pts=route(),speed=S.speed,lim=JSON.parse(JSON.stringify(S.lim));
     const at=i=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+i);return d.getTime()};
     const from=at(+$('#pfrom').value),to=at(+$('#pto').value),[h0,h1]=HOURS[opt.hr],key=keyOf(pts);
+    if(samePlace(pts[0],pts[pts.length-1])){PLAN=null;box.innerHTML='<div class="msg" style="margin-top:12px">مبدأ و مقصد یکی است.</div>';return}
     btn.disabled=true;PLAN=null;box.innerHTML='<div class="msg" style="margin-top:12px">در حال دریافت پیش‌بینی و محاسبه…</div>';
     try{
       const G=await mFetch(buildSamples(pts),S.wm||'best_match',S.wd||'best_match');
@@ -97,9 +105,20 @@ export function bindPlanner({S,open}){
     }finally{btn.disabled=false}
   };
 
+  /* ورود از کاشی صفحه‌ی اصلی: مبدأ و مقصد را بگذار و حساب کن */
+  const intent=store.get('pintent',null);
+  if(intent){
+    store.set('pintent',null);
+    if(Date.now()-intent.at<6e4){
+      const at=q=>list.findIndex(p=>samePlace(p,q));
+      if(at(intent.dest)>=0)$('#pdest').value=at(intent.dest);
+      if(at(intent.origin)>=0)$('#porigin').value=at(intent.origin);
+      setTimeout(()=>{if(!$('#plan'))return;$('#plan').scrollIntoView({block:'start'});$('#pgo').click()},0);
+    }
+  }
   return{
     /* برنامه‌ی محاسبه‌شده فقط وقتی معتبر است که مسیر و تنظیمات همان باشد */
     current:pts=>PLAN&&PLAN.key===keyOf(pts)?PLAN:null,
-    sync:()=>{if(PLAN&&PLAN.key!==keyOf(planRoute(S.pts,FPSO,opt.dir==='back')))reset()}
+    sync:()=>{if(PLAN&&PLAN.key!==keyOf(route()))reset()}
   };
 }

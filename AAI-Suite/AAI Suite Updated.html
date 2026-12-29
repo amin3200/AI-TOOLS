@@ -337,6 +337,21 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 @keyframes scan{to{transform:translateY(33px)}}
 @keyframes drop{0%{transform:translateY(-8px);opacity:0}40%{opacity:1}100%{transform:translateY(10px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.cat .art *{animation:none}}
+/* کاشی زنده */
+.tgear{position:relative;align-self:flex-start;border:0;background:none;color:rgba(255,255,255,.8);font:inherit;font-size:12px;padding:2px 0;cursor:pointer}
+.live{display:flex;flex-direction:column;gap:6px}
+.lv-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px}
+.lv-head i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.lv-vals{display:flex;gap:8px}
+.lv-vals span{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 4px;border-radius:12px;background:rgba(0,0,0,.22)}
+.lv-vals b{font-size:24px;line-height:1.3;color:var(--lv)}
+.lv-vals small{font-size:11px;color:rgba(255,255,255,.8)}
+.cat p.lv-note{font-size:11px;opacity:.85}
+.lv-next{position:relative;text-align:start;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:12.5px;cursor:pointer}
+.live.old{filter:grayscale(1);opacity:.75}
+.tset{grid-column:1/-1;border:1px solid var(--line);border-radius:16px;padding:12px;background:var(--card)}
+.tset[hidden]{display:none}
+.tset #tadd{flex-wrap:wrap}.tset #tadd input{flex:1 1 140px;min-width:0}
 </style><style id="wsty">.wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
 #qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
@@ -510,7 +525,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
   // src/js/marine/route.js
   var RNM = 3440.065;
   var KT = 1.852;
-  var MPORTS = [["کیش", 26.56, 54.02], ["لاوان", 26.8, 53.36], ["هندورابی", 26.66, 53.62], ["پارس جنوبی (عسلویه)", 27.47, 52.6], ["بندر عباس", 27.14, 56.2], ["قشم", 26.95, 56.27], ["هرمز", 27.06, 56.46], ["بندر لنگه", 26.55, 54.88], ["تنب بزرگ", 26.26, 55.3], ["ابوموسی", 25.87, 55.03], ["سیری", 25.91, 54.54], ["بوشهر", 28.95, 50.84], ["خارک", 29.24, 50.31], ["چابهار", 25.3, 60.62]];
+  var MPORTS = [["کیش", 26.56, 54.02], ["لاوان", 26.8, 53.36], ["هندورابی", 26.66, 53.62], ["پارس جنوبی (عسلویه)", 27.47, 52.6], ["بندر عباس", 27.14, 56.2], ["قشم", 26.95, 56.27], ["هرمز", 27.06, 56.46], ["بندر لنگه", 26.55, 54.88], ["تنب بزرگ", 26.26, 55.3], ["ابوموسی", 25.87, 55.03], ["سیری", 25.91, 54.54], ["بوشهر", 28.95, 50.84], ["خارک", 29.24, 50.31], ["بندر آفتاب", 26.71754, 53.92737], ["بندر چارک", 26.73389, 54.27444], ["بندر نخیلو", 26.89111, 53.4875], ["بهرگان", 29.82843, 50.27006], ["چابهار", 25.3, 60.62]];
   var MDEF = () => ({ pts: [{ n: "کیش", lat: 26.56, lon: 54.02 }, { n: "لاوان", lat: 26.8, lon: 53.36 }, { n: "پارس جنوبی", lat: 27.47, lon: 52.6 }], speed: 10, start: 0, lim: { hs: [1.5, 2.5], ws: [22, 30], gu: [30, 40] } });
   var rad2 = (d) => d * Math.PI / 180;
   var hav = (a, b) => {
@@ -707,20 +722,20 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     return mx <= 3 ? 0.5 : mx <= 6 ? 1 : mx <= 15 ? 2 : mx <= 40 ? 10 : mx <= 100 ? 20 : 50;
   }
   function chartSvg(rows, total, series, lim, label, wps) {
-    const W = 340, H2 = 140, L2 = 30, R2 = 8, T = 10, B = 24, x = (n) => L2 + (W - L2 - R2) * (total ? n / total : 0);
+    const W = 340, H3 = 140, L2 = 30, R2 = 8, T = 10, B = 24, x = (n) => L2 + (W - L2 - R2) * (total ? n / total : 0);
     let mx = lim[1] * 1.2;
     series.forEach((s) => rows.forEach((r) => {
       if (r[s.k] != null && r[s.k] * 1.1 > mx) mx = r[s.k] * 1.1;
     }));
-    const y = (v) => T + (H2 - T - B) * (1 - v / mx);
+    const y = (v) => T + (H3 - T - B) * (1 - v / mx);
     let g = `<rect x="${L2}" y="${y(mx)}" width="${W - L2 - R2}" height="${y(lim[1]) - y(mx)}" fill="#d93025" opacity=".1"/><rect x="${L2}" y="${y(lim[1])}" width="${W - L2 - R2}" height="${y(lim[0]) - y(lim[1])}" fill="#e37400" opacity=".12"/>`;
     const st = niceStep(mx);
     for (let v = 0; v <= mx; v += st) g += `<line x1="${L2}" x2="${W - R2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L2 - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="var(--muted)">${fa(+v.toFixed(1))}</text>`;
     const xs = [5, 10, 20, 25, 50, 100, 200].find((s) => total / s <= 6) || 200;
-    for (let n = 0; n <= total + 0.01; n += xs) g += `<text x="${x(n)}" y="${H2 - 8}" text-anchor="middle" font-size="9" fill="var(--muted)">${fa(Math.round(n))}</text>`;
-    g += `<text x="${W - R2}" y="${H2 - 0}" text-anchor="end" font-size="8" fill="var(--faint)">nm</text>`;
+    for (let n = 0; n <= total + 0.01; n += xs) g += `<text x="${x(n)}" y="${H3 - 8}" text-anchor="middle" font-size="9" fill="var(--muted)">${fa(Math.round(n))}</text>`;
+    g += `<text x="${W - R2}" y="${H3 - 0}" text-anchor="end" font-size="8" fill="var(--faint)">nm</text>`;
     wps.forEach((w) => {
-      g += `<line x1="${x(w.nm)}" x2="${x(w.nm)}" y1="${T}" y2="${H2 - B}" stroke="var(--faint)" stroke-width=".7" stroke-dasharray="2 3"/><text x="${x(w.nm)}" y="${T - 2}" text-anchor="middle" font-size="8" fill="var(--muted)">${esc(w.l)}</text>`;
+      g += `<line x1="${x(w.nm)}" x2="${x(w.nm)}" y1="${T}" y2="${H3 - B}" stroke="var(--faint)" stroke-width=".7" stroke-dasharray="2 3"/><text x="${x(w.nm)}" y="${T - 2}" text-anchor="middle" font-size="8" fill="var(--muted)">${esc(w.l)}</text>`;
     });
     g += `<line x1="${L2}" x2="${W - R2}" y1="${y(lim[1])}" y2="${y(lim[1])}" stroke="#d93025" stroke-width="1" stroke-dasharray="4 3"/><line x1="${L2}" x2="${W - R2}" y1="${y(lim[0])}" y2="${y(lim[0])}" stroke="#e37400" stroke-width="1" stroke-dasharray="4 3"/>`;
     series.forEach((s) => {
@@ -735,7 +750,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
       });
       g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 3"' : ""} stroke-linejoin="round"/>`;
     });
-    return `<svg class="mchart" viewBox="0 0 ${W} ${H2}" role="img" aria-label="${label}" direction="ltr">${g}</svg>`;
+    return `<svg class="mchart" viewBox="0 0 ${W} ${H3}" role="img" aria-label="${label}" direction="ltr">${g}</svg>`;
   }
 
   // src/js/trail/alerts.js
@@ -1342,6 +1357,233 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   };
   TILE_SVG.apps = ALT_ICON.apps;
 
+  // src/js/core/places.js
+  var FPSO = { n: "FPSO Cyrus", lat: 26.725639, lon: 52.072611 };
+  var PLACES = [
+    FPSO,
+    { n: "کیش", lat: 26.56, lon: 54.02 },
+    { n: "سیری", lat: 25.91, lon: 54.54 },
+    { n: "لاوان", lat: 26.8, lon: 53.36 },
+    { n: "بندر آفتاب", lat: 26.71754, lon: 53.92737 },
+    { n: "بندر چارک", lat: 26.73389, lon: 54.27444 },
+    { n: "بندر نخیلو", lat: 26.89111, lon: 53.4875 },
+    { n: "بهرگان", lat: 29.82843, lon: 50.27006 },
+    { n: "خارگ", lat: 29.245, lon: 50.31 }
+  ];
+  var samePlace = (a, b) => Math.abs(a.lat - b.lat) < 5e-3 && Math.abs(a.lon - b.lon) < 5e-3;
+
+  // src/js/marine/planner.js
+  var H = 36e5;
+  var ratio = (v, l) => v == null ? 0 : v / (l[1] || 1);
+  var rowLoad = (r, lim) => Math.max(ratio(r.hs, lim.hs), ratio(r.ws, lim.ws), ratio(r.gu, lim.gu));
+  var max = (rows, k) => rows.reduce((a, r) => r[k] != null && (a == null || r[k] > a) ? r[k] : a, null);
+  var rank = (a, b) => a.lv - b.lv || Math.round(a.peak * 20) - Math.round(b.peak * 20) || a.mean - b.mean || a.t - b.t;
+  function hoursIn(day0, day1, h0, h1) {
+    const out = [], end = new Date(day1);
+    end.setHours(23, 0, 0, 0);
+    for (const d = new Date(day0); d <= end; d.setDate(d.getDate() + 1))
+      for (let h = h0; h <= h1; h++) out.push(new Date(d.getFullYear(), d.getMonth(), d.getDate(), h).getTime());
+    return out;
+  }
+  function planDepartures({ times, evaluate, lim, hours, now }) {
+    const list = times.filter((t) => t >= now - H / 2).map((t) => {
+      const e = evaluate(t), rows = e.rows, miss = e.miss || rows.some((r) => r.ws == null);
+      const loads = rows.map((r) => rowLoad(r, lim));
+      return {
+        t,
+        eta: t + hours * H,
+        miss,
+        lv: miss ? -1 : e.lv,
+        mh: max(rows, "hs"),
+        mw: max(rows, "ws"),
+        mg: max(rows, "gu"),
+        ad: rows.reduce((a, r) => r.ws != null && (!a || r.ws > a.ws) ? r : a, null)?.ad,
+        peak: Math.max(0, ...loads),
+        mean: loads.reduce((a, v) => a + v, 0) / (loads.length || 1)
+      };
+    });
+    const full = list.filter((x) => !x.miss), sorted = [...full].sort(rank);
+    const dayKey = (t) => new Date(t).setHours(0, 0, 0, 0), days = [];
+    list.forEach((x) => {
+      const k = dayKey(x.t);
+      let d = days[days.length - 1];
+      if (!d || d.k !== k) days.push(d = { k, all: [] });
+      d.all.push(x);
+    });
+    days.forEach((d) => {
+      const s = d.all.filter((x) => !x.miss).sort(rank);
+      d.best = s[0] || null;
+      d.worst = s[s.length - 1] || null;
+      d.ok = s.filter((x) => x.lv === 0).length;
+      d.full = s.length;
+    });
+    const runs = [];
+    let cur = null;
+    list.forEach((x) => {
+      if (x.miss || x.lv !== 0) {
+        cur = null;
+        return;
+      }
+      if (cur && x.t - cur.e <= H) cur.e = x.t;
+      else runs.push(cur = { s: x.t, e: x.t });
+    });
+    return { list, days, runs, best: sorted[0] || null, worst: sorted.length > 1 ? sorted[sorted.length - 1] : null, missing: list.length - full.length };
+  }
+  function planRoute(pts, dest, back, origin) {
+    const is = (p, q) => Math.abs(p.lat - q.lat) < 5e-3 && Math.abs(p.lon - q.lon) < 5e-3;
+    const first = pts[0], last = pts[pts.length - 1], from = origin || (is(last, dest) ? first : is(first, dest) ? last : first);
+    let go;
+    if (is(first, from) && is(last, dest)) go = pts;
+    else if (is(first, dest) && is(last, from)) go = [...pts].reverse();
+    else go = [from, { ...dest }];
+    return (back ? [...go].reverse() : go).map((p) => ({ n: p.n, lat: p.lat, lon: p.lon }));
+  }
+  function seaAspect(course, waveFrom) {
+    if (course == null || waveFrom == null) return "";
+    const a = Math.abs(((waveFrom - course) % 360 + 540) % 360 - 180);
+    return a <= 45 ? "از سینه" : a < 135 ? "از پهلو" : "از پاشنه";
+  }
+
+  // src/js/app/live-tile.js
+  var H2 = 36e5;
+  var REFRESH = H2 / 2;
+  var STALE = 2 * H2;
+  var HORIZON = 120;
+  var tileCfg = () => Object.assign({ mode: 1, place: { ...FPSO }, origin: { ...PLACES[1] } }, store.get("tilecfg", {}));
+  var allPlaces = () => {
+    const out = [...PLACES];
+    (store.get("mfav", []) || []).forEach((f) => {
+      if (!out.some((p) => p.n === f.n || samePlace(p, f))) out.push({ n: f.n, lat: f.lat, lon: f.lon });
+    });
+    return out;
+  };
+  var marineState = () => {
+    const d = MDEF(), S = Object.assign(d, store.get("mr", {}));
+    S.lim = Object.assign(MDEF().lim, S.lim || {});
+    return S;
+  };
+  var context = () => {
+    const cfg = tileCfg(), S = marineState();
+    const route2 = samePlace(cfg.origin, cfg.place) ? null : planRoute(S.pts && S.pts.length > 1 ? S.pts : MDEF().pts, cfg.place, false, cfg.origin);
+    return { cfg, S, route: route2, key: JSON.stringify([cfg.place, route2, S.speed, S.lim]) };
+  };
+  async function load({ cfg, S, route: route2, key }) {
+    const wm = S.wm || "best_match", wd = S.wd || "best_match", now = Date.now();
+    const P2 = await mFetch(buildSamples([cfg.place]), wm, wd);
+    const r = evalRoute(P2, S.speed, now, S.lim).rows[0];
+    const data = { key, at: P2.at, now: { hs: r.hs, ws: r.ws, gu: r.gu, ad: r.ad, lv: r.hs == null || r.gu == null ? -1 : r.lv }, snapKm: P2.snap[0], next: null };
+    if (route2) {
+      const G = await mFetch(buildSamples(route2), wm, wd);
+      const first = new Date(now).setMinutes(0, 0, 0) + H2;
+      for (let t = first; t < first + HORIZON * H2; t += H2) {
+        const e = evalRoute(G, S.speed, t, S.lim);
+        if (!e.miss && e.lv === 0) {
+          data.next = { t, hrs: G.total / S.speed };
+          break;
+        }
+      }
+    }
+    return data;
+  }
+  function view(d, ctx, state) {
+    const { cfg } = ctx, name = `<bdi>${esc(cfg.place.n)}</bdi>`;
+    if (!d) return `<p class="lv-note">${state === "error" ? `وضعیت ${name} دریافت نشد؛ اینترنت را بررسی کنید.` : `در حال دریافت وضعیت ${name}…`}</p>`;
+    const old = Date.now() - d.at > STALE, n = d.now;
+    const val = (v, f, l, label) => {
+      const x = v == null ? -1 : v >= l[1] ? 2 : v >= l[0] ? 1 : 0;
+      return `<span><b style="--lv:${old || x < 0 ? "#c9ced6" : ["#7ee2a0", "#ffc266", "#ff9d94"][x]}">${f(v)}</b><small>${label}</small></span>`;
+    };
+    const lim = ctx.S.lim;
+    let next = "";
+    if (ctx.route) {
+      const from = `<bdi>${esc(cfg.origin.n)}</bdi>`;
+      if (!d.next) next = `<p class="lv-note">در ${fa(HORIZON / 24)} روز آینده، از ${from} حرکتی داخل حدود پیدا نشد.</p>`;
+      else if (d.next.t >= Date.now() - H2 / 2) next = `<button class="lv-next" id="lvnext">حرکت مناسب بعدی از ${from}: <b>${shortWhen(d.next.t)}</b></button>`;
+    }
+    return `<div class="lv-head"><i style="background:${old || n.lv < 0 ? "#c9ced6" : LVC[n.lv]}"></i>${name} — ${old ? "داده‌ی قدیمی" : n.lv < 0 ? "داده‌ی ناقص" : LVN[n.lv]}</div>
+    <div class="lv-vals">${val(n.hs, m1, lim.hs, "موج (m)")}${val(n.ws, m0, lim.ws, "باد (kn) " + dir8(n.ad))}${val(n.gu, m0, lim.gu, "تندباد (kn)")}</div>
+    ${old ? "" : next}
+    <p class="lv-note">دریافت ${old ? shortWhen(d.at) : fHM.format(d.at)}${state === "error" ? " • به‌روزرسانی ناموفق" : ""}${d.snapKm > 10 ? ` • مدل: ${fa(Math.round(d.snapKm))} کیلومتر دورتر` : ""}</p>`;
+  }
+  function bindLiveTile() {
+    const box = $("#livebox");
+    if (!box) return;
+    let busy = false, state = "";
+    const paint = () => {
+      const ctx = context(), c = store.get("tilelive", null), d = c && c.key === ctx.key ? c : null;
+      box.classList.toggle("old", !!d && Date.now() - d.at > STALE);
+      box.innerHTML = view(d, ctx, state);
+      const b = $("#lvnext");
+      if (b) b.onclick = () => {
+        store.set("pintent", { origin: ctx.cfg.origin, dest: ctx.cfg.place, at: Date.now() });
+        location.hash = "marine";
+      };
+      return { ctx, d };
+    };
+    const tick = async () => {
+      if (!box.isConnected) {
+        clearInterval(timer2);
+        return;
+      }
+      const { ctx, d } = paint();
+      if (busy || d && Date.now() - d.at < REFRESH) return;
+      busy = true;
+      try {
+        store.set("tilelive", await load(ctx));
+        state = "";
+      } catch (e) {
+        state = "error";
+      }
+      busy = false;
+      if (box.isConnected) paint();
+    };
+    const timer2 = setInterval(tick, 6e4);
+    tick();
+  }
+  function tileSettings() {
+    const cfg = tileCfg(), places = allPlaces();
+    const opts = (cur) => places.map((p, i) => `<option value="${i}"${samePlace(p, cur) ? " selected" : ""}>${esc(p.n)}</option>`).join("") + (places.some((p) => samePlace(p, cur)) ? "" : `<option value="-1" selected>${esc(cur.n)}</option>`);
+    return `<section class="tset" id="tset" hidden>
+    <div class="chips" id="tmode"><button class="chip" data-m="1" aria-pressed="${cfg.mode !== 2}">تنظیم ۱: ساده</button><button class="chip" data-m="2" aria-pressed="${cfg.mode === 2}">تنظیم ۲: وضعیت زنده</button></div>
+    <div class="row mtools2"><label class="mf">مکان روی کاشی<select id="tplace">${opts(cfg.place)}</select></label><label class="mf">مبدأ حرکت<select id="torigin">${opts(cfg.origin)}</select></label></div>
+    <form class="row" id="tadd"><input type="text" id="tname" placeholder="نام مکان دلخواه" aria-label="نام مکان"><input type="text" id="tll" dir="ltr" placeholder="26.7256, 52.0726" aria-label="مختصات"><button class="btn" type="submit">افزودن و انتخاب</button></form>
+  </section>`;
+  }
+  function bindTileSettings(redraw) {
+    const panel = $("#tset");
+    $("#tgear").onclick = () => {
+      panel.hidden = !panel.hidden;
+      $("#tgear").setAttribute("aria-expanded", !panel.hidden);
+    };
+    const save = (patch) => {
+      store.set("tilecfg", { ...tileCfg(), ...patch });
+      redraw(true);
+    };
+    $("#tmode").onclick = (e) => {
+      const b = e.target.closest("[data-m]");
+      if (b) save({ mode: +b.dataset.m });
+    };
+    $("#tplace").onchange = (e) => {
+      const p = allPlaces()[+e.target.value];
+      if (p) save({ place: p });
+    };
+    $("#torigin").onchange = (e) => {
+      const p = allPlaces()[+e.target.value];
+      if (p) save({ origin: p });
+    };
+    $("#tadd").onsubmit = (e) => {
+      e.preventDefault();
+      const ll = parseLL($("#tll").value), n = $("#tname").value.trim().slice(0, 40);
+      if (!ll || !n) {
+        $("#tll").classList.toggle("bad", !ll);
+        return;
+      }
+      const f = (store.get("mfav", null) || [{ ...FPSO }]).filter((x) => x.n !== n), p = { n, lat: ll.lat, lon: ll.lon };
+      store.set("mfav", [...f, p]);
+      save({ place: p });
+    };
+  }
+
   // src/js/app/home.js
   var installEvt = null;
   window.addEventListener("beforeinstallprompt", (e) => {
@@ -1369,20 +1611,27 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     doc: art('<g class="a-page"><rect x="70" y="4" width="60" height="50" rx="6"/><path d="M80 16H120M80 25H120M80 34H106"/></g><rect class="a-scan" x="62" y="8" width="76" height="3" rx="1.5"/>'),
     dl: art([24, 62, 100, 138, 176].map((x, i) => `<path class="a-drop" style="animation-delay:${i % 3 * -0.6 - i * 0.15}s" d="M${x} 6v18m-7-7 7 7 7-7"/>`).join("") + '<path class="a-tray" d="M10 36v7h180v-7"/>')
   };
-  var catCard = (g) => `<section class="cat cat-${g.key}">
+  var catCard = (g, live) => `<section class="cat cat-${g.key}">
   ${ART[g.key] || ""}
   <div class="icons">${g.tools.map((t) => TILE_SVG[t[0]]).join("")}</div>
   <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
-  <p>${g.desc}</p>
+  ${g.key !== "sea" ? `<p>${g.desc}</p>` : live ? '<div class="live" id="livebox" aria-live="polite"></div>' : `<p>${g.desc}</p>`}
   <div class="cat-tools">${g.tools.map((t) => `<a href="#${t[0]}">${t[1]}</a>`).join("")}</div>
-</section>`;
-  function home() {
+  ${g.key === "sea" ? '<button class="tgear" id="tgear" aria-expanded="false" aria-controls="tset">⚙ تنظیم نمایش</button>' : ""}
+</section>${g.key === "sea" ? tileSettings() : ""}`;
+  function home(keepOpen) {
     $("#view").innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${GROUPS.map(catCard).join("")}</div>
+    <div class="cats">${GROUPS.map((g) => catCard(g, tileCfg().mode === 2)).join("")}</div>
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>`;
+    bindTileSettings(home);
+    bindLiveTile();
+    if (keepOpen === true) {
+      $("#tset").hidden = false;
+      $("#tgear").setAttribute("aria-expanded", "true");
+    }
     const b = $("#install");
     if (installEvt) b.hidden = false;
     b.onclick = async () => {
@@ -1398,7 +1647,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var _uid = 0;
   var nextUid = () => ++_uid;
   function svgChart(o) {
-    const W = o.w || 704, H2 = o.h || 230, L2 = o.L != null ? o.L : 50, R2 = o.R != null ? o.R : 18, T = o.T != null ? o.T : o.flags && o.flags.length ? 40 : 20, B = o.B != null ? o.B : 36;
+    const W = o.w || 704, H3 = o.h || 230, L2 = o.L != null ? o.L : 50, R2 = o.R != null ? o.R : 18, T = o.T != null ? o.T : o.flags && o.flags.length ? 40 : 20, B = o.B != null ? o.B : 36;
     const S = o.series || [];
     let lo = Infinity, hi = -Infinity;
     const feed = (v) => {
@@ -1448,12 +1697,12 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       xb = 1;
     }
     if (xb <= xa) xb = xa + 1;
-    const X = (v) => L2 + (W - L2 - R2) * (v - xa) / (xb - xa), Y = (v) => T + (H2 - T - B) * (1 - (v - lo) / (hi - lo));
+    const X = (v) => L2 + (W - L2 - R2) * (v - xa) / (xb - xa), Y = (v) => T + (H3 - T - B) * (1 - (v - lo) / (hi - lo));
     const yfmt = o.yFmt || ((v) => fa(+v.toFixed(2)));
     let g = "";
     (o.vbands || []).forEach((b) => {
       const a = Math.max(X(b.x0), L2), z = Math.min(X(b.x1), W - R2);
-      if (z > a) g += `<rect x="${a.toFixed(1)}" y="${T}" width="${(z - a).toFixed(1)}" height="${H2 - T - B}" fill="${b.color || "#000"}" opacity="${b.op != null ? b.op : 0.06}"/>`;
+      if (z > a) g += `<rect x="${a.toFixed(1)}" y="${T}" width="${(z - a).toFixed(1)}" height="${H3 - T - B}" fill="${b.color || "#000"}" opacity="${b.op != null ? b.op : 0.06}"/>`;
     });
     (o.bands || []).forEach((b) => {
       const t = Y(Math.min(hi, b.y1)), u = Y(Math.max(lo, b.y0));
@@ -1470,10 +1719,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     }
     xt.forEach((t) => {
       const x = X(t.v).toFixed(1);
-      if (o.xgrid) g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H2 - B}" stroke="var(--line)" stroke-width=".5" stroke-dasharray="2 3"/>`;
-      g += `<line x1="${x}" x2="${x}" y1="${H2 - B}" y2="${H2 - B + 4}" stroke="var(--faint)" stroke-width=".8"/>${lines2(x, H2 - B + 16, t.l)}`;
+      if (o.xgrid) g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H3 - B}" stroke="var(--line)" stroke-width=".5" stroke-dasharray="2 3"/>`;
+      g += `<line x1="${x}" x2="${x}" y1="${H3 - B}" y2="${H3 - B + 4}" stroke="var(--faint)" stroke-width=".8"/>${lines2(x, H3 - B + 16, t.l)}`;
     });
-    g += `<line x1="${L2}" x2="${W - R2}" y1="${H2 - B}" y2="${H2 - B}" stroke="var(--faint)" stroke-width="1"/>`;
+    g += `<line x1="${L2}" x2="${W - R2}" y1="${H3 - B}" y2="${H3 - B}" stroke="var(--faint)" stroke-width="1"/>`;
     (o.hlines || []).forEach((h) => {
       if (h.y < lo || h.y > hi) return;
       g += `<line x1="${L2}" x2="${W - R2}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color || "var(--faint)"}" stroke-width="1.2" ${h.dash === false ? "" : 'stroke-dasharray="5 4"'}/>${h.l ? `<text x="${W - R2 - 3}" y="${(Y(h.y) - 4).toFixed(1)}" text-anchor="end" fill="${h.color || "var(--muted)"}" font-size="10">${h.l}</text>` : ""}`;
@@ -1481,7 +1730,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     (o.vlines || []).forEach((v) => {
       const x = X(v.x).toFixed(1);
       if (v.x < xa || v.x > xb) return;
-      g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H2 - B}" stroke="${v.color || "var(--faint)"}" stroke-width="1" ${v.dash === false ? "" : 'stroke-dasharray="3 3"'}/>${v.l ? `<text x="${x}" y="${T - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="${v.color || "var(--muted)"}">${v.l}</text>` : ""}`;
+      g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H3 - B}" stroke="${v.color || "var(--faint)"}" stroke-width="1" ${v.dash === false ? "" : 'stroke-dasharray="3 3"'}/>${v.l ? `<text x="${x}" y="${T - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="${v.color || "var(--muted)"}">${v.l}</text>` : ""}`;
     });
     const base = Y(Math.max(lo, 0));
     S.forEach((s) => {
@@ -1566,11 +1815,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       if (f.x < xa || f.x > xb) return;
       let near2 = 0;
       for (let j = 0; j < i; j++) if (Math.abs(X(arr[j].x) - x) < 20) near2++;
-      g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${H2 - B}" stroke="${f.color}" stroke-width="1" stroke-dasharray="2 3" opacity=".75"/>` + flagG(x, T, f.n, f.color, { h: 14 + near2 % 3 * 10, w: 20, fs: 8.5 });
+      g += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${H3 - B}" stroke="${f.color}" stroke-width="1" stroke-dasharray="2 3" opacity=".75"/>` + flagG(x, T, f.n, f.color, { h: 14 + near2 % 3 * 10, w: 20, fs: 8.5 });
     });
     if (o.yTitle) g += `<text x="4" y="${T - 8}" text-anchor="start" font-size="10.5">${o.yTitle}</text>`;
-    if (o.xTitle) g += `<text x="${W - R2}" y="${H2 - 3}" text-anchor="end" font-size="10.5">${o.xTitle}</text>`;
-    return `<svg class="ch" viewBox="0 0 ${W} ${H2}" role="img" aria-label="${esc(o.label || "نمودار")}"><g font-size="11" fill="var(--muted)" font-family="inherit">${g}</g></svg>`;
+    if (o.xTitle) g += `<text x="${W - R2}" y="${H3 - 3}" text-anchor="end" font-size="10.5">${o.xTitle}</text>`;
+    return `<svg class="ch" viewBox="0 0 ${W} ${H3}" role="img" aria-label="${esc(o.label || "نمودار")}"><g font-size="11" fill="var(--muted)" font-family="inherit">${g}</g></svg>`;
   }
   var legendHtml = (a) => `<div class="lg2">${a.map((x) => `<span><i style="background:${x.c};${x.dash ? "background:repeating-linear-gradient(90deg," + x.c + " 0 6px,transparent 6px 9px)" : ""}${x.box ? ";height:10px;border-radius:2px" : ""}"></i>${x.t}</span>`).join("")}</div>`;
 
@@ -2814,9 +3063,6 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (back) host.appendChild(back.parentElement);
   }
 
-  // src/js/core/places.js
-  var FPSO = { n: "FPSO Cyrus", lat: 26.725639, lon: 52.072611 };
-
   // src/js/ui/basemap.js
   var baseTiles = (maxZoom) => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom,
@@ -3067,77 +3313,6 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     setTimeout(() => URL.revokeObjectURL(u), 4e3);
   }
 
-  // src/js/marine/planner.js
-  var H = 36e5;
-  var ratio = (v, l) => v == null ? 0 : v / (l[1] || 1);
-  var rowLoad = (r, lim) => Math.max(ratio(r.hs, lim.hs), ratio(r.ws, lim.ws), ratio(r.gu, lim.gu));
-  var max = (rows, k) => rows.reduce((a, r) => r[k] != null && (a == null || r[k] > a) ? r[k] : a, null);
-  var rank = (a, b) => a.lv - b.lv || Math.round(a.peak * 20) - Math.round(b.peak * 20) || a.mean - b.mean || a.t - b.t;
-  function hoursIn(day0, day1, h0, h1) {
-    const out = [], end = new Date(day1);
-    end.setHours(23, 0, 0, 0);
-    for (const d = new Date(day0); d <= end; d.setDate(d.getDate() + 1))
-      for (let h = h0; h <= h1; h++) out.push(new Date(d.getFullYear(), d.getMonth(), d.getDate(), h).getTime());
-    return out;
-  }
-  function planDepartures({ times, evaluate, lim, hours, now }) {
-    const list = times.filter((t) => t >= now - H / 2).map((t) => {
-      const e = evaluate(t), rows = e.rows, miss = e.miss || rows.some((r) => r.ws == null);
-      const loads = rows.map((r) => rowLoad(r, lim));
-      return {
-        t,
-        eta: t + hours * H,
-        miss,
-        lv: miss ? -1 : e.lv,
-        mh: max(rows, "hs"),
-        mw: max(rows, "ws"),
-        mg: max(rows, "gu"),
-        ad: rows.reduce((a, r) => r.ws != null && (!a || r.ws > a.ws) ? r : a, null)?.ad,
-        peak: Math.max(0, ...loads),
-        mean: loads.reduce((a, v) => a + v, 0) / (loads.length || 1)
-      };
-    });
-    const full = list.filter((x) => !x.miss), sorted = [...full].sort(rank);
-    const dayKey = (t) => new Date(t).setHours(0, 0, 0, 0), days = [];
-    list.forEach((x) => {
-      const k = dayKey(x.t);
-      let d = days[days.length - 1];
-      if (!d || d.k !== k) days.push(d = { k, all: [] });
-      d.all.push(x);
-    });
-    days.forEach((d) => {
-      const s = d.all.filter((x) => !x.miss).sort(rank);
-      d.best = s[0] || null;
-      d.worst = s[s.length - 1] || null;
-      d.ok = s.filter((x) => x.lv === 0).length;
-      d.full = s.length;
-    });
-    const runs = [];
-    let cur = null;
-    list.forEach((x) => {
-      if (x.miss || x.lv !== 0) {
-        cur = null;
-        return;
-      }
-      if (cur && x.t - cur.e <= H) cur.e = x.t;
-      else runs.push(cur = { s: x.t, e: x.t });
-    });
-    return { list, days, runs, best: sorted[0] || null, worst: sorted.length > 1 ? sorted[sorted.length - 1] : null, missing: list.length - full.length };
-  }
-  function planRoute(pts, fpso, back) {
-    const is = (p) => Math.abs(p.lat - fpso.lat) < 5e-3 && Math.abs(p.lon - fpso.lon) < 5e-3;
-    let go;
-    if (is(pts[pts.length - 1])) go = pts;
-    else if (is(pts[0])) go = [...pts].reverse();
-    else go = [pts[0], { ...fpso }];
-    return (back ? [...go].reverse() : go).map((p) => ({ n: p.n, lat: p.lat, lon: p.lon }));
-  }
-  function seaAspect(course, waveFrom) {
-    if (course == null || waveFrom == null) return "";
-    const a = Math.abs(((waveFrom - course) % 360 + 540) % 360 - 180);
-    return a <= 45 ? "از سینه" : a < 135 ? "از پهلو" : "از پاشنه";
-  }
-
   // src/js/report/visuals.js
   var level = (v, l) => v == null ? -1 : v >= l[1] ? 2 : v >= l[0] ? 1 : 0;
   var color = (lv) => lv < 0 ? "#80868b" : LVC[lv];
@@ -3169,12 +3344,12 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   }
   var arrow = (x, y, from, c) => from == null ? "" : `<g transform="translate(${x} ${y}) rotate(${(from + 180) % 360})"><path d="M0 -15 L9 2 L3 2 L3 15 L-3 15 L-3 2 L-9 2 Z" fill="${c}"/></g>`;
   function storyboardSvg(items) {
-    const W = 700, n = Math.max(items.length, 4), w = W / n, H2 = 216;
+    const W = 700, n = Math.max(items.length, 4), w = W / n, H3 = 216;
     const g = items.map((it, i) => {
       const x = W - w * (i + 1) + 3, cw = w - 6, cx = x + cw / 2, c = color(it.lv);
-      return `<rect x="${x}" y="1" width="${cw}" height="${H2 - 2}" rx="10" fill="#f6f8fa" stroke="#d0d7de"/><rect x="${x}" y="1" width="${cw}" height="7" rx="3" fill="${c}"/>` + txt(cx, 27, fHM.format(it.t), 15, 'font-weight="800" fill="#1f2328"') + txt(cx, 43, it.title, 10.5, 'fill="#59636e"') + arrow(cx, 68, it.ad, c) + txt(cx, 97, m0(it.ws) + " گره " + dir8(it.ad), 11.5, 'font-weight="700" fill="#1f2328"') + txt(cx, 112, "تندباد " + m0(it.gu), 10.5, 'fill="#59636e"') + water(x + 1, 118, cw - 2, 58, it.hs, c) + txt(cx, 192, m1(it.hs) + " متر", 14, `font-weight="800" fill="${c}"`) + txt(cx, 207, it.note || "", 10, 'fill="#59636e"');
+      return `<rect x="${x}" y="1" width="${cw}" height="${H3 - 2}" rx="10" fill="#f6f8fa" stroke="#d0d7de"/><rect x="${x}" y="1" width="${cw}" height="7" rx="3" fill="${c}"/>` + txt(cx, 27, fHM.format(it.t), 15, 'font-weight="800" fill="#1f2328"') + txt(cx, 43, it.title, 10.5, 'fill="#59636e"') + arrow(cx, 68, it.ad, c) + txt(cx, 97, m0(it.ws) + " گره " + dir8(it.ad), 11.5, 'font-weight="700" fill="#1f2328"') + txt(cx, 112, "تندباد " + m0(it.gu), 10.5, 'fill="#59636e"') + water(x + 1, 118, cw - 2, 58, it.hs, c) + txt(cx, 192, m1(it.hs) + " متر", 14, `font-weight="800" fill="${c}"`) + txt(cx, 207, it.note || "", 10, 'fill="#59636e"');
     }).join("");
-    return `<svg class="ch" viewBox="0 0 ${W} ${H2}" role="img" aria-label="شرایط در مراحل سفر" direction="ltr">${g}</svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W} ${H3}" role="img" aria-label="شرایط در مراحل سفر" direction="ltr">${g}</svg>`;
   }
   var spread = (list, n) => list.length <= n ? list : Array.from({ length: n }, (_, i) => list[Math.round(i * (list.length - 1) / (n - 1))]);
 
@@ -3652,10 +3827,12 @@ body.rpt-open{overflow:hidden}
       d.setDate(d.getDate() + i);
       return `<option value="${i}"${i === sel ? " selected" : ""}>${dayName(d)}</option>`;
     }).join("");
+    const places = (sel) => allPlaces().map((p, i) => `<option value="${i}"${i === sel ? " selected" : ""}>${esc(p.n)}</option>`).join("");
     return `<section class="plan" id="plan">
-    <h3 class="mh">Planner رفت‌وآمد ${esc(FPSO.n)}</h3>
+    <h3 class="mh">Planner رفت‌وآمد</h3>
     <p class="muted">بازه‌ی روزها را انتخاب کنید؛ تمام ساعت‌های حرکت با سرعت و حدود مجاز همین صفحه ارزیابی و رتبه‌بندی می‌شوند.</p>
-    <div class="chips" id="pdir"><button class="chip" data-v="go" aria-pressed="true">رفت به FPSO</button><button class="chip" data-v="back" aria-pressed="false">برگشت از FPSO</button></div>
+    <div class="row mtools2"><label class="mf">مبدأ<select id="porigin"><option value="-1">مبدأ مسیر فعلی</option>${places(-1)}</select></label><label class="mf">مقصد<select id="pdest">${places(0)}</select></label></div>
+    <div class="chips" id="pdir"><button class="chip" data-v="go" aria-pressed="true">رفت به مقصد</button><button class="chip" data-v="back" aria-pressed="false">برگشت از مقصد</button></div>
     <div class="row mtools2"><label class="mf">از روز<select id="pfrom">${opts(0)}</select></label><label class="mf">تا روز<select id="pto">${opts(4)}</select></label></div>
     <div class="chips" id="phr">${Object.entries(HOURS).map(([k, v], i) => `<button class="chip" data-v="${k}" aria-pressed="${!i}">${v[2]}</button>`).join("")}</div>
     <button class="btn primary" id="pgo">محاسبه‌ی بهترین و بدترین زمان</button>
@@ -3665,6 +3842,12 @@ body.rpt-open{overflow:hidden}
   function bindPlanner({ S, open }) {
     let PLAN = null, seq = 0;
     const opt = { dir: "go", hr: "all" };
+    const list = allPlaces();
+    const ends = () => ({ dest: list[+$("#pdest").value] || list[0], origin: list[+$("#porigin").value] });
+    const route2 = () => {
+      const { dest, origin } = ends();
+      return planRoute(S.pts, dest, opt.dir === "back", origin);
+    };
     const keyOf = (pts) => JSON.stringify([pts.map((p) => [p.lat, p.lon]), S.speed, S.lim, S.wm, S.wd]);
     const reset = () => {
       seq++;
@@ -3680,6 +3863,7 @@ body.rpt-open{overflow:hidden}
       $("#" + id).querySelectorAll("[data-v]").forEach((x) => x.setAttribute("aria-pressed", x === b));
       reset();
     });
+    $("#porigin").onchange = $("#pdest").onchange = () => reset();
     $("#pfrom").onchange = () => {
       if (+$("#pto").value < +$("#pfrom").value) $("#pto").value = $("#pfrom").value;
       reset();
@@ -3739,7 +3923,7 @@ body.rpt-open{overflow:hidden}
     };
     $("#pgo").onclick = async () => {
       const my = ++seq, box = $("#plr"), btn = $("#pgo");
-      const pts = planRoute(S.pts, FPSO, opt.dir === "back"), speed = S.speed, lim = JSON.parse(JSON.stringify(S.lim));
+      const pts = route2(), speed = S.speed, lim = JSON.parse(JSON.stringify(S.lim));
       const at = (i) => {
         const d = /* @__PURE__ */ new Date();
         d.setHours(0, 0, 0, 0);
@@ -3747,6 +3931,11 @@ body.rpt-open{overflow:hidden}
         return d.getTime();
       };
       const from = at(+$("#pfrom").value), to = at(+$("#pto").value), [h0, h1] = HOURS[opt.hr], key = keyOf(pts);
+      if (samePlace(pts[0], pts[pts.length - 1])) {
+        PLAN = null;
+        box.innerHTML = '<div class="msg" style="margin-top:12px">مبدأ و مقصد یکی است.</div>';
+        return;
+      }
       btn.disabled = true;
       PLAN = null;
       box.innerHTML = '<div class="msg" style="margin-top:12px">در حال دریافت پیش‌بینی و محاسبه…</div>';
@@ -3763,11 +3952,25 @@ body.rpt-open{overflow:hidden}
         btn.disabled = false;
       }
     };
+    const intent = store.get("pintent", null);
+    if (intent) {
+      store.set("pintent", null);
+      if (Date.now() - intent.at < 6e4) {
+        const at = (q) => list.findIndex((p) => samePlace(p, q));
+        if (at(intent.dest) >= 0) $("#pdest").value = at(intent.dest);
+        if (at(intent.origin) >= 0) $("#porigin").value = at(intent.origin);
+        setTimeout(() => {
+          if (!$("#plan")) return;
+          $("#plan").scrollIntoView({ block: "start" });
+          $("#pgo").click();
+        }, 0);
+      }
+    }
     return {
       /* برنامه‌ی محاسبه‌شده فقط وقتی معتبر است که مسیر و تنظیمات همان باشد */
       current: (pts) => PLAN && PLAN.key === keyOf(pts) ? PLAN : null,
       sync: () => {
-        if (PLAN && PLAN.key !== keyOf(planRoute(S.pts, FPSO, opt.dir === "back"))) reset();
+        if (PLAN && PLAN.key !== keyOf(route2())) reset();
       }
     };
   }
@@ -3950,11 +4153,11 @@ body.rpt-open{overflow:hidden}
   }
   var arrowAt = (x, y, ang, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"><path d="M-4.5 -4.5 L3 0 L-4.5 4.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4.5 -4.5 L3 0 L-4.5 4.5" fill="none" stroke="${c || "#202124"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   function routeMapSvg(P2, rows, labf, etaTxt) {
-    const W = 704, H2 = Math.round(Math.min(520, Math.max(300, W * 0.62)));
+    const W = 704, H3 = Math.round(Math.min(520, Math.max(300, W * 0.62)));
     const all = P2.map((p) => [p.lat, p.lon]).concat(rows.map((r) => [r.lat, r.lon]));
-    const B = mapBase(all, W, H2, { minM: 3e3, pad: { l: 56, r: 20, t: 18, b: 34 } });
+    const B = mapBase(all, W, H3, { minM: 3e3, pad: { l: 56, r: 20, t: 18, b: 34 } });
     let g = B.bg, layer = "";
-    const bb = { la0: B.inv(0, H2 - B.pad.b).lat, la1: B.inv(0, B.pad.t).lat, lo0: B.inv(B.pad.l, 0).lon, lo1: B.inv(W - B.pad.r, 0).lon };
+    const bb = { la0: B.inv(0, H3 - B.pad.b).lat, la1: B.inv(0, B.pad.t).lat, lo0: B.inv(B.pad.l, 0).lon, lo1: B.inv(W - B.pad.r, 0).lon };
     const refs = MPORTS.map((p) => ({ n: p[0], lat: p[1], lon: p[2] })).concat(getFavs()).filter((p) => p.lat >= bb.la0 && p.lat <= bb.la1 && p.lon >= bb.lo0 && p.lon <= bb.lo1 && !P2.some((q) => Math.hypot(B.X(q.lon) - B.X(p.lon), B.Y(q.lat) - B.Y(p.lat)) < 14)).slice(0, 14);
     refs.forEach((p) => {
       const x = B.X(p.lon), y = B.Y(p.lat);
@@ -3983,10 +4186,10 @@ body.rpt-open{overflow:hidden}
       ${etaTxt[i] ? `<text x="${tx.toFixed(1)}" y="${(y + 11).toFixed(1)}" text-anchor="${an}" font-size="9.5" fill="var(--muted)" font-family="inherit" stroke="var(--mapbg,#f1f6fb)" stroke-width="3" paint-order="stroke">${etaTxt[i]}</text>` : ""}</g>`;
     });
     g += `<g ${B.clip}>${layer}</g>${B.frame}${mapExtras(B, "nm")}`;
-    return `<svg class="trmap" viewBox="0 0 ${W} ${H2}" role="img" aria-label="نقشه‌ی مسیر دریایی">${g}</svg>`;
+    return `<svg class="trmap" viewBox="0 0 ${W} ${H3}" role="img" aria-label="نقشه‌ی مسیر دریایی">${g}</svg>`;
   }
   function levelStrip(rows, total, wps) {
-    const W = 704, H2 = 70, L2 = 14, R2 = 14, x = (n) => L2 + (W - L2 - R2) * (total ? n / total : 0);
+    const W = 704, H3 = 70, L2 = 14, R2 = 14, x = (n) => L2 + (W - L2 - R2) * (total ? n / total : 0);
     let g = "";
     for (let i = 1; i < rows.length; i++) {
       const a = rows[i - 1], b = rows[i], lv = Math.max(a.lv, b.lv);
@@ -3995,10 +4198,10 @@ body.rpt-open{overflow:hidden}
     wps.forEach((w) => {
       g += `<line x1="${x(w.nm).toFixed(1)}" x2="${x(w.nm).toFixed(1)}" y1="20" y2="52" stroke="#202124" stroke-width="1.4"/><text x="${x(w.nm).toFixed(1)}" y="14" text-anchor="middle" font-weight="700" font-size="11" fill="#202124">${w.l}</text><text x="${x(w.nm).toFixed(1)}" y="64" text-anchor="middle" font-size="10">${fa(Math.round(w.nm))}</text>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W} ${H2}" role="img" aria-label="نوار وضعیت طول مسیر"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W} ${H3}" role="img" aria-label="نوار وضعیت طول مسیر"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
   }
   function winStripSvg(wins, start) {
-    const W = 704, H2 = 88, L2 = 8, R2 = 8, n = wins.length, cw = (W - L2 - R2) / n;
+    const W = 704, H3 = 88, L2 = 8, R2 = 8, n = wins.length, cw = (W - L2 - R2) / n;
     let g = "";
     wins.forEach((w, i) => {
       const d = new Date(w.t), x = L2 + i * cw, sel = Math.abs(w.t - start) < 1.5 * 36e5;
@@ -4006,7 +4209,7 @@ body.rpt-open{overflow:hidden}
       if (i % 2 === 0) g += `<text x="${(x + cw / 2).toFixed(1)}" y="78" text-anchor="middle" font-size="10">${fa(p2(d.getHours()))}</text>`;
       if (d.getHours() < 3 || i === 0) g += `<text x="${x.toFixed(1)}" y="20" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--ink)">${new Intl.DateTimeFormat("fa-IR", { weekday: "short", day: "numeric", month: "short" }).format(w.t)}</text><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="24" y2="68" stroke="var(--faint)" stroke-width=".6" stroke-dasharray="2 2"/>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W} ${H2}" role="img" aria-label="زمان‌های حرکت"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W} ${H3}" role="img" aria-label="زمان‌های حرکت"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
   }
 
   // src/js/report/marine.js
@@ -4717,7 +4920,7 @@ Mindset</textarea>
     <label class="label" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="caps" style="width:auto"> انگلیسی با حروف بزرگ</label>
     <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="dl">ذخیره تصویر (PNG)</button><button class="btn" id="shuffle">طرح تصادفی جدید</button></p>
     <div class="label" id="msg"></div>`;
-    const g = (id) => document.getElementById(id), cv = g("c"), ctx = cv.getContext("2d"), W = 1080, H2 = 1350, M = 60;
+    const g = (id) => document.getElementById(id), cv = g("c"), ctx = cv.getContext("2d"), W = 1080, H3 = 1350, M = 60;
     const PAL = { sunset: ["#ff4d2e", "#ff8a2a", "#ffc233", "#c2185b"], ocean: ["#0077b6", "#00b4d8", "#90e0ef", "#023e8a"], garden: ["#e63e6d", "#ff9eb5", "#6bbf59", "#f7c948"], violet: ["#6a4cff", "#b06bff", "#ff7bc8", "#3a1c9e"], red: ["#e10600", "#e10600", "#e10600", "#e10600"], ink: ["#111", "#111", "#111", "#111"], gold: ["#ffd400", "#ff9f1c", "#ff4d2e", "#ffd400"], candy: ["#ff3d7f", "#ffe86b", "#7c4dff", "#00c2ff"], mint: ["#14b8a6", "#fde68a", "#fb7185", "#0f766e"] };
     const BG = { cream: ["#fbf5ea", "#1b1b1b"], light: ["#ffffff", "#111111"], dark: ["#0b0b0b", "#ffffff"], black: ["#000000", "#ffffff"], pink: ["#ff3d7f", "#ffe86b"], yellow: ["#ffd400", "#111111"], teal: ["#0f766e", "#fef3c7"], aurora: ["g:#5b2bff,#ff4fa3", "#ffffff"], paper: ["#f3ecdc", "#2b2b2b"] };
     const FW = { "Inter": 800, "EB Garamond": 500, "Playfair Display": 600, "Cormorant Garamond": 600, "Roboto Slab": 900, "Courier Prime": 400 };
@@ -4774,15 +4977,15 @@ Mindset</textarea>
       ctx.globalAlpha = a;
       ctx.fillStyle = col;
       ctx.beginPath();
-      ctx.moveTo(0, top ? 0 : H2);
+      ctx.moveTo(0, top ? 0 : H3);
       for (let x = 0; x <= W; x += 10) ctx.lineTo(x, base + amp * Math.sin(x * fr + ph));
-      ctx.lineTo(W, top ? 0 : H2);
+      ctx.lineTo(W, top ? 0 : H3);
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 1;
     }
     function motif(kind, p, r, yB, withLine) {
-      const bands = [[-30, 170], [1255, H2 + 30]];
+      const bands = [[-30, 170], [1255, H3 + 30]];
       if (kind === "bubbles") bands.forEach((b) => {
         for (let i = 0; i < 15; i++) bubble(r() * W, b[0] + r() * (b[1] - b[0]), 14 + r() * r() * 55, p[i % 4]);
       });
@@ -4791,7 +4994,7 @@ Mindset</textarea>
       });
       if (kind === "waves") [[1, 0], [0, 0]].forEach(([t]) => {
         for (let k = 0; k < 3; k++) {
-          const base = t ? 80 + k * 34 : H2 - 80 - k * 34;
+          const base = t ? 80 + k * 34 : H3 - 80 - k * 34;
           wave(t, p[k], base, 26, 6e-3 + k * 2e-3, r() * 6, 0.55);
         }
       });
@@ -4841,12 +5044,12 @@ Mindset</textarea>
       const [faFam, faW] = g("ffa").value.split(":"), enFam = g("fen").value, yB = 1215;
       ctx.globalAlpha = 1;
       if (bg.startsWith("g:")) {
-        const [a, b2] = bg.slice(2).split(","), gd = ctx.createLinearGradient(0, 0, W, H2);
+        const [a, b2] = bg.slice(2).split(","), gd = ctx.createLinearGradient(0, 0, W, H3);
         gd.addColorStop(0, a);
         gd.addColorStop(1, b2);
         ctx.fillStyle = gd;
       } else ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H2);
+      ctx.fillRect(0, 0, W, H3);
       ctx.shadowColor = "transparent";
       const r = rng(seed * 977 + 13);
       const h = g("handle").value.trim(), lineMode = kind === "lines" && lay === "classic";
@@ -5069,7 +5272,7 @@ Mindset</textarea>
 
   // src/js/post/editor.js
   function editorPacks() {
-    const W = 1080, H2 = 1350, GR = "#22e07a", RD = "#ff3b30", WH = "#ffffff", DM = "#8a8a8a";
+    const W = 1080, H3 = 1350, GR = "#22e07a", RD = "#ff3b30", WH = "#ffffff", DM = "#8a8a8a";
     const C = (cx, cy, r) => `M${cx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0`;
     const IC = {
       leaf: "M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19L14 10",
@@ -5255,7 +5458,7 @@ Mindset</textarea>
       if (author) o.push(T(W / 2, 1230, author, 28, DM));
       return { objs: o, k, name: GNAME[k] };
     }
-    return { W, H: H2, GR, RD, WH, DM, IC, T, I, R: R2, O, gen, GNAME, packs: { smart: { label: "ساخت از متن", al: ["ساخت از متن", "طرح ساز", "طرح‌ساز", "generator"], tpls: TPL } } };
+    return { W, H: H3, GR, RD, WH, DM, IC, T, I, R: R2, O, gen, GNAME, packs: { smart: { label: "ساخت از متن", al: ["ساخت از متن", "طرح ساز", "طرح‌ساز", "generator"], tpls: TPL } } };
   }
   function postEditor() {
     if (!document.getElementById("postfonts")) {
@@ -5265,7 +5468,7 @@ Mindset</textarea>
       l.href = "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Inter:wght@400;500;700&display=swap";
       document.head.appendChild(l);
     }
-    const { W, H: H2, GR, RD, WH, IC, T, I, R: R2, O, gen, GNAME, packs } = editorPacks();
+    const { W, H: H3, GR, RD, WH, IC, T, I, R: R2, O, gen, GNAME, packs } = editorPacks();
     const PKG = packs[GL_PACK] || Object.values(packs)[0], TPL = PKG.tpls;
     const IMG = {};
     let objs = [], sel = -1, hist = [], fut = [], bg = "#000000", drag = null, tplI = 0, uid = 1;
@@ -5278,7 +5481,7 @@ Mindset</textarea>
     <div class="row" id="gcc" hidden style="gap:8px;margin-top:8px;align-items:center"><span class="label" style="margin:0">رنگ اول / دوم</span><input type="color" id="c1" value="#ff3b30" style="width:56px;height:38px"><input type="color" id="c2" value="#22e07a" style="width:56px;height:38px"></div>
     <p style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="gb">بساز</button><span class="label" id="gn" style="margin:0"></span></p>
   </details>
-  <canvas id="ec" width="${W}" height="${H2}" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line);touch-action:none;background:#000;margin-top:10px"></canvas>
+  <canvas id="ec" width="${W}" height="${H3}" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line);touch-action:none;background:#000;margin-top:10px"></canvas>
   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="btn" id="un">↶ بازگشت</button><button class="btn" id="re">↷ جلو</button><button class="btn" id="aT">+ متن</button><button class="btn" id="aI">+ آیکن</button><button class="btn" id="aR">+ مستطیل</button><button class="btn" id="aO">+ دایره</button><button class="btn" id="aP">+ تصویر</button><input type="file" id="fi" accept="image/*" hidden></div>
   <div id="pn" class="note" style="margin-top:10px" hidden></div>
   <div class="label">لایه‌ها</div><div class="chips" id="ly"></div>
@@ -5368,7 +5571,7 @@ Mindset</textarea>
     }
     function render(ui2) {
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H2);
+      ctx.fillRect(0, 0, W, H3);
       objs.forEach(draw1);
       if (ui2 && objs[sel]) {
         const b = box(objs[sel]);
@@ -5388,7 +5591,7 @@ Mindset</textarea>
       if (hist.length > 60) hist.shift();
       fut = [];
     };
-    const load = (s) => {
+    const load2 = (s) => {
       const d = JSON.parse(s);
       objs = d.objs;
       bg = d.bg;
@@ -5469,7 +5672,7 @@ Mindset</textarea>
     }
     function pos(e) {
       const r = cv.getBoundingClientRect();
-      return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H2 / r.height];
+      return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H3 / r.height];
     }
     function hit(x, y) {
       const o = objs[sel];
@@ -5543,7 +5746,7 @@ Mindset</textarea>
       sel = objs.length - 1;
       ui();
     };
-    g("aT").onclick = () => add(T(W / 2, H2 / 2, "متن جدید", 48));
+    g("aT").onclick = () => add(T(W / 2, H3 / 2, "متن جدید", 48));
     g("aI").onclick = () => {
       const ks = Object.keys(IC);
       const o = objs[sel];
@@ -5551,10 +5754,10 @@ Mindset</textarea>
         snap2();
         o.k = ks[(ks.indexOf(o.k) + 1) % ks.length];
         ui();
-      } else add(I(ks[0], W / 2 - 50, H2 / 2 - 50, 100, GR));
+      } else add(I(ks[0], W / 2 - 50, H3 / 2 - 50, 100, GR));
     };
-    g("aR").onclick = () => add(R2(W / 2 - 100, H2 / 2 - 100, 200, 200, GR));
-    g("aO").onclick = () => add(O(W / 2 - 100, H2 / 2 - 100, 200, 200, WH));
+    g("aR").onclick = () => add(R2(W / 2 - 100, H3 / 2 - 100, 200, 200, GR));
+    g("aO").onclick = () => add(O(W / 2 - 100, H3 / 2 - 100, 200, 200, WH));
     g("aP").onclick = () => g("fi").click();
     g("fi").onchange = (e) => {
       const f = e.target.files[0];
@@ -5565,7 +5768,7 @@ Mindset</textarea>
         im.onload = () => {
           IMG[k] = im;
           const s = Math.min(700 / im.width, 700 / im.height);
-          add({ t: "img", src: k, x: W / 2 - im.width * s / 2, y: H2 / 2 - im.height * s / 2, w: im.width * s, h: im.height * s });
+          add({ t: "img", src: k, x: W / 2 - im.width * s / 2, y: H3 / 2 - im.height * s / 2, w: im.width * s, h: im.height * s });
         };
         im.src = r.result;
       };
@@ -5575,14 +5778,14 @@ Mindset</textarea>
     g("un").onclick = () => {
       if (!hist.length) return;
       fut.push(JSON.stringify({ objs, bg }));
-      load(hist.pop());
+      load2(hist.pop());
       sel = -1;
       ui();
     };
     g("re").onclick = () => {
       if (!fut.length) return;
       hist.push(JSON.stringify({ objs, bg }));
-      load(fut.pop());
+      load2(fut.pop());
       sel = -1;
       ui();
     };
@@ -5758,8 +5961,8 @@ Mindset</textarea>
     const all = pts.map((p) => [p[0], p[1]]).concat(ex);
     const bb = S.bbox, kk = Math.max(0.05, Math.cos(rad2((bb.mnLa + bb.mxLa) / 2))), aspect = Math.max(0.35, Math.min(3, (bb.mxLo - bb.mnLo) * kk / Math.max(1e-9, bb.mxLa - bb.mnLa)));
     const padv = thumb ? { l: 6, r: 6, t: 26, b: 6 } : { l: 54, r: 18, t: 44, b: 34 };
-    const H2 = o.h || Math.round(Math.max(thumb ? 110 : 300, Math.min(o.maxH || (thumb ? 190 : 580), (W - padv.l - padv.r) / aspect / 0.9 + padv.t + padv.b)));
-    const B = mapBase(all, W, H2, { pad: padv, minM: 100, noGrid: thumb, fit: thumb ? 0.86 : 0.84 });
+    const H3 = o.h || Math.round(Math.max(thumb ? 110 : 300, Math.min(o.maxH || (thumb ? 190 : 580), (W - padv.l - padv.r) / aspect / 0.9 + padv.t + padv.b)));
+    const B = mapBase(all, W, H3, { pad: padv, minM: 100, noGrid: thumb, fit: thumb ? 0.86 : 0.84 });
     let g = B.bg, L2 = "";
     const step = Math.max(1, Math.floor(n / 700)), ids = [];
     for (let i = 0; i < n; i += step) ids.push(i);
@@ -5834,12 +6037,12 @@ Mindset</textarea>
     g += `<g ${B.clip}>${L2}</g>${B.frame}`;
     if (!thumb) {
       g += mapExtras(B, K.u === "nm" ? "nm" : "m");
-      const gid = "sg" + B.uid, gx = W - B.pad.r - 136, gy = H2 - B.pad.b - 16;
+      const gid = "sg" + B.uid, gx = W - B.pad.r - 136, gy = H3 - B.pad.b - 16;
       g += `<defs><linearGradient id="${gid}" x1="0" x2="1">${[0, 0.25, 0.5, 0.75, 1].map((r) => `<stop offset="${r}" stop-color="hsl(${(1 - r) * 220} 78% 46%)"/>`).join("")}</linearGradient></defs><g font-family="inherit"><rect x="${gx - 6}" y="${gy - 16}" width="132" height="34" rx="6" fill="var(--card)" opacity=".88"/><rect x="${gx}" y="${gy}" width="120" height="7" rx="3.5" fill="url(#${gid})"/><text x="${gx}" y="${gy - 4}" font-size="9.5" fill="var(--ink)">سرعت</text><text x="${gx}" y="${gy + 16}" font-size="9" fill="var(--muted)" text-anchor="start">۰</text><text x="${gx + 120}" y="${gy + 16}" font-size="9" fill="var(--muted)" text-anchor="end">${fspd(vmax, K.sp)}</text></g>`;
       g += `<text x="${B.pad.l + 8}" y="${B.pad.t + 15}" font-size="10.5" fill="var(--muted)" font-family="inherit">${fa((S.bboxW / 1e3).toFixed(S.bboxW < 1e4 ? 2 : 1))} × ${fa((S.bboxH / 1e3).toFixed(S.bboxH < 1e4 ? 2 : 1))} km</text>`;
     }
     if (o.keepInv) MAPINV = B.inv;
-    return `<svg class="trmap" viewBox="0 0 ${W} ${H2}" role="img" aria-label="نقشه‌ی مسیر با پرچم‌ها و نشانه‌های مسافت">${g}</svg>`;
+    return `<svg class="trmap" viewBox="0 0 ${W} ${H3}" role="img" aria-label="نقشه‌ی مسیر با پرچم‌ها و نشانه‌های مسافت">${g}</svg>`;
   }
   var MAPINV = null;
   var pad2 = (B) => B.pad.r;
@@ -6742,15 +6945,15 @@ Mindset</textarea>
     if (k === "snow") for (const d of [-18, 3, 24]) dot(x + d, y + 40, 6, "#6cc4ee");
   }
   function qList(cv, Q, S) {
-    const n = Math.min(7, Q.T.length), ch = 170, step = ch + 14, H2 = 170 + n * step + 40;
+    const n = Math.min(7, Q.T.length), ch = 170, step = ch + 14, H3 = 170 + n * step + 40;
     cv.width = 1080;
-    cv.height = H2;
+    cv.height = H3;
     const c = cv.getContext("2d"), P2 = qPal();
-    const g = c.createLinearGradient(0, 0, 0, H2);
+    const g = c.createLinearGradient(0, 0, 0, H3);
     g.addColorStop(0, P2[0]);
     g.addColorStop(1, P2[1]);
     c.fillStyle = g;
-    c.fillRect(0, 0, 1080, H2);
+    c.fillRect(0, 0, 1080, H3);
     const all = Q.lo.slice(0, n).concat(Q.hi.slice(0, n)).filter((v) => v != null), mn = Math.min(...all), sp = Math.max(...all) - mn || 1;
     const X = (v) => 225 + (v - mn) / sp * 385, deg = (v) => v == null ? "—" : fa(Math.round(v)) + "°";
     qT(c, Q.city.name, 1040, 66, 60, P2[3], 800);
@@ -7032,7 +7235,7 @@ Mindset</textarea>
       city = { name: p[0], lat: p[1], lon: p[2] };
       store.set("city", city);
       drawChips();
-      load();
+      load2();
     };
     $("#dayc").onclick = (e) => {
       const b = e.target.closest("[data-d]");
@@ -7040,12 +7243,12 @@ Mindset</textarea>
       days = +b.dataset.d;
       store.set("days", days);
       drawChips();
-      load();
+      load2();
     };
     $("#mdl").onchange = (e) => {
       model = e.target.value;
       store.set("model", model);
-      load();
+      load2();
     };
     $("#sf").onsubmit = async (e) => {
       e.preventDefault();
@@ -7067,14 +7270,14 @@ Mindset</textarea>
           ul.hidden = true;
           $("#q").value = "";
           drawChips();
-          load();
+          load2();
         };
       } catch (err) {
         ul.innerHTML = "<li><button disabled>جستجو ناموفق بود. اینترنت را بررسی کنید.</button></li>";
       }
     };
     let seq = 0;
-    async function load() {
+    async function load2() {
       const my = ++seq;
       WS = null;
       wx.innerHTML = '<div class="msg" style="margin-top:16px">در حال دریافت پیش‌بینی...</div>';
@@ -7130,10 +7333,10 @@ Mindset</textarea>
       } catch (err) {
         if (my !== seq) return;
         wx.innerHTML = `<div class="msg err" style="margin-top:16px">دریافت پیش‌بینی ناموفق بود (${esc(err.message)}). اینترنت را بررسی و دوباره تلاش کنید.<p><button class="btn" id="retry">تلاش دوباره</button></p></div>`;
-        $("#retry").onclick = load;
+        $("#retry").onclick = load2;
       }
     }
-    load();
+    load2();
   }
 
   // src/js/report/window.js

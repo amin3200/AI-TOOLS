@@ -149,3 +149,58 @@ describe('marine route GPX exchange', () => {
     assert.deepEqual(errors, []);
   });
 });
+
+describe('live home tile', () => {
+  const offline = (url) => url.hostname.endsWith('open-meteo.com');
+  let browser, context, page, errors;
+  before(async () => {
+    browser = await chromium.launch();
+    context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    ({ page, errors } = await preparePage(context));
+    await page.goto(APP + '#home');
+  });
+  after(async () => { await browser.close(); });
+
+  it('is off by default and shows the chosen place once enabled', async () => {
+    await page.locator('#tgear').click();
+    assert.equal(await page.locator('#livebox').count(), 0);
+    await page.locator('[data-m="2"]').click();
+    await page.locator('#livebox .lv-vals').waitFor();
+    assert.match(await page.locator('#livebox .lv-head').innerText(), /FPSO Cyrus/);
+    const names = await page.locator('#tplace option').allInnerTexts();
+    for (const n of ['سیری', 'لاوان', 'بندر آفتاب', 'بندر چارک', 'بندر نخیلو', 'بهرگان', 'خارگ']) assert.ok(names.includes(n), n);
+    await page.locator('#tplace').selectOption({ label: 'لاوان' });
+    await page.locator('#livebox .lv-head', { hasText: 'لاوان' }).waitFor();
+    assert.deepEqual(errors, []);
+  });
+
+  it('greys out an old reading instead of showing it as current', async () => {
+    await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((k) => k.includes('tilelive'));
+      const value = JSON.parse(localStorage.getItem(key));
+      value.at -= 5 * 36e5;
+      localStorage.setItem(key, JSON.stringify(value));
+    });
+    // A page route, so that it takes priority over the mocked forecast.
+    await page.route(offline, (route) => route.abort());
+    await page.reload();
+    await page.locator('#livebox.old').waitFor();
+    assert.match(await page.locator('#livebox').innerText(), /داده‌ی قدیمی/);
+    assert.equal(await page.locator('#lvnext').count(), 0);
+  });
+
+  it('opens the planner for the tile destination', async () => {
+    await page.unroute(offline);
+    await page.evaluate(() => {
+      for (const k of Object.keys(localStorage)) if (k.includes('tilelive')) localStorage.removeItem(k);
+      const key = Object.keys(localStorage).find((k) => k.includes('tilecfg'));
+      const cfg = JSON.parse(localStorage.getItem(key));
+      localStorage.setItem(key.replace('tilecfg', 'mr'), JSON.stringify({ lim: { hs: [50, 60], ws: [90, 99], gu: [90, 99] } }));
+      localStorage.setItem(key, JSON.stringify(cfg));
+    });
+    await page.reload();
+    await page.locator('#lvnext').click();
+    await page.locator('[data-card="best"]').waitFor();
+    assert.equal(await page.locator('#pdest option:checked').innerText(), 'لاوان');
+  });
+});
