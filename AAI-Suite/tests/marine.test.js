@@ -33,6 +33,17 @@ describe('Windy map and weekly image', () => {
     assert.equal(await page.locator('.windy iframe').count(), 0);
   });
 
+  it('centres on the FPSO with a star, and drops the star when the map can move', async () => {
+    await page.locator('#wy-t').click();
+    assert.match(await src(), /lat=26\.7256&lon=52\.0726/);
+    assert.equal(await page.locator('.wy-star').isVisible(), true);
+    await page.locator('#wy-m').click();
+    assert.equal(await page.locator('.wy-star').isVisible(), false);
+    await page.locator('[data-f="route"]').click();
+    assert.equal(await page.locator('.wy-star').isVisible(), false);
+    assert.doesNotMatch(await src(), /&lon=52\.0726&detail/);
+  });
+
   it('saves the weekly picture, and shares only from the share button', async () => {
     await page.evaluate(() => { location.hash = 'weather'; });
     await page.locator('#qsave').waitFor({ state: 'attached' });

@@ -30,10 +30,26 @@ h1{font-size:26px;line-height:1.35;margin:0 0 4px;font-weight:800}
 .tile strong{font-size:16px}
 .tile span{color:var(--muted);font-size:13px;line-height:1.6}
 .tile.soon{opacity:.6}
-.cats{display:grid;gap:12px}
-.cat{min-height:0;gap:12px}
-.cat strong{font-size:18px}
-.cat .icons{display:flex;gap:10px;flex-wrap:wrap}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cat{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:22px;color:#fff;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 8px 22px -12px var(--c2);transition:transform .18s ease,box-shadow .18s ease}
+.cat:hover{transform:translateY(-3px);box-shadow:0 14px 28px -12px var(--c2)}
+.cat::after{content:'';position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;inset-inline-end:-70px;top:-80px;background:rgba(255,255,255,.13)}
+.cat-sea{--c1:#0a6ebd;--c2:#062a57;grid-column:1/-1;min-height:220px;padding-bottom:40px}
+.cat-sea::before{content:'';position:absolute;z-index:-1;left:0;bottom:0;width:200%;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 46' preserveAspectRatio='none'%3E%3Cpath d='M0 22Q50 2 100 22T200 22T300 22T400 22V46H0Z' fill='white' fill-opacity='.16'/%3E%3C/svg%3E") repeat-x 0 0/50% 100%;animation:swell 9s linear infinite}
+@keyframes swell{to{transform:translateX(-50%)}}
+.cat-nav{--c1:#0f8a6a;--c2:#07453a}
+.cat-doc{--c1:#7b4fd0;--c2:#3c2275}
+.cat-dl{--c1:#d0483b;--c2:#7c1f22;grid-column:1/-1}
+.cat .icons{display:flex;gap:8px;flex-wrap:wrap}
+.cat .icons svg{width:40px;height:40px;padding:5px;border-radius:12px;background:#fff}
+.cat-main{color:inherit;text-decoration:none;font-size:19px}
+.cat-main::before{content:'';position:absolute;inset:0}
+.cat p{margin:0;font-size:12.5px;line-height:1.8;color:rgba(255,255,255,.85)}
+.cat-tools{position:relative;display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.cat-tools a{padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600}
+.cat-tools a:hover{background:rgba(255,255,255,.3)}
+.cat a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cat,.cat-sea::before{animation:none;transition:none}}
 .gnav{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px}
 .gnav[hidden]{display:none}
 .gnav a{padding:5px 13px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13px;font-weight:600}
@@ -278,6 +294,16 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .windy{margin:0 0 16px}
 .windy iframe{display:block;width:100%;height:min(65vh,460px);border:1px solid var(--line);border-radius:14px;margin-top:10px}
 #wy-b .msg{margin-top:10px}
+.windy .chips{margin-top:8px}
+.wy-map{position:relative;margin-top:10px}
+.wy-map iframe{margin-top:0}
+.wy-map iframe.locked{pointer-events:none}
+.wy-star{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;text-align:center}
+.wy-star[hidden]{display:none}
+.wy-star i{display:block;font-style:normal;font-size:40px;line-height:1;color:#ffd60a;text-shadow:0 0 6px #fff,0 0 16px #ffd60a,0 0 30px #ff9f0a;animation:glow 1.4s ease-in-out infinite alternate}
+.wy-star b{position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;padding:1px 8px;border-radius:99px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;direction:ltr}
+@keyframes glow{from{transform:scale(.85)}to{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.wy-star i{animation:none}}
 </style><style id="wsty">.wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
 #qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
@@ -1287,10 +1313,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (b) b.hidden = false;
   });
   var GROUPS = [
-    { name: "هوا و دریا", desc: "پیش‌بینی هوا و دریا، پنجره‌ی عملیات و مقایسه‌ی مدل‌ها", tools: [["weather", "هواشناسی"], ["marine", "دریا"], ["window", "پنجره‌ی عملیات"], ["compare", "مقایسه‌ی مدل‌ها"]] },
-    { name: "ناوبری", desc: "ثبت مسیر با GPS و بازگشت روی همان ردپا", tools: [["trail", "ردپا"]] },
-    { name: "اسناد و محتوا", desc: "OCR عکس و PDF، استخراج جدول (به‌زودی) و ساخت پست", tools: [["ocr", "OCR"], ["table", "PDF به جدول"], ["post", "پست اینستاگرام"]] },
-    { name: "دانلود", desc: "ویدئو، صدا و زیرنویس YouTube و منابع جایگزین Google Play", tools: [["youtube", "YouTube"], ["apps", "برنامه‌ها"]] }
+    { key: "sea", name: "هوا و دریا", desc: "پیش‌بینی هوا و دریا، پنجره‌ی عملیات و مقایسه‌ی مدل‌ها", tools: [["weather", "هواشناسی"], ["marine", "دریا"], ["window", "پنجره‌ی عملیات"], ["compare", "مقایسه‌ی مدل‌ها"]] },
+    { key: "nav", name: "ناوبری", desc: "ثبت مسیر با GPS و بازگشت روی همان ردپا", tools: [["trail", "ردپا"]] },
+    { key: "doc", name: "اسناد و محتوا", desc: "OCR عکس و PDF، استخراج جدول (به‌زودی) و ساخت پست", tools: [["ocr", "OCR"], ["table", "PDF به جدول"], ["post", "پست اینستاگرام"]] },
+    { key: "dl", name: "دانلود", desc: "ویدئو، صدا و زیرنویس YouTube و منابع جایگزین Google Play", tools: [["youtube", "YouTube"], ["apps", "برنامه‌ها"]] }
   ];
   var SUBVIEW = { backtest: "compare", postedit: "post" };
   function groupNav(k) {
@@ -1298,11 +1324,17 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     el.hidden = !g || g.tools.length < 2;
     el.innerHTML = g ? g.tools.map((t) => `<a href="#${t[0]}"${t[0] === id ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("") : "";
   }
+  var catCard = (g) => `<section class="cat cat-${g.key}">
+  <div class="icons">${g.tools.map((t) => TILE_SVG[t[0]]).join("")}</div>
+  <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
+  <p>${g.desc}</p>
+  <div class="cat-tools">${g.tools.map((t) => `<a href="#${t[0]}">${t[1]}</a>`).join("")}</div>
+</section>`;
   function home() {
     $("#view").innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${GROUPS.map((g) => `<a class="tile cat" href="#${g.tools[0][0]}"><div class="icons">${g.tools.map((t) => TILE_SVG[t[0]]).join("")}</div><strong>${g.name}</strong><span>${g.desc}</span></a>`).join("")}</div>
+    <div class="cats">${GROUPS.map(catCard).join("")}</div>
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>`;
     const b = $("#install");
@@ -2735,6 +2767,17 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (back) host.appendChild(back.parentElement);
   }
 
+  // src/js/core/places.js
+  var FPSO = { n: "FPSO Cyrus", lat: 26.725639, lon: 52.072611 };
+
+  // src/js/ui/basemap.js
+  var baseTiles = (maxZoom) => L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom,
+    crossOrigin: true,
+    referrerPolicy: "strict-origin-when-cross-origin",
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  });
+
   // src/js/marine/windy.js
   var LAYERS = [
     ["wind", "باد", "ecmwf"],
@@ -2742,25 +2785,25 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     ["waves", "موج", "ecmwfWaves"],
     ["swell1", "سوئل", "ecmwfWaves"]
   ];
-  function windyUrl(points, layer) {
+  function windyUrl(points, layer, focus = "fpso") {
     const [overlay, , product] = LAYERS.find((l) => l[0] === layer) || LAYERS[0];
     const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
-    const mid = (a) => ((Math.min(...a) + Math.max(...a)) / 2).toFixed(3);
+    const mid = (a) => (Math.min(...a) + Math.max(...a)) / 2;
     const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lons) - Math.min(...lons));
-    const zoom = span > 6 ? 5 : span > 3 ? 6 : span > 1.2 ? 7 : 8;
-    const dest = points[points.length - 1];
+    const fit = span > 6 ? 5 : span > 3 ? 6 : span > 1.2 ? 7 : 8;
+    const centre = focus === "route" ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom: 8 };
     const q = new URLSearchParams({
-      lat: mid(lats),
-      lon: mid(lons),
-      detailLat: dest.lat.toFixed(3),
-      detailLon: dest.lon.toFixed(3),
-      zoom,
+      lat: centre.lat.toFixed(4),
+      lon: centre.lon.toFixed(4),
+      detailLat: FPSO.lat.toFixed(4),
+      detailLon: FPSO.lon.toFixed(4),
+      zoom: centre.zoom,
       level: "surface",
       overlay,
       product,
       menu: "",
       message: "",
-      marker: "",
+      marker: "true",
       calendar: "now",
       type: "map",
       location: "coordinates",
@@ -2773,11 +2816,13 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   }
   var windyPanel = () => `<section class="windy">
   <div class="chips" id="wy-c">${LAYERS.map(([k, n]) => `<button type="button" class="chip" data-w="${k}">${n}</button>`).join("")}<button type="button" class="chip" id="wy-t"></button></div>
+  <div class="chips" id="wy-f"><button type="button" class="chip" data-f="fpso">★ ${FPSO.n}</button><button type="button" class="chip" data-f="route">کل مسیر</button><button type="button" class="chip" id="wy-m"></button></div>
   <div id="wy-b"></div>
 </section>`;
   function bindWindy(getPoints) {
-    const box = $("#wy-b"), bar = $("#wy-c"), toggle = $("#wy-t");
+    const box = $("#wy-b"), bar = $("#wy-c"), toggle = $("#wy-t"), views = $("#wy-f"), move = $("#wy-m");
     let layer = store.get("windyLayer", "wind"), open = store.get("windyOpen", true);
+    let focus = "fpso", free = false;
     const paint = () => {
       if (!box.isConnected) {
         window.removeEventListener("online", paint);
@@ -2789,6 +2834,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         b.hidden = !open;
         b.setAttribute("aria-pressed", b.dataset.w === layer);
       });
+      views.hidden = !open;
+      views.querySelectorAll("[data-f]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.f === focus));
+      move.hidden = focus !== "fpso";
+      move.textContent = free ? "قفل روی FPSO" : "جابه‌جایی و زمان‌بندی نقشه";
       if (!open) {
         box.innerHTML = "";
         return;
@@ -2799,11 +2848,14 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       }
       let frame = box.querySelector("iframe");
       if (!frame) {
-        box.innerHTML = '<iframe title="نقشه‌ی Windy"></iframe><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>';
+        box.innerHTML = `<div class="wy-map"><iframe title="نقشه‌ی Windy"></iframe><div class="wy-star" aria-hidden="true"><i>★</i><b>${FPSO.n}</b></div></div><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>`;
         frame = box.querySelector("iframe");
       }
-      const url = windyUrl(getPoints(), layer);
+      const url = windyUrl(getPoints(), layer, focus);
       if (frame.getAttribute("src") !== url) frame.setAttribute("src", url);
+      const locked = focus === "fpso" && !free;
+      frame.classList.toggle("locked", locked);
+      box.querySelector(".wy-star").hidden = !locked;
     };
     bar.onclick = (e) => {
       const b = e.target.closest("button");
@@ -2815,6 +2867,17 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         layer = b.dataset.w;
         store.set("windyLayer", layer);
       }
+      paint();
+    };
+    views.onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b === move) free = !free;
+      else {
+        focus = b.dataset.f;
+        free = false;
+      }
+      if (focus === "fpso" && !free) box.querySelector("iframe")?.removeAttribute("src");
       paint();
     };
     window.addEventListener("online", paint);
@@ -2864,7 +2927,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   function getFavs() {
     let f = store.get("mfav", null);
     if (!f) {
-      f = [{ n: "FPSO Cyrus", lat: 26.725639, lon: 52.072611 }];
+      f = [{ ...FPSO }];
       store.set("mfav", f);
     }
     return f;
@@ -3255,7 +3318,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         await ensureLeaflet();
         if (!$("#mmap") || $("#mmap") !== mapEl) return;
         MAP = L.map(mapEl, { zoomControl: true, attributionControl: true }).setView([26.8, 53.8], 7);
-        const base = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", { subdomains: "abcd", maxZoom: 17, crossOrigin: true, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' });
+        const base = baseTiles(17);
         const warning = document.createElement("div");
         warning.className = "msg";
         warning.hidden = true;
@@ -3370,7 +3433,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const favs = () => {
       let f = store.get("mfav", null);
       if (!f) {
-        f = [{ n: "FPSO Cyrus", lat: 26.725639, lon: 52.072611 }];
+        f = [{ ...FPSO }];
         store.set("mfav", f);
       }
       return f;
@@ -5353,7 +5416,7 @@ body.rpt-open{overflow:hidden}
     warn.hidden = true;
     warn.textContent = "بخشی از نقشه بارگذاری نشد. مسیر روی زمینه‌ی ناقص نمایش داده می‌شود.";
     el.after(warn);
-    const base = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", { subdomains: "abcd", maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>' });
+    const base = baseTiles(19);
     base.on("tileerror", () => {
       warn.hidden = false;
     }).addTo(map);

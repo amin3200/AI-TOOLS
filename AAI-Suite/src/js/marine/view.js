@@ -1,3 +1,5 @@
+import { FPSO } from '../core/places.js';
+import { baseTiles } from '../ui/basemap.js';
 import { bindWindy, windyPanel } from './windy.js';
 import { ensureLeaflet } from '../ui/leaflet.js';
 import { $, esc, fa, store } from '../core/dom.js';
@@ -76,7 +78,7 @@ export function marine(){
       await ensureLeaflet();
       if(!$('#mmap')||$('#mmap')!==mapEl)return;
       MAP=L.map(mapEl,{zoomControl:true,attributionControl:true}).setView([26.8,53.8],7);
-      const base=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:17,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'});
+      const base=baseTiles(17);
       const warning=document.createElement('div');warning.className='msg';warning.hidden=true;mapEl.after(warning);
       warning.textContent='بخشی از نقشه بارگذاری نشد. مسیر روی زمینهٔ ناقص نمایش داده می‌شود.';
       base.on('load',()=>{warning.hidden=!!mapEl.querySelector('.leaflet-layer img.leaflet-tile-loaded')&&!mapEl.querySelector('img[data-failed]')}).on('tileerror',e=>{e.tile.dataset.failed='1';warning.hidden=false}).addTo(MAP);
@@ -131,7 +133,7 @@ export function marine(){
     if(t.classList.contains('mn')){S.pts[i].n=t.value.trim()||S.pts[i].n;persist();return}
     if(t.classList.contains('mc')){const ll=parseLL(t.value);if(!ll){t.classList.add('bad');return}S.pts[i].lat=ll.lat;S.pts[i].lon=ll.lon;changed(true)}
   };
-  const favs=()=>{let f=store.get('mfav',null);if(!f){f=[{n:'FPSO Cyrus',lat:26.725639,lon:52.072611}];store.set('mfav',f)}return f};
+  const favs=()=>{let f=store.get('mfav',null);if(!f){f=[{...FPSO}];store.set('mfav',f)}return f};
   const isFav=p=>favs().some(f=>Math.abs(f.lat-p.lat)<.0005&&Math.abs(f.lon-p.lon)<.0005);
   function fillPorts(){
     $('#mport').innerHTML='<option value="">+ افزودن از علاقه‌مندی‌ها، بنادر و جزایر</option>'
