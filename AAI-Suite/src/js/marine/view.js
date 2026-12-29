@@ -1,6 +1,8 @@
 import { FPSO } from '../core/places.js';
 import { baseTiles } from '../ui/basemap.js';
 import { bindWindy, windyPanel } from './windy.js';
+import { parseRouteGpx, routeToGpx } from './gpx.js';
+import { giveFile, safeName } from '../trail/gpx.js';
 import { bindPlanner, plannerPanel } from './planner-view.js';
 import { ensureLeaflet } from '../ui/leaflet.js';
 import { $, esc, fa, store } from '../core/dom.js';
@@ -64,6 +66,8 @@ export function marine(){
       ${LIMS.map(([k,n])=>`<tr><td>${n}</td><td><input type="text" inputmode="decimal" data-l="${k}" data-j="0" value="${S.lim[k][0]}"></td><td><input type="text" inputmode="decimal" data-l="${k}" data-j="1" value="${S.lim[k][1]}"></td></tr>`).join('')}</table>
     </details>
     <div class="mtools"><button class="btn" id="msave">ذخیره‌ی مسیر</button><select id="mload" aria-label="مسیرهای ذخیره‌شده"></select><button class="btn" id="mdel">حذف</button></div>
+    <div class="mtools"><button class="btn" id="mgpx">ذخیره GPX</button><button class="btn" id="mgpxs">ارسال GPX</button><label class="btn" for="mimp">ورود GPX</label><input type="file" id="mimp" accept=".gpx,application/gpx+xml,text/xml,application/xml" hidden></div>
+    <p class="muted" id="mgmsg" aria-live="polite"></p>
     <div id="mres"></div>
     ${plannerPanel()}
     <h3 class="mh">مقایسه‌ی مدل‌ها برای یک نقطه</h3>
@@ -193,6 +197,25 @@ export function marine(){
   $('#msave').onclick=()=>{const n=(prompt('نام مسیر؟',S.pts[0].n+' ← '+S.pts[S.pts.length-1].n)||'').trim();if(!n)return;const s=saved();s[n]={pts:S.pts};store.set('mroutes',s);fillSaved();$('#mload').value=n};
   $('#mload').onchange=e=>{const r=saved()[e.target.value];if(!r)return;S.pts=JSON.parse(JSON.stringify(r.pts));changed(true)};
   $('#mdel').onclick=()=>{const k=$('#mload').value;if(!k)return;const s=saved();delete s[k];store.set('mroutes',s);fillSaved()};
+  /* تبادل مسیر با فایل GPX */
+  const exportGpx=share=>{
+    const name=($('#mload').value||S.pts[0].n+' - '+S.pts[S.pts.length-1].n).trim();
+    giveFile('AAI_Route_'+safeName(name)+'.gpx','application/gpx+xml',routeToGpx(S.pts,name),share);
+  };
+  $('#mgpx').onclick=()=>exportGpx(false);
+  $('#mgpxs').onclick=()=>exportGpx(true);
+  $('#mimp').onchange=async e=>{
+    const file=e.target.files[0],msg=$('#mgmsg');if(!file)return;
+    try{
+      const r=parseRouteGpx(await file.text(),file.name),s=saved();
+      /* مسیر ذخیره‌شده‌ی هم‌نام اما متفاوت بازنویسی نمی‌شود */
+      let n=r.name;for(let i=2;s[n]&&JSON.stringify(s[n].pts)!==JSON.stringify(r.pts);i++)n=r.name+' '+i;
+      s[n]={pts:r.pts};store.set('mroutes',s);fillSaved();$('#mload').value=n;
+      S.pts=JSON.parse(JSON.stringify(r.pts));changed(true);
+      msg.textContent='مسیر «'+n+'» با '+fa(r.pts.length)+' نقطه وارد و ذخیره شد.'+(r.cut?' (از '+fa(r.total)+' نقطه‌ی فایل ساده شد؛ پیش از حرکت روی نقشه بررسی کنید.)':'');
+    }catch(err){msg.textContent=err.message}
+    e.target.value='';
+  };
   /* --- دریافت و محاسبه --- */
   async function refetch(){
     const my=++seq,B=buildSamples(S.pts);

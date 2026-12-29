@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { chromium } from 'playwright';
@@ -108,6 +109,43 @@ describe('operation window page', () => {
     for (const big of await page.locator('#wres .mcard p').first().all()) {
       assert.ok(parseFloat(await big.evaluate((e) => getComputedStyle(e).fontSize)) < 24);
     }
+    assert.deepEqual(errors, []);
+  });
+});
+
+describe('marine route GPX exchange', () => {
+  let browser, context, page, errors;
+  before(async () => {
+    browser = await chromium.launch({ env: { ...process.env, LANG: 'C.UTF-8', LC_ALL: 'C.UTF-8' } });
+    context = await browser.newContext({ acceptDownloads: true });
+    ({ page, errors } = await preparePage(context));
+    await page.goto(APP + '#marine');
+  });
+  after(async () => { await browser.close(); });
+
+  const names = () => page.locator('#mpts .mn').evaluateAll((els) => els.map((e) => e.value));
+  const upload = (name, xml) => page.locator('#mimp').setInputFiles({ name, mimeType: 'application/gpx+xml', buffer: Buffer.from(xml) });
+
+  it('exports the route and imports it back unchanged', async () => {
+    const before = await names();
+    const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#mgpx').click()]);
+    assert.match(file.suggestedFilename(), /^AAI_Route_.*\.gpx$/);
+    const xml = readFileSync(await file.path(), 'utf8');
+    assert.equal(xml.match(/<rtept /g).length, before.length);
+    await page.locator('#mpts .mn').first().fill('other');
+    await upload('r.gpx', xml);
+    await page.locator('#mgmsg', { hasText: 'وارد' }).waitFor();
+    assert.deepEqual(await names(), before);
+  });
+
+  it('simplifies a long track and neutralises markup in names', async () => {
+    const pts = Array.from({ length: 200 }, (_, i) => `<trkpt lat="${26.5 + Math.sin(i / 9) / 10}" lon="${54 - i / 100}"/>`).join('');
+    await upload('long.gpx', `<gpx><trk><name>&lt;img src=x onerror=alert(1)&gt;</name><trkseg>${pts}</trkseg></trk></gpx>`);
+    await page.locator('#mgmsg', { hasText: '۲۰۰' }).waitFor();
+    assert.equal((await names()).length, 20);
+    assert.equal(await page.locator('#view img[src="x"]').count(), 0);
+    await upload('bad.gpx', 'not xml <');
+    await page.locator('#mgmsg', { hasText: 'معتبر نیست' }).waitFor();
     assert.deepEqual(errors, []);
   });
 });
