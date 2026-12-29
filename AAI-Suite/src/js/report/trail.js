@@ -6,7 +6,7 @@ import { arrowAt, brg, brgTxt, mapBase, mapExtras } from './map.js';
 import { KINDS, MARKS, fDT, fdist, fdur, fspd, hmm } from '../trail/store.js';
 
 /* ======================= ردپا: پرچم‌ها، نقشه‌ی غنی، آمار و گزارش ======================= */
-export const FLAGC={hazard:'#d93025',anchor:'#1a73e8',buoy:'#e8710a',fork:'#9334e6',water:'#0891b2',other:'#5f6368'};
+export const FLAGC={hazard:'#d93025',anchor:'#1a73e8',buoy:'#e8710a',fork:'#9334e6',water:'#0891b2',other:'#5f6368',mob:'#b80000'};
 export const MARKN=Object.fromEntries(MARKS.map(([k,n])=>[k,n.replace(/^\S+\s/,'')]));
 export const pctl=(a,p)=>{if(!a.length)return null;const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*(s.length-1)))]};
 export function nearestIdx(pts,lat,lon){

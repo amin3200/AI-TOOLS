@@ -1,4 +1,5 @@
 import { folFix } from './follow.js';
+import { mobFix } from './mob.js';
 import { KINDS, TR, dbPut, fDT, hmm } from './store.js';
 
 export function calc(pts){
@@ -14,11 +15,11 @@ export function watchOn(){
   if(navigator.wakeLock&&!TR.lock)navigator.wakeLock.request('screen').then(l=>{TR.lock=l;l.addEventListener('release',()=>{TR.lock=null})}).catch(()=>{});
 }
 export function watchOff(){
-  if(TR.rec||TR.fol)return;
+  if(TR.rec||TR.fol||TR.mob)return;
   if(TR.watch!=null){navigator.geolocation.clearWatch(TR.watch);TR.watch=null}
   if(TR.lock){TR.lock.release().catch(()=>{});TR.lock=null}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(TR.rec||TR.fol)&&!TR.lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{TR.lock=l}).catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(TR.rec||TR.fol||TR.mob)&&!TR.lock&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{TR.lock=l}).catch(()=>{})});
 export function orient(e){
   const a=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?(360-e.alpha)%360:null);
   if(a!=null)TR.cmp=a;
@@ -29,7 +30,7 @@ function onFix(pos){
   TR.fix={lat:c.latitude,lon:c.longitude,acc:c.accuracy,spd:c.speed,hdg:c.heading,alt:c.altitude,t:pos.timestamp};
   if(c.speed!=null&&c.speed>=.8&&c.heading!=null&&!isNaN(c.heading))TR.hdg=TR.hdg==null?c.heading:smoothAng(TR.hdg,c.heading,.5);
   else if(TR.cmp!=null&&(c.speed==null||c.speed<.8))TR.hdg=TR.cmp;
-  recFix(pos);folFix();
+  recFix(pos);folFix();mobFix();
   TR.ui&&TR.ui();
 }
 function smoothAng(a,b,k){let d=((b-a+540)%360)-180;return(a+d*k+360)%360}

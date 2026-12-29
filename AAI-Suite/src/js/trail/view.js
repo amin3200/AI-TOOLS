@@ -6,6 +6,8 @@ import { rpOpen } from '../report/ui.js';
 import { folStart, folStop, pointAt } from './follow.js';
 import { giveFile, parseGpx, safeName, toCsv, toGpx } from './gpx.js';
 import { lfTrack } from './map.js';
+import { bindMobButton, mobButton, mobScreen } from './mob.js';
+import { setVoice, voiceOn, voiceProblem } from './voice.js';
 import { recDur, recMark, recPause, recStart, recStop, snap } from './record.js';
 import { KINDS, MARKS, TR, dbAll, dbDel, dbPut, fDT, fdist, fdur, fspd, memOnly } from './store.js';
 
@@ -36,6 +38,7 @@ export function trail(){
     let orphan=null;try{const id=localStorage.getItem('aai:trail:active');if(id&&!TR.rec)orphan=all.find(t=>t.id===id)}catch(e){}
     root.innerHTML=`<h1>AAI Breadcrumbs <small class="fa-sub">ردپا</small></h1>
       <p class="lead">یک بار مسیر را در هوای خوب ضبط کنید؛ بعداً در مه، شب یا جنگل همان ردپا را دنبال کنید.</p>
+      ${mobButton()}
       ${orphan?`<div class="msg" id="orph">یک ضبط نیمه‌تمام پیدا شد: «${esc(orphan.name)}». <div class="mtools"><button class="btn" id="o-keep">ذخیره‌ی آن</button><button class="btn" id="o-del">حذف</button></div></div>`:''}
       <div class="trbox"><div class="label">ضبط مسیر جدید</div>
         <div class="mtools"><select id="nk" aria-label="نوع">${kindOpts}</select></div>
@@ -47,6 +50,7 @@ export function trail(){
         <div class="trm">${fDT.format(t.t0)} • ${fdist(t.dist,U(t.kind).u)} • ${fdur(t.dur)}${t.marks.length?' • '+fa(t.marks.length)+' نقطه':''}</div>
         <div class="mtools"><button class="btn" data-a="fol">دنبال‌کردن ردپا</button><button class="btn" data-a="rev">برعکس</button><button class="btn" data-a="det">جزئیات</button></div></div>`).join(''):'<div class="msg">هنوز مسیری ذخیره نشده است.</div>'}</div>
       ${memOnly?'<div class="note">⚠ حافظه‌ی دائمی مرورگر در دسترس نیست؛ مسیرها فقط تا بستن برنامه می‌مانند. خروجی GPX بگیرید.</div>':''}${note}`;
+    bindMobButton(root,trail);
     $('#go').onclick=()=>{recStart($('#nk').value,$('#nn').value.trim());recScr()};
     $('#imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=parseGpx(await f.text(),f.name);await dbPut(t);home()}catch(err){alert(err.message)}};
     if(orphan){$('#o-keep').onclick=async()=>{orphan.live=false;orphan.t1=orphan.t1||(orphan.pts.length?orphan.pts[orphan.pts.length-1][2]:Date.now());await dbPut(orphan);try{localStorage.removeItem('aai:trail:active')}catch(e){}home()};
@@ -60,13 +64,13 @@ export function trail(){
   function recScr(){
     scr='rec';const r=TR.rec;if(!r){home();return}
     const K=KINDS[r.kind];
-    root.innerHTML=`<h1>در حال ضبط</h1><p class="lead">${esc(r.name)} • ${K.n}</p>
+    root.innerHTML=`${mobButton()}<h1>در حال ضبط</h1><p class="lead">${esc(r.name)} • ${K.n}</p>
       <div class="rbig" id="rt">۰:۰۰:۰۰</div>
       <div class="mgrid" id="rg"></div>
       <div id="rmap"></div>
       <div class="mtools"><button class="btn" id="mkb">📍 ثبت نقطه</button><button class="btn" id="rp">مکث</button><button class="btn stop" id="rs">■ پایان</button></div>
       ${mkSheet()}<div id="rerr" class="mwarn"></div>${note}`;
-    bindMarks();
+    bindMarks();bindMobButton(root,trail);
     $('#rp').onclick=()=>{recPause();paint()};
     $('#rs').onclick=async()=>{if(!confirm('ضبط پایان یابد و ذخیره شود؟'))return;const s=await recStop();TR.ui=null;if(s&&s.pts.length>1)detail(s);else{alert('نقطه‌ی کافی ثبت نشد و مسیر ذخیره نشد.');if(s)await dbDel(s.id);home()}};
     function paint(){
@@ -85,24 +89,26 @@ export function trail(){
   function folScr(){
     scr='fol';const F=TR.fol;if(!F){home();return}
     const u=F.K.u,sp=F.K.sp;
-    root.innerHTML=`<div class="fol" id="fol"><div class="fban" id="fb">در انتظار GPS...</div>
+    root.innerHTML=`<div class="fol" id="fol">${mobButton()}<div class="fban" id="fb">در انتظار GPS...</div>
       <div class="fstage"><svg id="fsvg" viewBox="0 0 300 380" aria-label="نمای راهرو"></svg><div class="farrow" id="far"></div></div>
       <div class="mgrid" id="fg"></div>
       <div class="mtools"><button class="btn" id="mkb">📍 نقطه</button><button class="btn" id="f-lm">− حد</button><button class="btn" id="f-lp">+ حد</button><button class="btn" id="f-mu">🔔</button><button class="btn" id="f-nt">🌙</button></div>
       ${mkSheet()}
       <div class="mtools"><button class="btn" id="f-rv">برعکس‌کردن مسیر</button><button class="btn stop" id="f-st">■ توقف</button></div>
-      <p class="muted" id="flim"></p>${note}</div>`;
-    bindMarks();
+      <div class="mtools"><button class="btn" id="f-vo"></button></div><p class="muted" id="flim"></p>${note}</div>`;
+    bindMarks();bindMobButton(root,trail);
     const setLim=d=>{const step=u==='nm'?46:10;F.lim=Math.max(step,F.lim+d*step);try{localStorage.setItem('aai:trail:lim:'+F.track.kind,F.lim)}catch(e){}paint()};
     $('#f-lm').onclick=()=>setLim(-1);$('#f-lp').onclick=()=>setLim(1);
     $('#f-mu').onclick=()=>{F.mute=!F.mute;$('#f-mu').textContent=F.mute?'🔕':'🔔'};
+    const voiceLabel=()=>{$('#f-vo').textContent=voiceOn()?'🗣️ هشدار صوتی روشن':'🔇 هشدار صوتی خاموش'};
+    $('#f-vo').onclick=()=>{setVoice(!voiceOn());voiceLabel();paint()};voiceLabel();
     $('#f-nt').onclick=()=>{F.night=!F.night;$('#fol').classList.toggle('night',F.night)};
     $('#f-rv').onclick=()=>{const t=F.track,r=!F.rev;folStart(t,r);folScr()};
     $('#f-st').onclick=()=>{folStop();TR.ui=null;home()};
     function paint(){
       const F=TR.fol;if(!F||!$('#fsvg')){TR.ui=null;return}
       const f=TR.fix,ban=$('#fb');
-      $('#flim').textContent='حد انحراف: '+fdist(F.lim,u)+' • سرعت‌ها '+(sp==='kn'?'به گره':'به km/h')+(TR.hdg==null?' • جهت هنوز معلوم نیست؛ نقشه شمال‌بالا است. کمی حرکت کنید.':'');
+      $('#flim').textContent=(voiceOn()&&voiceProblem()?voiceProblem()+' ':'')+'حد انحراف: '+fdist(F.lim,u)+' • سرعت‌ها '+(sp==='kn'?'به گره':'به km/h')+(TR.hdg==null?' • جهت هنوز معلوم نیست؛ نقشه شمال‌بالا است. کمی حرکت کنید.':'');
       if(!f||F.x==null){ban.className='fban';ban.textContent=TR.err||'در انتظار سیگنال GPS...';return}
       const a=Math.abs(F.xt),side=F.xt>0?'راست':'چپ',st=a>F.lim?2:a>F.lim*.5?1:0;
       ban.className='fban st'+st;
@@ -210,5 +216,6 @@ export function trail(){
     $('#d-back').onclick=async()=>{await saveMeta();if(lf)lf.destroy();root.onclick=null;home()};
     $('#d-del').onclick=async()=>{if(!confirm('این مسیر حذف شود؟'))return;if(lf)lf.destroy();await dbDel(t.id);root.onclick=null;home()};
   }
-  if(scr==='rec')recScr();else if(scr==='fol')folScr();else home();
+  if(TR.mob)mobScreen(root,trail);
+  else if(scr==='rec')recScr();else if(scr==='fol')folScr();else home();
 }

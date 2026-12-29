@@ -1,3 +1,4 @@
+import { mobResume, syncMobBar } from '../trail/mob.js';
 import { groupNav, home } from './home.js';
 import { backtest } from '../compare/backtest.js';
 import { compare } from '../compare/view.js';
@@ -22,8 +23,9 @@ const REPORT_KITS=new Set(['weather','marine','window','trail','compare','backte
 function route(){
   rpClose();setReporter(null);
   const n=(location.hash||'#home').slice(1);const k=VIEWS[n]?n:'home';
-  $('#rep').hidden=!REPORT_KITS.has(k);$('#crumb').textContent=NAMES[k];groupNav(k);VIEWS[k]();window.scrollTo(0,0);
+  $('#rep').hidden=!REPORT_KITS.has(k);$('#crumb').textContent=NAMES[k];groupNav(k);syncMobBar();VIEWS[k]();window.scrollTo(0,0);
 }
 $('#brand').onclick=()=>{location.hash='home'};
 window.addEventListener('hashchange',route);
+mobResume();
 route();
