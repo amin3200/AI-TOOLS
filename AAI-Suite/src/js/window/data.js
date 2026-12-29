@@ -1,3 +1,4 @@
+import { FPSO } from '../core/places.js';
 import { store } from '../core/dom.js';
 import { FURL, KT, MURL, mOk, nrm } from '../marine/route.js';
 
@@ -20,7 +21,7 @@ export const OPS={
   custom:{n:'دلخواه',c:{hs:[1.5,2.5],ws:[22,30],gu:[30,40]}}
 };
 const wcache={};
-export function getFavs(){let f=store.get('mfav',null);if(!f){f=[{n:'FPSO Cyrus',lat:26.725639,lon:52.072611}];store.set('mfav',f)}return f}
+export function getFavs(){let f=store.get('mfav',null);if(!f){f=[{...FPSO}];store.set('mfav',f)}return f}
 export async function winFetch(p,wm,wd,needCu){
   const key=p.lat.toFixed(3)+','+p.lon.toFixed(3)+'|'+wm+'|'+wd;
   let D=wcache[key];

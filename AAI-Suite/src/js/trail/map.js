@@ -1,3 +1,4 @@
+import { baseTiles } from '../ui/basemap.js';
 import { esc, fa } from '../core/dom.js';
 import { flagIcon } from '../report/format.js';
 import { MARKN, pctl, spdCol } from '../report/trail.js';
@@ -8,7 +9,7 @@ export async function lfTrack(el,t,S,onFlag){
   await ensureLeaflet();
   const K=S.K,pts=t.pts,map=L.map(el,{zoomControl:true,attributionControl:true});
   const warn=document.createElement('div');warn.className='msg';warn.hidden=true;warn.textContent='بخشی از نقشه بارگذاری نشد. مسیر روی زمینه‌ی ناقص نمایش داده می‌شود.';el.after(warn);
-  const base=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'});
+  const base=baseTiles(19);
   base.on('tileerror',()=>{warn.hidden=false}).addTo(map);
   if(t.kind==='boat')L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png',{maxZoom:17,opacity:.9,attribution:'© OpenSeaMap'}).addTo(map);
   const step=Math.max(1,Math.floor(pts.length/600)),ids=[];for(let i=0;i<pts.length;i+=step)ids.push(i);if(ids[ids.length-1]!==pts.length-1)ids.push(pts.length-1);
