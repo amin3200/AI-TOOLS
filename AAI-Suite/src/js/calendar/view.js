@@ -309,7 +309,7 @@ const WIDGET_GUIDE = `<details class="cal-card cal-widget"><summary>📱 ویج�
   <a class="cal-go" href="https://github.com/amin3200/AI-TOOLS/releases/download/widget-v0.1/app-debug.apk">دانلود ویجت</a>
   <ol><li>فایل دانلودشده را باز کنید و اگر گوشی پرسید، اجازه‌ی نصب بدهید.</li>
   <li>انگشت را روی جای خالی صفحه‌ی اصلی نگه دارید و «ویجت‌ها» را بزنید.</li>
-  <li>ویجت «تقویم» را به صفحه بکشید.</li></ol>
+  <li>ویجت «تقویم» یا «نقل‌قول‌ها» را به صفحه بکشید.</li></ol>
   <p class="cal-hint">اگر نصب نشد، نسخه‌ی قبلی را حذف و دوباره نصب کنید. ویجت یادداشت‌ها و یادآوری‌ها را نشان نمی‌دهد.</p></details>`;
 
 function paint() {
