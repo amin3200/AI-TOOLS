@@ -81,12 +81,6 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .cal-widget a.cal-go{display:inline-block;margin-top:10px;padding:10px 22px;line-height:1.6;white-space:nowrap;text-decoration:none}
 .cal a.cal-send{display:inline-block;padding:10px 22px;line-height:1.6;text-decoration:none}
 .cal-warn{margin:6px 0;padding:8px 10px;border-radius:12px;background:#fff3cd;color:#5c4400;font-size:13px}
-.ms-view{position:relative;max-width:420px;margin:10px auto;direction:ltr}
-.ms-view[hidden]{display:none}
-.ms-view video{display:block;width:100%;height:auto;border-radius:14px}
-.ms-box{position:absolute;left:25%;width:50%;top:50%;aspect-ratio:1.586;transform:translateY(-50%);border:2px dashed #ffd400;border-radius:8px}
-.ms-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffd400;font:700 34px/1 sans-serif;text-shadow:0 0 4px #000}
-.ms-out{text-align:center;font-size:22px;font-weight:700}
 .cal-form[hidden]{display:none}
 .cal-month{margin-top:8px}
 .cal-month summary{font-weight:700;cursor:pointer}

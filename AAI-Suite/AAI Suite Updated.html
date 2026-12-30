@@ -578,12 +578,6 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .cal-widget a.cal-go{display:inline-block;margin-top:10px;padding:10px 22px;line-height:1.6;white-space:nowrap;text-decoration:none}
 .cal a.cal-send{display:inline-block;padding:10px 22px;line-height:1.6;text-decoration:none}
 .cal-warn{margin:6px 0;padding:8px 10px;border-radius:12px;background:#fff3cd;color:#5c4400;font-size:13px}
-.ms-view{position:relative;max-width:420px;margin:10px auto;direction:ltr}
-.ms-view[hidden]{display:none}
-.ms-view video{display:block;width:100%;height:auto;border-radius:14px}
-.ms-box{position:absolute;left:25%;width:50%;top:50%;aspect-ratio:1.586;transform:translateY(-50%);border:2px dashed #ffd400;border-radius:8px}
-.ms-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffd400;font:700 34px/1 sans-serif;text-shadow:0 0 4px #000}
-.ms-out{text-align:center;font-size:22px;font-weight:700}
 .cal-form[hidden]{display:none}
 .cal-month{margin-top:8px}
 .cal-month summary{font-weight:700;cursor:pointer}
@@ -991,8 +985,8 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
       c = null;
     }
     const arr = (j) => Array.isArray(j) ? j : [j];
-    const M = nrm(arr(m.j), m.mod), W4 = nrm(arr(w.j), w.mod), C = c ? arr(c) : null;
-    if (M.length !== S.length || W4.length !== S.length) throw new Error("پاسخ ناقص از سرور");
+    const M = nrm(arr(m.j), m.mod), W3 = nrm(arr(w.j), w.mod), C = c ? arr(c) : null;
+    if (M.length !== S.length || W3.length !== S.length) throw new Error("پاسخ ناقص از سرور");
     const tz = (a) => Date.parse(a[0].hourly.time[0] + ":00Z");
     const snap2 = S.map(
       (s, k) => M[k].latitude == null ? null : hav(s, { lat: M[k].latitude, lon: M[k].longitude }) * KT
@@ -1001,10 +995,10 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
       ...B,
       at: Date.now(),
       m: M,
-      w: W4,
+      w: W3,
       c: C,
       tm0: tz(M),
-      tw0: tz(W4),
+      tw0: tz(W3),
       tc0: C ? tz(C) : 0,
       snap: snap2,
       fbm: m.fb,
@@ -1053,7 +1047,7 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
     return mx <= 3 ? 0.5 : mx <= 6 ? 1 : mx <= 15 ? 2 : mx <= 40 ? 10 : mx <= 100 ? 20 : 50;
   }
   function chartSvg(rows, total, series, lim, label, wps) {
-    const W4 = 340, H4 = 140, L3 = 30, R3 = 8, T = 10, B = 24, x = (n) => L3 + (W4 - L3 - R3) * (total ? n / total : 0);
+    const W3 = 340, H4 = 140, L3 = 30, R2 = 8, T = 10, B = 24, x = (n) => L3 + (W3 - L3 - R2) * (total ? n / total : 0);
     let mx = lim[1] * 1.2;
     series.forEach(
       (s) => rows.forEach((r) => {
@@ -1061,18 +1055,18 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
       })
     );
     const y = (v) => T + (H4 - T - B) * (1 - v / mx);
-    let g = `<rect x="${L3}" y="${y(mx)}" width="${W4 - L3 - R3}" height="${y(lim[1]) - y(mx)}" fill="#d93025" opacity=".1"/><rect x="${L3}" y="${y(lim[1])}" width="${W4 - L3 - R3}" height="${y(lim[0]) - y(lim[1])}" fill="#e37400" opacity=".12"/>`;
+    let g = `<rect x="${L3}" y="${y(mx)}" width="${W3 - L3 - R2}" height="${y(lim[1]) - y(mx)}" fill="#d93025" opacity=".1"/><rect x="${L3}" y="${y(lim[1])}" width="${W3 - L3 - R2}" height="${y(lim[0]) - y(lim[1])}" fill="#e37400" opacity=".12"/>`;
     const st = niceStep(mx);
     for (let v = 0; v <= mx; v += st)
-      g += `<line x1="${L3}" x2="${W4 - R3}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L3 - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="var(--muted)">${fa(+v.toFixed(1))}</text>`;
+      g += `<line x1="${L3}" x2="${W3 - R2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L3 - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="var(--muted)">${fa(+v.toFixed(1))}</text>`;
     const xs = [5, 10, 20, 25, 50, 100, 200].find((s) => total / s <= 6) || 200;
     for (let n = 0; n <= total + 0.01; n += xs)
       g += `<text x="${x(n)}" y="${H4 - 8}" text-anchor="middle" font-size="9" fill="var(--muted)">${fa(Math.round(n))}</text>`;
-    g += `<text x="${W4 - R3}" y="${H4 - 0}" text-anchor="end" font-size="8" fill="var(--faint)">nm</text>`;
+    g += `<text x="${W3 - R2}" y="${H4 - 0}" text-anchor="end" font-size="8" fill="var(--faint)">nm</text>`;
     wps.forEach((w) => {
       g += `<line x1="${x(w.nm)}" x2="${x(w.nm)}" y1="${T}" y2="${H4 - B}" stroke="var(--faint)" stroke-width=".7" stroke-dasharray="2 3"/><text x="${x(w.nm)}" y="${T - 2}" text-anchor="middle" font-size="8" fill="var(--muted)">${esc(w.l)}</text>`;
     });
-    g += `<line x1="${L3}" x2="${W4 - R3}" y1="${y(lim[1])}" y2="${y(lim[1])}" stroke="#d93025" stroke-width="1" stroke-dasharray="4 3"/><line x1="${L3}" x2="${W4 - R3}" y1="${y(lim[0])}" y2="${y(lim[0])}" stroke="#e37400" stroke-width="1" stroke-dasharray="4 3"/>`;
+    g += `<line x1="${L3}" x2="${W3 - R2}" y1="${y(lim[1])}" y2="${y(lim[1])}" stroke="#d93025" stroke-width="1" stroke-dasharray="4 3"/><line x1="${L3}" x2="${W3 - R2}" y1="${y(lim[0])}" y2="${y(lim[0])}" stroke="#e37400" stroke-width="1" stroke-dasharray="4 3"/>`;
     series.forEach((s) => {
       let d = "", pen = false;
       rows.forEach((r) => {
@@ -1085,7 +1079,7 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
       });
       g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 3"' : ""} stroke-linejoin="round"/>`;
     });
-    return `<svg class="mchart" viewBox="0 0 ${W4} ${H4}" role="img" aria-label="${label}" direction="ltr">${g}</svg>`;
+    return `<svg class="mchart" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="${label}" direction="ltr">${g}</svg>`;
   }
 
   // src/js/trail/alerts.js
@@ -2742,135 +2736,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     setMode("images");
   }
 
-  // src/js/tools/shift.js
-  var R2 = 16;
-  function findShift(a, b, w, h) {
-    const cost = (dx2, dy2) => {
-      let sum = 0, n = 0;
-      for (let y = R2; y < h - R2; y += 2)
-        for (let x = R2; x < w - R2; x += 2) {
-          sum += Math.abs(a[y * w + x] - b[(y + dy2) * w + x + dx2]);
-          n++;
-        }
-      return sum / n;
-    };
-    let best = { dx: 0, dy: 0, err: Infinity };
-    for (let dy2 = -R2; dy2 <= R2; dy2++)
-      for (let dx2 = -R2; dx2 <= R2; dx2++) {
-        const err2 = cost(dx2, dy2);
-        if (err2 < best.err) best = { dx: dx2, dy: dy2, err: err2 };
-      }
-    const edge = Math.abs(best.dx) === R2 || Math.abs(best.dy) === R2;
-    const fine = (l, r) => {
-      const d = l - 2 * best.err + r;
-      return d > 0 ? (l - r) / (2 * d) : 0;
-    };
-    const { dx, dy, err } = best;
-    return {
-      dx: edge ? dx : dx + fine(cost(dx - 1, dy), cost(dx + 1, dy)),
-      dy: edge ? dy : dy + fine(cost(dx, dy - 1), cost(dx, dy + 1)),
-      err,
-      ok: !edge && err < 25
-    };
-  }
-  function textured(a) {
-    let mean = 0, dev = 0;
-    for (const v of a) mean += v;
-    mean /= a.length;
-    for (const v of a) dev += Math.abs(v - mean);
-    return dev / a.length > 6;
-  }
-
   // src/js/tools/measure.js
-  var REFS = { card: ["کارت بانکی", 8.56], a4: ["کاغذ A4", 29.7] };
-  var W2 = 160;
-  var BOX = 0.5;
   function measure() {
-    $("#view").innerHTML = `<h1>متر جارویی <small>(آزمایشی)</small></h1>
-    <ol><li>مرجع را روی میز بگذارید و طوری از بالا نگاه کنید که ضلع بلندش درست هم‌اندازه‌ی کادر شود.</li>
-    <li>ارتفاع و زاویه‌ی گوشی را ثابت نگه دارید و نشانه‌ی + را روی یک لبه‌ی میز بیاورید.</li>
-    <li>«شروع» را بزنید، آهسته تا لبه‌ی دیگر بروید و «پایان» را بزنید.</li></ol>
-    <div class="tl-row"><select id="mref" class="tl-in" aria-label="مرجع">${Object.entries(REFS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join("")}</select><button type="button" class="chip" id="mgo">روشن کردن دوربین</button></div>
-    <div class="ms-view" hidden><video playsinline muted></video><i class="ms-box"></i><i class="ms-cross">+</i></div>
-    <p id="mout" class="ms-out" aria-live="polite"></p>`;
-    const video = $(".ms-view video"), go = $("#mgo"), out = $("#mout"), canvas = document.createElement("canvas");
-    let stream, key2, last, x = 0, y = 0, bad = 0, running = false;
-    const stop2 = () => {
-      running = false;
-      stream?.getTracks().forEach((t) => t.stop());
-      window.removeEventListener("hashchange", stop2);
-    };
-    const grab = () => {
-      const w = W2, h = Math.round(W2 * video.videoHeight / video.videoWidth);
-      canvas.width = w;
-      canvas.height = h;
-      const g = canvas.getContext("2d", { willReadFrequently: true });
-      g.drawImage(video, 0, 0, w, h);
-      const d = g.getImageData(0, 0, w, h).data, a = new Uint8Array(w * h);
-      for (let i = 0; i < a.length; i++) a[i] = d[i * 4] + d[i * 4 + 1] * 2 + d[i * 4 + 2] >> 2;
-      return { a, w, h };
-    };
-    const length2 = (dx, dy) => Math.hypot(dx, dy) / (BOX * W2 / REFS[$("#mref").value][1]);
-    const show2 = (cm) => `${fa(Math.round(cm))} سانتی‌متر`;
-    const finish = (message) => {
-      running = false;
-      go.textContent = "شروع";
-      $("#mref").disabled = false;
-      out.textContent = message;
-    };
-    const step = () => {
-      if (!running) return;
-      if (video.currentTime !== last) {
-        last = video.currentTime;
-        const now = grab(), s = findShift(key2.a, now.a, key2.w, key2.h);
-        if (!s.ok) bad++;
-        else {
-          bad = 0;
-          out.textContent = show2(length2(x + s.dx, y + s.dy));
-          if (Math.hypot(s.dx, s.dy) > 6) {
-            x += s.dx;
-            y += s.dy;
-            key2 = now;
-          }
-        }
-        if (bad > 8) return finish("رد تصویر گم شد. آهسته‌تر و روی سطح طرح‌دار دوباره شروع کنید.");
-      }
-      requestAnimationFrame(step);
-    };
-    go.onclick = async () => {
-      if (!stream) {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "environment" }
-          });
-        } catch {
-          out.textContent = "دوربین در دسترس نیست. اجازه‌ی دوربین را بررسی کنید.";
-          return;
-        }
-        if (!video.isConnected) return stop2();
-        window.addEventListener("hashchange", stop2);
-        video.srcObject = stream;
-        $(".ms-view").hidden = false;
-        await video.play();
-        go.textContent = "شروع";
-      } else if (!running) {
-        if (!video.videoWidth) return;
-        key2 = grab();
-        if (!textured(key2.a)) {
-          out.textContent = "سطح خیلی ساده است. چند چیز کوچک در مسیر بگذارید.";
-          return;
-        }
-        x = y = bad = 0;
-        running = true;
-        $("#mref").disabled = true;
-        go.textContent = "پایان";
-        step();
-      } else {
-        const s = findShift(key2.a, grab().a, key2.w, key2.h);
-        const cm = length2(x + (s.ok ? s.dx : 0), y + (s.ok ? s.dy : 0));
-        finish(`حدود ${show2(cm)} (برآورد؛ با متر مقایسه کنید)`);
-      }
-    };
+    $("#view").innerHTML = `<h1>متر جارویی</h1>
+    <p>🚧 به‌زودی. اندازه‌گیری با دوربین هنوز به دقت کافی نرسیده است.</p>`;
   }
 
   // src/js/tools/qr-text.js
@@ -3831,7 +3700,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   }
 
   // src/js/app/share.js
-  var W3 = 1080;
+  var W2 = 1080;
   var H = 1920;
   function wrap(ctx, text, width) {
     const lines = [];
@@ -3854,17 +3723,17 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       );
     } catch {
     }
-    const canvas = Object.assign(document.createElement("canvas"), { width: W3, height: H });
+    const canvas = Object.assign(document.createElement("canvas"), { width: W2, height: H });
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = style.bg;
-    ctx.fillRect(0, 0, W3, H);
+    ctx.fillRect(0, 0, W2, H);
     ctx.direction = "rtl";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const write = (text, y2, size2, weight = 400) => {
       ctx.fillStyle = "#141414";
       ctx.font = `${weight} ${size2}px ${FONT}`;
-      ctx.fillText(text, W3 / 2, y2);
+      ctx.fillText(text, W2 / 2, y2);
     };
     write("تأملات", 300, 72, 800);
     if (stamp2) {
@@ -3878,7 +3747,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     for (const line of lines) {
       const width = ctx.measureText(line).width + 48;
       ctx.fillStyle = style.hl;
-      ctx.fillRect((W3 - width) / 2, y - 52, width, 104);
+      ctx.fillRect((W2 - width) / 2, y - 52, width, 104);
       write(line, y, 58);
       y += step;
     }
@@ -3889,7 +3758,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       ctx.direction = "ltr";
       const rows = wrap(ctx, passage.en, 920), room = Math.floor((1500 - y) / 54);
       if (rows.length > room) rows.splice(room - 1, rows.length, `${rows[room - 1]}…`);
-      rows.forEach((row, i) => ctx.fillText(row, W3 / 2, y + 20 + i * 54));
+      rows.forEach((row, i) => ctx.fillText(row, W2 / 2, y + 20 + i * 54));
       ctx.direction = "rtl";
     }
     write(`مارکوس اورلیوس، ${passage.ref}`, 1570, 40);
@@ -4568,7 +4437,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         ["pdf", "PDF"],
         ["units", "تبدیل واحد"],
         ["qr", "QR"],
-        ["measure", "متر جارویی"]
+        ["measure", "متر جارویی (به‌زودی)"]
       ]
     }
   ];
@@ -4633,7 +4502,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var _uid = 0;
   var nextUid = () => ++_uid;
   function svgChart(o) {
-    const W4 = o.w || 704, H4 = o.h || 230, L3 = o.L != null ? o.L : 50, R3 = o.R != null ? o.R : 18, T = o.T != null ? o.T : o.flags && o.flags.length ? 40 : 20, B = o.B != null ? o.B : 36;
+    const W3 = o.w || 704, H4 = o.h || 230, L3 = o.L != null ? o.L : 50, R2 = o.R != null ? o.R : 18, T = o.T != null ? o.T : o.flags && o.flags.length ? 40 : 20, B = o.B != null ? o.B : 36;
     const S = o.series || [];
     let lo = Infinity, hi = -Infinity;
     const feed = (v) => {
@@ -4685,22 +4554,22 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       xb = 1;
     }
     if (xb <= xa) xb = xa + 1;
-    const X = (v) => L3 + (W4 - L3 - R3) * (v - xa) / (xb - xa), Y = (v) => T + (H4 - T - B) * (1 - (v - lo) / (hi - lo));
+    const X = (v) => L3 + (W3 - L3 - R2) * (v - xa) / (xb - xa), Y = (v) => T + (H4 - T - B) * (1 - (v - lo) / (hi - lo));
     const yfmt = o.yFmt || ((v) => fa(+v.toFixed(2)));
     let g = "";
     (o.vbands || []).forEach((b) => {
-      const a = Math.max(X(b.x0), L3), z = Math.min(X(b.x1), W4 - R3);
+      const a = Math.max(X(b.x0), L3), z = Math.min(X(b.x1), W3 - R2);
       if (z > a)
         g += `<rect x="${a.toFixed(1)}" y="${T}" width="${(z - a).toFixed(1)}" height="${H4 - T - B}" fill="${b.color || "#000"}" opacity="${b.op != null ? b.op : 0.06}"/>`;
     });
     (o.bands || []).forEach((b) => {
       const t = Y(Math.min(hi, b.y1)), u = Y(Math.max(lo, b.y0));
       if (u > t)
-        g += `<rect x="${L3}" y="${t.toFixed(1)}" width="${W4 - L3 - R3}" height="${(u - t).toFixed(1)}" fill="${b.color}" opacity="${b.op != null ? b.op : 0.12}"/>`;
+        g += `<rect x="${L3}" y="${t.toFixed(1)}" width="${W3 - L3 - R2}" height="${(u - t).toFixed(1)}" fill="${b.color}" opacity="${b.op != null ? b.op : 0.12}"/>`;
     });
     nt.t.forEach((v) => {
       if (v < lo - 1e-9 || v > hi + 1e-9) return;
-      g += `<line x1="${L3}" x2="${W4 - R3}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="${Math.abs(v) < 1e-9 ? 1.1 : 0.6}"/><text x="${L3 - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${yfmt(v)}</text>`;
+      g += `<line x1="${L3}" x2="${W3 - R2}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="${Math.abs(v) < 1e-9 ? 1.1 : 0.6}"/><text x="${L3 - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${yfmt(v)}</text>`;
     });
     let xt = o.xt;
     if (!xt) {
@@ -4713,10 +4582,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H4 - B}" stroke="var(--line)" stroke-width=".5" stroke-dasharray="2 3"/>`;
       g += `<line x1="${x}" x2="${x}" y1="${H4 - B}" y2="${H4 - B + 4}" stroke="var(--faint)" stroke-width=".8"/>${lines2(x, H4 - B + 16, t.l)}`;
     });
-    g += `<line x1="${L3}" x2="${W4 - R3}" y1="${H4 - B}" y2="${H4 - B}" stroke="var(--faint)" stroke-width="1"/>`;
+    g += `<line x1="${L3}" x2="${W3 - R2}" y1="${H4 - B}" y2="${H4 - B}" stroke="var(--faint)" stroke-width="1"/>`;
     (o.hlines || []).forEach((h) => {
       if (h.y < lo || h.y > hi) return;
-      g += `<line x1="${L3}" x2="${W4 - R3}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color || "var(--faint)"}" stroke-width="1.2" ${h.dash === false ? "" : 'stroke-dasharray="5 4"'}/>${h.l ? `<text x="${W4 - R3 - 3}" y="${(Y(h.y) - 4).toFixed(1)}" text-anchor="end" fill="${h.color || "var(--muted)"}" font-size="10">${h.l}</text>` : ""}`;
+      g += `<line x1="${L3}" x2="${W3 - R2}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color || "var(--faint)"}" stroke-width="1.2" ${h.dash === false ? "" : 'stroke-dasharray="5 4"'}/>${h.l ? `<text x="${W3 - R2 - 3}" y="${(Y(h.y) - 4).toFixed(1)}" text-anchor="end" fill="${h.color || "var(--muted)"}" font-size="10">${h.l}</text>` : ""}`;
     });
     (o.vlines || []).forEach((v) => {
       const x = X(v.x).toFixed(1);
@@ -4727,7 +4596,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     S.forEach((s) => {
       const col = s.color || "var(--accent)";
       if (s.bar) {
-        const nb = s.xs.length, bw = s.bw || Math.max(2, (W4 - L3 - R3) / Math.max(1, nb) * 0.6);
+        const nb = s.xs.length, bw = s.bw || Math.max(2, (W3 - L3 - R2) / Math.max(1, nb) * 0.6);
         s.xs.forEach((x, i) => {
           const v = s.ys[i];
           if (!nz(v) || v <= 0) return;
@@ -4742,7 +4611,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         return;
       }
       if (s.range) {
-        const bw = s.bw || Math.max(6, (W4 - L3 - R3) / Math.max(1, s.xs.length) * 0.46);
+        const bw = s.bw || Math.max(6, (W3 - L3 - R2) / Math.max(1, s.xs.length) * 0.46);
         s.xs.forEach((x, i) => {
           const a2 = s.hi[i], b = s.lo[i];
           if (!nz(a2) || !nz(b)) return;
@@ -4801,7 +4670,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         const put = (i, up) => {
           if (i < 0) return;
           const x = X(s.xs[i]), y = Y(s.ys[i]);
-          g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${col}" stroke="#fff" stroke-width="1.6"/><text x="${Math.max(L3 + 10, Math.min(W4 - R3 - 10, x)).toFixed(1)}" y="${(y + (up ? -9 : 15)).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${yfmt(s.ys[i])}</text>`;
+          g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${col}" stroke="#fff" stroke-width="1.6"/><text x="${Math.max(L3 + 10, Math.min(W3 - R2 - 10, x)).toFixed(1)}" y="${(y + (up ? -9 : 15)).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${yfmt(s.ys[i])}</text>`;
         };
         put(mx, true);
         if (mn !== mx) put(mn, false);
@@ -4817,8 +4686,8 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (o.yTitle)
       g += `<text x="4" y="${T - 8}" text-anchor="start" font-size="10.5">${o.yTitle}</text>`;
     if (o.xTitle)
-      g += `<text x="${W4 - R3}" y="${H4 - 3}" text-anchor="end" font-size="10.5">${o.xTitle}</text>`;
-    return `<svg class="ch" viewBox="0 0 ${W4} ${H4}" role="img" aria-label="${esc(o.label || "نمودار")}"><g font-size="11" fill="var(--muted)" font-family="inherit">${g}</g></svg>`;
+      g += `<text x="${W3 - R2}" y="${H4 - 3}" text-anchor="end" font-size="10.5">${o.xTitle}</text>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="${esc(o.label || "نمودار")}"><g font-size="11" fill="var(--muted)" font-family="inherit">${g}</g></svg>`;
   }
   var legendHtml = (a) => `<div class="lg2">${a.map((x) => `<span><i style="background:${x.c};${x.dash ? "background:repeating-linear-gradient(90deg," + x.c + " 0 6px,transparent 6px 9px)" : ""}${x.box ? ";height:10px;border-radius:2px" : ""}"></i>${x.t}</span>`).join("")}</div>`;
 
@@ -5386,11 +5255,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
               const d = (await r.json()).daily, ix = {};
               d.time.forEach((t, i) => ix[t] = i);
               const g = (k) => d[k + "_" + m[0]] || d[k] || [];
-              const X = g("temperature_2m_max"), N = g("temperature_2m_min"), R3 = g("precipitation_sum");
+              const X = g("temperature_2m_max"), N = g("temperature_2m_min"), R2 = g("precipitation_sum");
               data.fc[m[0]] = {
                 x: td.time.map((t) => ix[t] == null ? null : X[ix[t]]),
                 n: td.time.map((t) => ix[t] == null ? null : N[ix[t]]),
-                r: td.time.map((t) => ix[t] == null ? null : R3[ix[t]])
+                r: td.time.map((t) => ix[t] == null ? null : R2[ix[t]])
               };
             } catch (e) {
               data.fc[m[0]] = null;
@@ -7490,9 +7359,9 @@ ${parts2.map((p) => p.text).join("")}`;
     return g;
   }
   function gaugesSvg(items) {
-    const W4 = 700, w = W4 / items.length;
+    const W3 = 700, w = W3 / items.length;
     const g = items.map((it, i) => {
-      const cx = W4 - w * (i + 0.5), lv = level(it.v, it.lim);
+      const cx = W3 - w * (i + 0.5), lv = level(it.v, it.lim);
       return dial(cx, 92, 68, it.v, it.lim) + txt(
         cx,
         122,
@@ -7501,7 +7370,7 @@ ${parts2.map((p) => p.text).join("")}`;
         `font-weight="800" fill="${color(lv)}"`
       ) + txt(cx, 140, it.label, 12) + txt(cx, 156, "حد توقف " + fa(it.lim[1]) + " " + it.unit, 10.5, 'fill="#59636e"');
     }).join("");
-    return `<svg class="ch" viewBox="0 0 ${W4} 164" role="img" aria-label="بیشینه‌ها نسبت به حدود مجاز" direction="ltr">${g}</svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} 164" role="img" aria-label="بیشینه‌ها نسبت به حدود مجاز" direction="ltr">${g}</svg>`;
   }
   function water(x, y, w, h, hs, fill) {
     const amp = Math.min(14, (hs || 0) * 5), mid = y + h * 0.45, step = w / 4;
@@ -7512,12 +7381,12 @@ ${parts2.map((p) => p.text).join("")}`;
   }
   var arrow = (x, y, from2, c) => from2 == null ? "" : `<g transform="translate(${x} ${y}) rotate(${(from2 + 180) % 360})"><path d="M0 -15 L9 2 L3 2 L3 15 L-3 15 L-3 2 L-9 2 Z" fill="${c}"/></g>`;
   function storyboardSvg(items) {
-    const W4 = 700, n = Math.max(items.length, 4), w = W4 / n, H4 = 216;
+    const W3 = 700, n = Math.max(items.length, 4), w = W3 / n, H4 = 216;
     const g = items.map((it, i) => {
-      const x = W4 - w * (i + 1) + 3, cw = w - 6, cx = x + cw / 2, c = color(it.lv);
+      const x = W3 - w * (i + 1) + 3, cw = w - 6, cx = x + cw / 2, c = color(it.lv);
       return `<rect x="${x}" y="1" width="${cw}" height="${H4 - 2}" rx="10" fill="#f6f8fa" stroke="#d0d7de"/><rect x="${x}" y="1" width="${cw}" height="7" rx="3" fill="${c}"/>` + txt(cx, 27, fHM.format(it.t), 15, 'font-weight="800" fill="#1f2328"') + txt(cx, 43, it.title, 10.5, 'fill="#59636e"') + arrow(cx, 68, it.ad, c) + txt(cx, 97, m0(it.ws) + " گره " + dir8(it.ad), 11.5, 'font-weight="700" fill="#1f2328"') + txt(cx, 112, "تندباد " + m0(it.gu), 10.5, 'fill="#59636e"') + water(x + 1, 118, cw - 2, 58, it.hs, c) + txt(cx, 192, m1(it.hs) + " متر", 14, `font-weight="800" fill="${c}"`) + txt(cx, 207, it.note || "", 10, 'fill="#59636e"');
     }).join("");
-    return `<svg class="ch" viewBox="0 0 ${W4} ${H4}" role="img" aria-label="شرایط در مراحل سفر" direction="ltr">${g}</svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="شرایط در مراحل سفر" direction="ltr">${g}</svg>`;
   }
   var spread = (list2, n) => list2.length <= n ? list2 : Array.from({ length: n }, (_, i) => list2[Math.round(i * (list2.length - 1) / (n - 1))]);
 
@@ -7575,7 +7444,7 @@ ${parts2.map((p) => p.text).join("")}`;
     ];
   }
   function gridSvg(days) {
-    const W4 = 700, L3 = 86, cw = (W4 - L3) / 24, rh = 18;
+    const W3 = 700, L3 = 86, cw = (W3 - L3) / 24, rh = 18;
     let g = "";
     days.forEach((d, i) => {
       const y = i * (rh + 3);
@@ -7588,7 +7457,7 @@ ${parts2.map((p) => p.text).join("")}`;
     [0, 6, 12, 18].forEach((h) => {
       g += `<text x="${L3 + h * cw + cw / 2}" y="${base}" text-anchor="middle" font-size="10" fill="#59636e">${fa(h)}</text>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W4} ${base + 4}" direction="ltr" role="img" aria-label="نمای ساعتی">${g}</svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${base + 4}" direction="ltr" role="img" aria-label="نمای ساعتی">${g}</svg>`;
   }
   function rpPlanner(plan) {
     const { res, pts, lim, speed, hrs, total, from: from2, to, at, hourNote } = plan;
@@ -8932,15 +8801,15 @@ body.rpt-open{overflow:hidden}
   }
   var arrowAt = (x, y, ang, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"><path d="M-4.5 -4.5 L3 0 L-4.5 4.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4.5 -4.5 L3 0 L-4.5 4.5" fill="none" stroke="${c || "#202124"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   function routeMapSvg(P2, rows, labf, etaTxt) {
-    const W4 = 704, H4 = Math.round(Math.min(520, Math.max(300, W4 * 0.62)));
+    const W3 = 704, H4 = Math.round(Math.min(520, Math.max(300, W3 * 0.62)));
     const all = P2.map((p) => [p.lat, p.lon]).concat(rows.map((r) => [r.lat, r.lon]));
-    const B = mapBase(all, W4, H4, { minM: 3e3, pad: { l: 56, r: 20, t: 18, b: 34 } });
+    const B = mapBase(all, W3, H4, { minM: 3e3, pad: { l: 56, r: 20, t: 18, b: 34 } });
     let g = B.bg, layer = "";
     const bb = {
       la0: B.inv(0, H4 - B.pad.b).lat,
       la1: B.inv(0, B.pad.t).lat,
       lo0: B.inv(B.pad.l, 0).lon,
-      lo1: B.inv(W4 - B.pad.r, 0).lon
+      lo1: B.inv(W3 - B.pad.r, 0).lon
     };
     const refs = MPORTS.map((p) => ({ n: p[0], lat: p[1], lon: p[2] })).concat(getFavs()).filter(
       (p) => p.lat >= bb.la0 && p.lat <= bb.la1 && p.lon >= bb.lo0 && p.lon <= bb.lo1 && !P2.some((q) => Math.hypot(B.X(q.lon) - B.X(p.lon), B.Y(q.lat) - B.Y(p.lat)) < 14)
@@ -8967,16 +8836,16 @@ body.rpt-open{overflow:hidden}
         layer += `<circle cx="${B.X(r.lon).toFixed(1)}" cy="${B.Y(r.lat).toFixed(1)}" r="2.8" fill="${col(r.lv)}" stroke="#fff" stroke-width="1"/>`;
     });
     P2.forEach((p, i) => {
-      const r = rows.find((x2) => x2.wp === i), x = B.X(p.lon), y = B.Y(p.lat), right = x < W4 * 0.62, tx = right ? x + 16 : x - 16, an = right ? "start" : "end";
+      const r = rows.find((x2) => x2.wp === i), x = B.X(p.lon), y = B.Y(p.lat), right = x < W3 * 0.62, tx = right ? x + 16 : x - 16, an = right ? "start" : "end";
       layer += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${col(r ? r.lv : -1)}" stroke="#fff" stroke-width="2.2"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="inherit">${labf(i)}</text>
       <text x="${tx.toFixed(1)}" y="${(y - 1).toFixed(1)}" text-anchor="${an}" font-size="11" font-weight="700" fill="var(--ink)" font-family="inherit" stroke="var(--mapbg,#f1f6fb)" stroke-width="3.5" paint-order="stroke">${esc(p.n)}</text>
       ${etaTxt[i] ? `<text x="${tx.toFixed(1)}" y="${(y + 11).toFixed(1)}" text-anchor="${an}" font-size="9.5" fill="var(--muted)" font-family="inherit" stroke="var(--mapbg,#f1f6fb)" stroke-width="3" paint-order="stroke">${etaTxt[i]}</text>` : ""}</g>`;
     });
     g += `<g ${B.clip}>${layer}</g>${B.frame}${mapExtras(B, "nm")}`;
-    return `<svg class="trmap" viewBox="0 0 ${W4} ${H4}" role="img" aria-label="نقشه‌ی مسیر دریایی">${g}</svg>`;
+    return `<svg class="trmap" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="نقشه‌ی مسیر دریایی">${g}</svg>`;
   }
   function levelStrip(rows, total, wps) {
-    const W4 = 704, H4 = 70, L3 = 14, R3 = 14, x = (n) => L3 + (W4 - L3 - R3) * (total ? n / total : 0);
+    const W3 = 704, H4 = 70, L3 = 14, R2 = 14, x = (n) => L3 + (W3 - L3 - R2) * (total ? n / total : 0);
     let g = "";
     for (let i = 1; i < rows.length; i++) {
       const a = rows[i - 1], b = rows[i], lv = Math.max(a.lv, b.lv);
@@ -8985,10 +8854,10 @@ body.rpt-open{overflow:hidden}
     wps.forEach((w) => {
       g += `<line x1="${x(w.nm).toFixed(1)}" x2="${x(w.nm).toFixed(1)}" y1="20" y2="52" stroke="#202124" stroke-width="1.4"/><text x="${x(w.nm).toFixed(1)}" y="14" text-anchor="middle" font-weight="700" font-size="11" fill="#202124">${w.l}</text><text x="${x(w.nm).toFixed(1)}" y="64" text-anchor="middle" font-size="10">${fa(Math.round(w.nm))}</text>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W4} ${H4}" role="img" aria-label="نوار وضعیت طول مسیر"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="نوار وضعیت طول مسیر"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
   }
   function winStripSvg(wins, start) {
-    const W4 = 704, H4 = 88, L3 = 8, R3 = 8, n = wins.length, cw = (W4 - L3 - R3) / n;
+    const W3 = 704, H4 = 88, L3 = 8, R2 = 8, n = wins.length, cw = (W3 - L3 - R2) / n;
     let g = "";
     wins.forEach((w, i) => {
       const d = new Date(w.t), x = L3 + i * cw, sel = Math.abs(w.t - start) < 1.5 * 36e5;
@@ -8998,7 +8867,7 @@ body.rpt-open{overflow:hidden}
       if (d.getHours() < 3 || i === 0)
         g += `<text x="${x.toFixed(1)}" y="20" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--ink)">${new Intl.DateTimeFormat("fa-IR", { weekday: "short", day: "numeric", month: "short" }).format(w.t)}</text><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="24" y2="68" stroke="var(--faint)" stroke-width=".6" stroke-dasharray="2 2"/>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W4} ${H4}" role="img" aria-label="زمان‌های حرکت"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="زمان‌های حرکت"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
   }
 
   // src/js/report/marine.js
@@ -10154,7 +10023,7 @@ Mindset</textarea>
     <label class="label" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="caps" style="width:auto"> انگلیسی با حروف بزرگ</label>
     <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="dl">ذخیره تصویر (PNG)</button><button class="btn" id="shuffle">طرح تصادفی جدید</button></p>
     <div class="label" id="msg"></div>`;
-    const g = (id) => document.getElementById(id), cv = g("c"), ctx = cv.getContext("2d"), W4 = 1080, H4 = 1350, M = 60;
+    const g = (id) => document.getElementById(id), cv = g("c"), ctx = cv.getContext("2d"), W3 = 1080, H4 = 1350, M = 60;
     const PAL = {
       sunset: ["#ff4d2e", "#ff8a2a", "#ffc233", "#c2185b"],
       ocean: ["#0077b6", "#00b4d8", "#90e0ef", "#023e8a"],
@@ -10239,8 +10108,8 @@ Mindset</textarea>
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.moveTo(0, top ? 0 : H4);
-      for (let x = 0; x <= W4; x += 10) ctx.lineTo(x, base + amp * Math.sin(x * fr + ph));
-      ctx.lineTo(W4, top ? 0 : H4);
+      for (let x = 0; x <= W3; x += 10) ctx.lineTo(x, base + amp * Math.sin(x * fr + ph));
+      ctx.lineTo(W3, top ? 0 : H4);
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 1;
@@ -10253,13 +10122,13 @@ Mindset</textarea>
       if (kind2 === "bubbles")
         bands.forEach((b) => {
           for (let i = 0; i < 15; i++)
-            bubble(r() * W4, b[0] + r() * (b[1] - b[0]), 14 + r() * r() * 55, p[i % 4]);
+            bubble(r() * W3, b[0] + r() * (b[1] - b[0]), 14 + r() * r() * 55, p[i % 4]);
         });
       if (kind2 === "flowers")
         bands.forEach((b) => {
           for (let i = 0; i < 8; i++)
             flower(
-              40 + r() * (W4 - 80),
+              40 + r() * (W3 - 80),
               b[0] + r() * (b[1] - b[0]),
               28 + r() * 40,
               p[i % 3],
@@ -10279,7 +10148,7 @@ Mindset</textarea>
       if (kind2 === "confetti")
         bands.forEach((b) => {
           for (let i = 0; i < 26; i++) {
-            const x = r() * W4, y = b[0] + r() * (b[1] - b[0]), s = 8 + r() * 14;
+            const x = r() * W3, y = b[0] + r() * (b[1] - b[0]), s = 8 + r() * 14;
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(r() * 6);
@@ -10295,7 +10164,7 @@ Mindset</textarea>
         });
       if (kind2 === "lines") {
         ctx.fillStyle = p[0];
-        if (!g("head").value.trim()) ctx.fillRect(M, 110, W4 - 2 * M, 8);
+        if (!g("head").value.trim()) ctx.fillRect(M, 110, W3 - 2 * M, 8);
         if (withLine !== null) ctx.fillRect(M, yB, withLine, 8);
       }
     }
@@ -10323,12 +10192,12 @@ Mindset</textarea>
       const [faFam, faW] = g("ffa").value.split(":"), enFam = g("fen").value, yB = 1215;
       ctx.globalAlpha = 1;
       if (bg.startsWith("g:")) {
-        const [a, b2] = bg.slice(2).split(","), gd = ctx.createLinearGradient(0, 0, W4, H4);
+        const [a, b2] = bg.slice(2).split(","), gd = ctx.createLinearGradient(0, 0, W3, H4);
         gd.addColorStop(0, a);
         gd.addColorStop(1, b2);
         ctx.fillStyle = gd;
       } else ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W4, H4);
+      ctx.fillRect(0, 0, W3, H4);
       ctx.shadowColor = "transparent";
       const r = rng(seed * 977 + 13);
       const h = g("handle").value.trim(), lineMode = kind2 === "lines" && lay === "classic";
@@ -10336,15 +10205,15 @@ Mindset</textarea>
       ctx.textBaseline = "alphabetic";
       ctx.font = "700 46px Vazirmatn, sans-serif";
       const hw = h ? ctx.measureText(h).width : 0;
-      motif(kind2, p, r, yB, lineMode ? W4 - 2 * M - (h ? hw + 30 : 0) : null);
+      motif(kind2, p, r, yB, lineMode ? W3 - 2 * M - (h ? hw + 30 : 0) : null);
       ctx.fillStyle = fg;
       if (h) {
         ctx.textAlign = lineMode ? "right" : "center";
-        ctx.fillText(h, lineMode ? W4 - M : W4 / 2, yB + (lineMode ? 16 : 6));
+        ctx.fillText(h, lineMode ? W3 - M : W3 / 2, yB + (lineMode ? 16 : 6));
       }
       const fa2 = g("fa").value.split("\n").map((s) => s.trim()).filter(Boolean);
       const en = g("en").value.split("\n").map((s) => s.trim()).filter(Boolean).map((s) => g("caps").checked ? s.toUpperCase() : s);
-      const maxW = W4 - 2 * M - 40, top = lineMode || g("head").value.trim() ? 150 : 170, bot = lineMode ? yB : 1180;
+      const maxW = W3 - 2 * M - 40, top = lineMode || g("head").value.trim() ? 150 : 170, bot = lineMode ? yB : 1180;
       const fit = (lines, font, size2, mw, sp = 0) => {
         let s = size2;
         for (; s > 24; s -= 2) {
@@ -10363,8 +10232,8 @@ Mindset</textarea>
         fa2.forEach((l, i) => {
           const b2 = y2 + la * (i + 1) - la * 0.28, w = ctx.measureText(l).width;
           ctx.fillStyle = fg;
-          ctx.fillText(l, W4 / 2, b2);
-          if (i === fa2.length - 1) dot(W4 / 2 - w / 2 - sa * 0.12, b2 - sa * 0.04, sa * 0.075, p[0]);
+          ctx.fillText(l, W3 / 2, b2);
+          if (i === fa2.length - 1) dot(W3 / 2 - w / 2 - sa * 0.12, b2 - sa * 0.04, sa * 0.075, p[0]);
         });
       };
       ctx.direction = "ltr";
@@ -10379,7 +10248,7 @@ Mindset</textarea>
           ctx.fillStyle = fg;
           ctx.fillText(ws.join(" "), M + w1, 128);
           ctx.fillStyle = p[0];
-          ctx.fillRect(M + wt + 28, 110, W4 - M - (M + wt + 28), 8);
+          ctx.fillRect(M + wt + 28, 110, W3 - M - (M + wt + 28), 8);
         }
         const eF = (s) => `${FW[enFam] || 500} ${s}px "${enFam}", serif`;
         const se = en.length ? fit(en, eF, 92, maxW) : 0, le = se * 1.2, gap = fa2.length && en.length ? 90 : 0;
@@ -10393,8 +10262,8 @@ Mindset</textarea>
         en.forEach((l, i) => {
           const b2 = y2 + le * (i + 1) - le * 0.25, w = ctx.measureText(l).width;
           ctx.fillStyle = fg;
-          ctx.fillText(l, W4 / 2, b2);
-          if (i === en.length - 1) dot(W4 / 2 + w / 2 + se * 0.1, b2 - se * 0.05, se * 0.05, p[0]);
+          ctx.fillText(l, W3 / 2, b2);
+          if (i === en.length - 1) dot(W3 / 2 + w / 2 + se * 0.1, b2 - se * 0.05, se * 0.05, p[0]);
         });
         return;
       }
@@ -10410,7 +10279,7 @@ Mindset</textarea>
         b = y + hT;
         ctx.font = fTop(sT);
         ctx.fillStyle = fg;
-        tracked(T.top, W4 / 2, b, 14);
+        tracked(T.top, W3 / 2, b, 14);
         y = b + gp;
       }
       if (T.mid) {
@@ -10418,22 +10287,22 @@ Mindset</textarea>
         ctx.font = fMid(sM);
         ctx.fillStyle = fg;
         const w = trackedW(T.mid, 6), cy = b - hM / 2, bh = hM * 0.62;
-        tracked(T.mid, W4 / 2, b, 6);
+        tracked(T.mid, W3 / 2, b, 6);
         ctx.fillStyle = p[0];
-        ctx.fillRect(M, cy - bh / 2, W4 / 2 - w / 2 - 30 - M, bh);
-        ctx.fillRect(W4 / 2 + w / 2 + 30, cy - bh / 2, W4 / 2 - w / 2 - 30 - M, bh);
+        ctx.fillRect(M, cy - bh / 2, W3 / 2 - w / 2 - 30 - M, bh);
+        ctx.fillRect(W3 / 2 + w / 2 + 30, cy - bh / 2, W3 / 2 - w / 2 - 30 - M, bh);
         y = b + gp;
       }
       b = y + hB;
       ctx.font = fBig(sB);
-      const bw = trackedW(T.big, 4), gr = ctx.createLinearGradient(W4 / 2 - bw / 2, 0, W4 / 2 + bw / 2, 0);
+      const bw = trackedW(T.big, 4), gr = ctx.createLinearGradient(W3 / 2 - bw / 2, 0, W3 / 2 + bw / 2, 0);
       gr.addColorStop(0, p[0]);
       gr.addColorStop(1, p[1] === p[0] ? p[0] : p[1]);
       ctx.shadowColor = "rgba(0,0,0,.22)";
       ctx.shadowBlur = 26;
       ctx.shadowOffsetY = 12;
       ctx.fillStyle = gr;
-      tracked(T.big, W4 / 2, b, 4);
+      tracked(T.big, W3 / 2, b, 4);
       ctx.shadowColor = "transparent";
       if (fa2.length) persian(b + 90 - la * 0);
     }
@@ -10701,7 +10570,7 @@ Mindset</textarea>
 
   // src/js/post/editor.js
   function editorPacks() {
-    const W4 = 1080, H4 = 1350, GR = "#22e07a", RD = "#ff3b30", WH = "#ffffff", DM = "#8a8a8a";
+    const W3 = 1080, H4 = 1350, GR = "#22e07a", RD = "#ff3b30", WH = "#ffffff", DM = "#8a8a8a";
     const C = (cx, cy, r) => `M${cx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0`;
     const IC = {
       leaf: "M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19L14 10",
@@ -10731,7 +10600,7 @@ Mindset</textarea>
     };
     const T = (x, y, text, s, c, extra) => Object.assign({ t: "text", x, y, text, s: s || 34, c: c || WH, w: 500 }, extra);
     const I = (k, x, y, sz, c) => ({ t: "icon", k, x, y, w: sz, h: sz, c });
-    const R3 = (x, y, w, h, c, dash, fill) => ({
+    const R2 = (x, y, w, h, c, dash, fill) => ({
       t: "rect",
       x,
       y,
@@ -10916,14 +10785,14 @@ Mindset</textarea>
         if (!IT) IT = { a: gchunk(t, k === "grid" ? 6 : 3) };
         IT.a = IT.a.slice(0, k === "grid" ? 9 : 6);
       }
-      const fa2 = /[\u0600-\u06FF]/.test(t), mx = (x, w) => fa2 ? W4 - x - w : x;
+      const fa2 = /[\u0600-\u06FF]/.test(t), mx = (x, w) => fa2 ? W3 - x - w : x;
       let dy = 0;
       if (k === "contrast") {
         const [A, B] = P22.p, [ca, cb] = gpair(cc, sc(A), sc(B));
         dy = 230;
         o.push(
           P2(
-            W4 / 2,
+            W3 / 2,
             260,
             2,
             680,
@@ -10940,10 +10809,10 @@ Mindset</textarea>
           [A, ca, 290, "inward"],
           [B, cb, 790, "outward"]
         ].forEach(([x, c, cx, fb]) => {
-          cx = fa2 ? W4 - cx : cx;
+          cx = fa2 ? W3 - cx : cx;
           o.push(
             I(iconFor(x, fb), cx - 70, 280, 140, c),
-            R3(cx - 60, 470, 120, 6, c, 0, 1),
+            R2(cx - 60, 470, 120, 6, c, 0, 1),
             T(cx, 700, wrap2(x, 14), x.length < 20 ? 60 : x.length < 40 ? 50 : 40, WH, { w: 700 })
           );
         });
@@ -10951,20 +10820,20 @@ Mindset</textarea>
         const [A, B] = P22.p, [ca, cb] = gpair(cc, sc(A), sc(B));
         dy = 200;
         o.push(
-          R3(mx(110, 250), 380, 250, 250, ca, 1),
+          R2(mx(110, 250), 380, 250, 250, ca, 1),
           I(iconFor(A, "inward"), mx(185, 100), 455, 100, ca),
           I(fa2 ? "arrowL" : "arrow", 440, 405, 200, WH),
-          R3(mx(720, 250), 380, 250, 250, cb),
+          R2(mx(720, 250), 380, 250, 250, cb),
           I(iconFor(B, "outward"), mx(795, 100), 455, 100, cb),
-          T(fa2 ? W4 - 235 : 235, 780, wrap2(A, 12), 50, WH, { w: 700 }),
-          T(fa2 ? W4 - 845 : 845, 780, wrap2(B, 12), 50, WH, { w: 700 })
+          T(fa2 ? W3 - 235 : 235, 780, wrap2(A, 12), 50, WH, { w: 700 }),
+          T(fa2 ? W3 - 845 : 845, 780, wrap2(B, 12), 50, WH, { w: 700 })
         );
       } else if (k === "steps") {
         const n = IT.a.length, bw = 900 / n;
         dy = 160;
         IT.a.forEach((x, i) => {
           const c = gramp(cc, n > 1 ? i / (n - 1) : 1), h = 140 + i * (480 / Math.max(1, n - 1)), X = mx(90 + i * bw, bw - 24), top = 900 - h, L3 = wrap2(x, Math.max(6, Math.floor((bw - 20) / 22))), nl = L3.split("\n").length;
-          o.push(R3(X, top, bw - 24, h, c), T(X + (bw - 24) / 2, top - 30 - nl * 23, L3, 32));
+          o.push(R2(X, top, bw - 24, h, c), T(X + (bw - 24) / 2, top - 30 - nl * 23, L3, 32));
         });
       } else if (k === "growth") {
         const ws = [70, 110, 150, 190, 250];
@@ -10987,12 +10856,12 @@ Mindset</textarea>
           o.push(O(mx(x, w), 450 - w / 2, w, w, gramp(cc, i / 4)));
           x += w + 40;
         });
-        o.push(T(W4 / 2, 860, wrap2(t, 24), gfs(t.length), WH, { w: 700 }));
+        o.push(T(W3 / 2, 860, wrap2(t, 24), gfs(t.length), WH, { w: 700 }));
       } else if (k === "grid") {
         const n = IT.a.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), FB = ["stairs", "rings", "arrow", "nodes", "target", "shield", "loop", "hourglass", "leaf"];
         dy = Math.round(640 - (215 + 400 + (rows - 1) * 280) / 2);
         IT.a.forEach((x, i) => {
-          const c0 = i % cols, cx = ((fa2 ? cols - 1 - c0 : c0) + 0.5) * W4 / cols, cy = 260 + Math.floor(i / cols) * 280;
+          const c0 = i % cols, cx = ((fa2 ? cols - 1 - c0 : c0) + 0.5) * W3 / cols, cy = 260 + Math.floor(i / cols) * 280;
           o.push(
             I(iconFor(x, FB[i % FB.length]), cx - 45, cy - 45, 90, gpick(cc, sc(x) || 1)),
             T(cx, cy + 110, wrap2(x, 16), 32)
@@ -11004,18 +10873,18 @@ Mindset</textarea>
         o.push(
           O(290, 140, 500, 500, "#2a2a2a", 0, 1),
           I(iconFor(t, "rings"), 390, 240, 300, c),
-          R3(440, 720, 200, 5, c, 0, 1),
-          T(W4 / 2, 850 + nl * 34, L3, gfs(t.length), WH, { w: 700 })
+          R2(440, 720, 200, 5, c, 0, 1),
+          T(W3 / 2, 850 + nl * 34, L3, gfs(t.length), WH, { w: 700 })
         );
       }
       o.forEach((q) => {
         q.y += dy;
       });
-      if (author) o.push(T(W4 / 2, 1230, author, 28, DM));
+      if (author) o.push(T(W3 / 2, 1230, author, 28, DM));
       return { objs: o, k, name: GNAME[k] };
     }
     return {
-      W: W4,
+      W: W3,
       H: H4,
       GR,
       RD,
@@ -11024,7 +10893,7 @@ Mindset</textarea>
       IC,
       T,
       I,
-      R: R3,
+      R: R2,
       O,
       gen,
       GNAME,
@@ -11045,7 +10914,7 @@ Mindset</textarea>
       l.href = "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Inter:wght@400;500;700&display=swap";
       document.head.appendChild(l);
     }
-    const { W: W4, H: H4, GR, RD, WH, IC, T, I, R: R3, O, gen, GNAME, packs } = editorPacks();
+    const { W: W3, H: H4, GR, RD, WH, IC, T, I, R: R2, O, gen, GNAME, packs } = editorPacks();
     const PKG = packs[GL_PACK] || Object.values(packs)[0], TPL = PKG.tpls;
     const IMG = {};
     let objs = [], sel = -1, hist = [], fut = [], bg = "#000000", drag = null, tplI = 0, uid = 1;
@@ -11062,7 +10931,7 @@ Mindset</textarea>
     <div class="row" id="gcc" hidden style="gap:8px;margin-top:8px;align-items:center"><span class="label" style="margin:0">رنگ اول / دوم</span><input type="color" id="c1" value="#ff3b30" style="width:56px;height:38px"><input type="color" id="c2" value="#22e07a" style="width:56px;height:38px"></div>
     <p style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="gb">بساز</button><span class="label" id="gn" style="margin:0"></span></p>
   </details>
-  <canvas id="ec" width="${W4}" height="${H4}" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line);touch-action:none;background:#000;margin-top:10px"></canvas>
+  <canvas id="ec" width="${W3}" height="${H4}" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line);touch-action:none;background:#000;margin-top:10px"></canvas>
   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="btn" id="un">↶ بازگشت</button><button class="btn" id="re">↷ جلو</button><button class="btn" id="aT">+ متن</button><button class="btn" id="aI">+ آیکن</button><button class="btn" id="aR">+ مستطیل</button><button class="btn" id="aO">+ دایره</button><button class="btn" id="aP">+ تصویر</button><input type="file" id="fi" accept="image/*" hidden></div>
   <div id="pn" class="note" style="margin-top:10px" hidden></div>
   <div class="label">لایه‌ها</div><div class="chips" id="ly"></div>
@@ -11152,7 +11021,7 @@ Mindset</textarea>
     }
     function render2(ui2) {
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W4, H4);
+      ctx.fillRect(0, 0, W3, H4);
       objs.forEach(draw1);
       if (ui2 && objs[sel]) {
         const b = box(objs[sel]);
@@ -11260,7 +11129,7 @@ Mindset</textarea>
     }
     function pos(e) {
       const r = cv.getBoundingClientRect();
-      return [(e.clientX - r.left) * W4 / r.width, (e.clientY - r.top) * H4 / r.height];
+      return [(e.clientX - r.left) * W3 / r.width, (e.clientY - r.top) * H4 / r.height];
     }
     function hit(x, y) {
       const o = objs[sel];
@@ -11337,7 +11206,7 @@ Mindset</textarea>
       sel = objs.length - 1;
       ui();
     };
-    g("aT").onclick = () => add2(T(W4 / 2, H4 / 2, "متن جدید", 48));
+    g("aT").onclick = () => add2(T(W3 / 2, H4 / 2, "متن جدید", 48));
     g("aI").onclick = () => {
       const ks = Object.keys(IC);
       const o = objs[sel];
@@ -11345,10 +11214,10 @@ Mindset</textarea>
         snap2();
         o.k = ks[(ks.indexOf(o.k) + 1) % ks.length];
         ui();
-      } else add2(I(ks[0], W4 / 2 - 50, H4 / 2 - 50, 100, GR));
+      } else add2(I(ks[0], W3 / 2 - 50, H4 / 2 - 50, 100, GR));
     };
-    g("aR").onclick = () => add2(R3(W4 / 2 - 100, H4 / 2 - 100, 200, 200, GR));
-    g("aO").onclick = () => add2(O(W4 / 2 - 100, H4 / 2 - 100, 200, 200, WH));
+    g("aR").onclick = () => add2(R2(W3 / 2 - 100, H4 / 2 - 100, 200, 200, GR));
+    g("aO").onclick = () => add2(O(W3 / 2 - 100, H4 / 2 - 100, 200, 200, WH));
     g("aP").onclick = () => g("fi").click();
     g("fi").onchange = (e) => {
       const f = e.target.files[0];
@@ -11362,7 +11231,7 @@ Mindset</textarea>
           add2({
             t: "img",
             src: k,
-            x: W4 / 2 - im.width * s / 2,
+            x: W3 / 2 - im.width * s / 2,
             y: H4 / 2 - im.height * s / 2,
             w: im.width * s,
             h: im.height * s
@@ -11600,7 +11469,7 @@ Mindset</textarea>
   var spdCol = (v, vmax) => `hsl(${((1 - Math.max(0, Math.min(1, v / vmax))) * 220).toFixed(0)} 78% 46%)`;
   function trackMap(t, S, o) {
     o = o || {};
-    const pts = t.pts, K = S.K, n = pts.length, thumb = !!o.thumb, W4 = o.w || 704;
+    const pts = t.pts, K = S.K, n = pts.length, thumb = !!o.thumb, W3 = o.w || 704;
     if (n < 2) return `<div class="msg">برای رسم نقشه حداقل دو نقطه لازم است.</div>`;
     const ex = [];
     S.fl.forEach((f) => ex.push([f.lat, f.lon]));
@@ -11616,11 +11485,11 @@ Mindset</textarea>
         thumb ? 110 : 300,
         Math.min(
           o.maxH || (thumb ? 190 : 580),
-          (W4 - padv.l - padv.r) / aspect / 0.9 + padv.t + padv.b
+          (W3 - padv.l - padv.r) / aspect / 0.9 + padv.t + padv.b
         )
       )
     );
-    const B = mapBase(all, W4, H4, { pad: padv, minM: 100, noGrid: thumb, fit: thumb ? 0.86 : 0.84 });
+    const B = mapBase(all, W3, H4, { pad: padv, minM: 100, noGrid: thumb, fit: thumb ? 0.86 : 0.84 });
     let g = B.bg, L3 = "";
     const step = Math.max(1, Math.floor(n / 700)), ids = [];
     for (let i = 0; i < n; i += step) ids.push(i);
@@ -11694,7 +11563,7 @@ Mindset</textarea>
         placed.push({ x, y });
         let h = 26 + near2 % 4 * 11;
         if (y - h < 8) h = Math.max(14, y - 8);
-        const d = x > W4 - pad2(B) - 34 ? -1 : 1;
+        const d = x > W3 - pad2(B) - 34 ? -1 : 1;
         L3 += flagG(x, y, fa(f.n), f.col, {
           h,
           dir: d,
@@ -11715,12 +11584,12 @@ Mindset</textarea>
     g += `<g ${B.clip}>${L3}</g>${B.frame}`;
     if (!thumb) {
       g += mapExtras(B, K.u === "nm" ? "nm" : "m");
-      const gid = "sg" + B.uid, gx = W4 - B.pad.r - 136, gy = H4 - B.pad.b - 16;
+      const gid = "sg" + B.uid, gx = W3 - B.pad.r - 136, gy = H4 - B.pad.b - 16;
       g += `<defs><linearGradient id="${gid}" x1="0" x2="1">${[0, 0.25, 0.5, 0.75, 1].map((r) => `<stop offset="${r}" stop-color="hsl(${(1 - r) * 220} 78% 46%)"/>`).join("")}</linearGradient></defs><g font-family="inherit"><rect x="${gx - 6}" y="${gy - 16}" width="132" height="34" rx="6" fill="var(--card)" opacity=".88"/><rect x="${gx}" y="${gy}" width="120" height="7" rx="3.5" fill="url(#${gid})"/><text x="${gx}" y="${gy - 4}" font-size="9.5" fill="var(--ink)">سرعت</text><text x="${gx}" y="${gy + 16}" font-size="9" fill="var(--muted)" text-anchor="start">۰</text><text x="${gx + 120}" y="${gy + 16}" font-size="9" fill="var(--muted)" text-anchor="end">${fspd(vmax, K.sp)}</text></g>`;
       g += `<text x="${B.pad.l + 8}" y="${B.pad.t + 15}" font-size="10.5" fill="var(--muted)" font-family="inherit">${fa((S.bboxW / 1e3).toFixed(S.bboxW < 1e4 ? 2 : 1))} × ${fa((S.bboxH / 1e3).toFixed(S.bboxH < 1e4 ? 2 : 1))} km</text>`;
     }
     if (o.keepInv) MAPINV = B.inv;
-    return `<svg class="trmap" viewBox="0 0 ${W4} ${H4}" role="img" aria-label="نقشه‌ی مسیر با پرچم‌ها و نشانه‌های مسافت">${g}</svg>`;
+    return `<svg class="trmap" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="نقشه‌ی مسیر با پرچم‌ها و نشانه‌های مسافت">${g}</svg>`;
   }
   var MAPINV = null;
   var pad2 = (B) => B.pad.r;
@@ -13554,9 +13423,9 @@ Mindset</textarea>
 
   // src/js/report/window.js
   function rpWindow(S) {
-    const { W: W4, D: D2, recs, lvl, act, dropped, runs, good, OPSX, fav, inWin } = S;
+    const { W: W3, D: D2, recs, lvl, act, dropped, runs, good, OPSX, fav, inWin } = S;
     if (!D2 || !recs.length) return null;
-    const op = OPSX[W4.op], allow = W4.strict;
+    const op = OPSX[W3.op], allow = W3.strict;
     const fD = new Intl.DateTimeFormat("fa-IR", { weekday: "short", day: "numeric", month: "short" }), fH = (ms) => fa(p2(new Date(ms).getHours())) + ":۰۰";
     const when = (ms) => fD.format(ms) + " " + fH(ms);
     const dayKey = (ms) => {
@@ -13584,12 +13453,12 @@ Mindset</textarea>
         type: "callout",
         tone: "ok",
         title: "پنجره‌ی مناسب وجود دارد.",
-        t: `نخستین بازه: ${when(recs[first.s].ms)} تا ${when(recs[first.e - 1].ms + 36e5)} (${fa(first.n)} ساعت${first.worst === 1 ? "، با شرایط احتیاط" : ""}). در مجموع ${fa(good.length)} پنجره‌ی حداقل ${fa(W4.dur)} ساعته در ۷ روز آینده هست.`
+        t: `نخستین بازه: ${when(recs[first.s].ms)} تا ${when(recs[first.e - 1].ms + 36e5)} (${fa(first.n)} ساعت${first.worst === 1 ? "، با شرایط احتیاط" : ""}). در مجموع ${fa(good.length)} پنجره‌ی حداقل ${fa(W3.dur)} ساعته در ۷ روز آینده هست.`
       } : {
         type: "callout",
         tone: "bad",
         title: "پنجره‌ای پیدا نشد.",
-        t: (longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W4.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست.") + " حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید."
+        t: (longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W3.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست.") + " حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید."
       }
     );
     B.push({
@@ -13599,7 +13468,7 @@ Mindset</textarea>
         {
           l: "پنجره‌ی مناسب",
           v: fa(good.length),
-          s: "حداقل " + fa(W4.dur) + " ساعت پیوسته",
+          s: "حداقل " + fa(W3.dur) + " ساعت پیوسته",
           tone: good.length ? "ok" : "bad"
         },
         { l: "ساعت مجاز", v: fa(okHours) + " از " + fa(tot), s: pct1(okHours / tot), tone: "info" },
@@ -13744,7 +13613,7 @@ Mindset</textarea>
       ),
       note: "ساعتی که چند معیار را هم‌زمان رد کند، در ردیف هر کدام شمرده می‌شود."
     });
-    const wmN = (WAVEM.find((x) => x[0] === W4.wm) || WAVEM[0])[1], wdN = (MODELS.find((x) => x[0] === W4.wd) || MODELS[0])[2];
+    const wmN = (WAVEM.find((x) => x[0] === W3.wm) || WAVEM[0])[1], wdN = (MODELS.find((x) => x[0] === W3.wd) || MODELS[0])[2];
     B.push({ type: "h", t: "پارامترهای محاسبه" });
     B.push({
       type: "table",
@@ -13754,8 +13623,8 @@ Mindset</textarea>
       rows: [
         ["نوع کار", esc(op.n)],
         ["مکان", esc(fav.n) + " — " + coordDms(fav.lat, fav.lon)],
-        ["حداقل طول پنجره", fa(W4.dur) + " ساعت"],
-        ["سخت‌گیری", W4.strict ? "مناسب و احتیاط" : "فقط مناسب"],
+        ["حداقل طول پنجره", fa(W3.dur) + " ساعت"],
+        ["سخت‌گیری", W3.strict ? "مناسب و احتیاط" : "فقط مناسب"],
         ["مدل موج", esc(wmN)],
         ["مدل باد", esc(wdN)]
       ].map((r) => [{ h: r[0] }, { h: r[1], c: "l" }])
@@ -13782,8 +13651,8 @@ Mindset</textarea>
         ["نوع کار", esc(op.n)],
         ["مکان", esc(fav.n)],
         ["مختصات", coordTxt(fav.lat, fav.lon)],
-        ["حداقل طول پنجره", fa(W4.dur) + " ساعت"],
-        ["سخت‌گیری", W4.strict ? "مناسب و احتیاط" : "فقط مناسب"],
+        ["حداقل طول پنجره", fa(W3.dur) + " ساعت"],
+        ["سخت‌گیری", W3.strict ? "مناسب و احتیاط" : "فقط مناسب"],
         ["منبع داده", "Open-Meteo Marine"]
       ],
       blocks: B,
@@ -13805,8 +13674,8 @@ Mindset</textarea>
       wm: "best_match",
       wd: "best_match"
     };
-    let W4 = Object.assign(defW, store.get("win", {}));
-    const persist = () => store.set("win", W4);
+    let W3 = Object.assign(defW, store.get("win", {}));
+    const persist = () => store.set("win", W3);
     const fDay = new Intl.DateTimeFormat("fa-IR", {
       weekday: "short",
       day: "numeric",
@@ -13814,16 +13683,16 @@ Mindset</textarea>
     });
     const fH = (ms) => fa(String(new Date(ms).getHours()).padStart(2, "0")) + ":۰۰";
     const crits = () => {
-      const op = OPS[W4.op], out = [];
+      const op = OPS[W3.op], out = [];
       Object.keys(CRIT).forEach((k) => {
-        const on = W4.on[W4.op] && W4.on[W4.op][k] != null ? W4.on[W4.op][k] : k in op.c;
-        const lim = W4.lim[W4.op] && W4.lim[W4.op][k] || (Array.isArray(op.c[k]) ? op.c[k] : CRIT[k].def);
+        const on = W3.on[W3.op] && W3.on[W3.op][k] != null ? W3.on[W3.op][k] : k in op.c;
+        const lim = W3.lim[W3.op] && W3.lim[W3.op][k] || (Array.isArray(op.c[k]) ? op.c[k] : CRIT[k].def);
         out.push({ k, on, lim });
       });
       return out;
     };
     const favs = getFavs();
-    if (!W4.fav || !favs.some((f) => f.n === W4.fav)) W4.fav = favs[0] ? favs[0].n : null;
+    if (!W3.fav || !favs.some((f) => f.n === W3.fav)) W3.fav = favs[0] ? favs[0].n : null;
     $("#view").innerHTML = `<h1>AAI Window</h1>
     <p class="lead">پنجره‌ی عملیات: بازه‌هایی از ۷ روز آینده که شرایط دریا برای کار انتخابی مجاز است.</p>
     <div class="label">نوع کار</div><div class="chips" id="wop"></div>
@@ -13831,7 +13700,7 @@ Mindset</textarea>
     <div class="mtools"><select id="wloc" aria-label="مکان"></select></div>
     <form class="row" id="wadd"><input type="text" id="wan" placeholder="نام نقطه‌ی جدید" aria-label="نام"><input type="text" id="wac" dir="ltr" placeholder="26.7256, 52.0726" aria-label="مختصات"><button class="btn" type="submit">افزودن</button></form>
     <div class="row mtools2">
-      <label class="mf">حداقل طول پنجره (ساعت)<input type="text" inputmode="numeric" id="wdur" value="${W4.dur}"></label>
+      <label class="mf">حداقل طول پنجره (ساعت)<input type="text" inputmode="numeric" id="wdur" value="${W3.dur}"></label>
       <div class="mf">سخت‌گیری<div class="chips" id="wst"></div></div>
     </div>
     <details class="mlim"><summary>شرایط و حدود مجاز این کار</summary>
@@ -13841,23 +13710,23 @@ Mindset</textarea>
       <div class="row mtools2"><label class="mf">مدل موج<select id="wwm">${WAVEM.map((m) => `<option value="${m[0]}">${m[1]}</option>`).join("")}</select></label>
       <label class="mf">مدل باد<select id="wwd">${MODELS.map((m) => `<option value="${m[0]}">${m[2]}</option>`).join("")}</select></label></div></details>
     <div id="wres"></div>`;
-    $("#wwm").value = W4.wm;
-    $("#wwd").value = W4.wd;
+    $("#wwm").value = W3.wm;
+    $("#wwd").value = W3.wd;
     function fillLoc() {
       const f = getFavs();
       $("#wloc").innerHTML = f.map(
-        (p) => `<option value="${esc(p.n)}"${p.n === W4.fav ? " selected" : ""}>${esc(p.n)}</option>`
+        (p) => `<option value="${esc(p.n)}"${p.n === W3.fav ? " selected" : ""}>${esc(p.n)}</option>`
       ).join("");
     }
     function drawCtl() {
       $("#wop").innerHTML = Object.entries(OPS).map(
-        ([k, v]) => `<button class="chip" aria-pressed="${k === W4.op}" data-o="${k}">${v.n}</button>`
+        ([k, v]) => `<button class="chip" aria-pressed="${k === W3.op}" data-o="${k}">${v.n}</button>`
       ).join("");
       $("#wst").innerHTML = [
         ["مناسب", "0"],
         ["مناسب و احتیاط", "1"]
       ].map(
-        ([n, v]) => `<button class="chip" aria-pressed="${+v === W4.strict}" data-s="${v}">${n}</button>`
+        ([n, v]) => `<button class="chip" aria-pressed="${+v === W3.strict}" data-s="${v}">${n}</button>`
       ).join("");
       $("#wlim").innerHTML = "<tr><th></th><th>احتیاط از</th><th>توقف از</th></tr>" + crits().map((c) => {
         const d = CRIT[c.k], flag = d.d === "flag";
@@ -13869,7 +13738,7 @@ Mindset</textarea>
     $("#wop").onclick = (e) => {
       const b = e.target.closest("[data-o]");
       if (!b) return;
-      W4.op = b.dataset.o;
+      W3.op = b.dataset.o;
       persist();
       drawCtl();
       run2();
@@ -13877,29 +13746,29 @@ Mindset</textarea>
     $("#wst").onclick = (e) => {
       const b = e.target.closest("[data-s]");
       if (!b) return;
-      W4.strict = +b.dataset.s;
+      W3.strict = +b.dataset.s;
       persist();
       drawCtl();
       render2();
     };
     $("#wloc").onchange = (e) => {
-      W4.fav = e.target.value;
+      W3.fav = e.target.value;
       persist();
       run2();
     };
     $("#wdur").onchange = (e) => {
       const v = parseInt(LATIN(e.target.value), 10);
       if (v >= 1 && v <= 72) {
-        W4.dur = v;
+        W3.dur = v;
         persist();
         render2();
-      } else e.target.value = W4.dur;
+      } else e.target.value = W3.dur;
     };
     $("#wlim").onchange = (e) => {
       const t = e.target;
       if (t.dataset.u) {
-        W4.on[W4.op] = W4.on[W4.op] || {};
-        W4.on[W4.op][t.dataset.u] = t.checked;
+        W3.on[W3.op] = W3.on[W3.op] || {};
+        W3.on[W3.op][t.dataset.u] = t.checked;
         persist();
         run2();
         return;
@@ -13912,19 +13781,19 @@ Mindset</textarea>
         }
         const c = crits().find((x) => x.k === t.dataset.l), l = c.lim.slice();
         l[+t.dataset.j] = v;
-        W4.lim[W4.op] = W4.lim[W4.op] || {};
-        W4.lim[W4.op][t.dataset.l] = l;
+        W3.lim[W3.op] = W3.lim[W3.op] || {};
+        W3.lim[W3.op][t.dataset.l] = l;
         persist();
         render2();
       }
     };
     $("#wwm").onchange = (e) => {
-      W4.wm = e.target.value;
+      W3.wm = e.target.value;
       persist();
       run2();
     };
     $("#wwd").onchange = (e) => {
-      W4.wd = e.target.value;
+      W3.wd = e.target.value;
       persist();
       run2();
     };
@@ -13939,7 +13808,7 @@ Mindset</textarea>
       const f = getFavs().filter((x) => x.n !== n);
       f.push({ n, lat: ll.lat, lon: ll.lon });
       store.set("mfav", f);
-      W4.fav = n;
+      W3.fav = n;
       persist();
       $("#wan").value = "";
       $("#wac").value = "";
@@ -13949,7 +13818,7 @@ Mindset</textarea>
     let D2 = null, seq = 0, recs = [], sel = -1, WST = null;
     setReporter(() => WST ? rpWindow(WST) : null);
     async function run2() {
-      const my = ++seq, p = getFavs().find((f) => f.n === W4.fav);
+      const my = ++seq, p = getFavs().find((f) => f.n === W3.fav);
       if (!p) {
         $("#wres").innerHTML = '<div class="msg">یک نقطه از علاقه‌مندی‌ها انتخاب یا اضافه کنید.</div>';
         return;
@@ -13958,7 +13827,7 @@ Mindset</textarea>
       $("#wres").innerHTML = '<div class="msg" style="margin-top:16px">در حال دریافت پیش‌بینی...</div>';
       try {
         const needCu = crits().some((c) => c.on && c.k === "cu");
-        const d = await winFetch(p, W4.wm, W4.wd, needCu);
+        const d = await winFetch(p, W3.wm, W3.wd, needCu);
         if (my !== seq) return;
         D2 = d;
         recs = winRecs(d);
@@ -13991,7 +13860,7 @@ Mindset</textarea>
         return { lv: miss && lv < 2 ? -1 : lv, why, miss };
       });
       {
-        const allow = W4.strict;
+        const allow = W3.strict;
         const runs = [];
         let s = -1;
         for (let i = 0; i <= recs.length; i++) {
@@ -14002,13 +13871,13 @@ Mindset</textarea>
             s = -1;
           }
         }
-        const good = runs.filter((r) => r.n >= W4.dur), longest = runs.reduce((a, r) => !a || r.n > a.n ? r : a, null);
+        const good = runs.filter((r) => r.n >= W3.dur), longest = runs.reduce((a, r) => !a || r.n > a.n ? r : a, null);
         const inWin = /* @__PURE__ */ new Set();
         good.forEach((r) => {
           for (let i = r.s; i < r.e; i++) inWin.add(i);
         });
         WST = {
-          W: { ...W4 },
+          W: { ...W3 },
           D: D2,
           recs,
           lvl,
@@ -14017,19 +13886,19 @@ Mindset</textarea>
           runs,
           good,
           OPSX: OPS,
-          fav: getFavs().find((f) => f.n === W4.fav) || { n: W4.fav, lat: 0, lon: 0 },
+          fav: getFavs().find((f) => f.n === W3.fav) || { n: W3.fav, lat: 0, lon: 0 },
           inWin
         };
         const when = (ms) => fDay.format(ms) + " " + fH(ms);
         const first = good[0];
         let head;
         if (first) {
-          head = `<div class="mcard st0"><div class="mtop"><span class="mst">پنجره دارید</span><span class="mmeta">${esc(OPS[W4.op].n)} • ${esc(W4.fav)}</span></div>
+          head = `<div class="mcard st0"><div class="mtop"><span class="mst">پنجره دارید</span><span class="mmeta">${esc(OPS[W3.op].n)} • ${esc(W3.fav)}</span></div>
           <p class="owbig">${when(recs[first.s].ms)} تا ${fDay.format(recs[first.e - 1].ms + 36e5)} ${fH(recs[first.e - 1].ms + 36e5)}</p>
           <p class="muted">نزدیک‌ترین بازه‌ی ${fa(first.n)} ساعته${first.worst === 1 ? " (با شرایط احتیاط)" : ""}. ${good.length > 1 ? `در مجموع ${fa(good.length)} پنجره‌ی مناسب در ۷ روز آینده هست.` : ""}</p></div>`;
         } else {
-          head = `<div class="mcard st2"><div class="mtop"><span class="mst">پنجره‌ای پیدا نشد</span><span class="mmeta">${esc(OPS[W4.op].n)} • ${esc(W4.fav)}</span></div>
-          <p class="muted">${longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W4.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست."} حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید.</p></div>`;
+          head = `<div class="mcard st2"><div class="mtop"><span class="mst">پنجره‌ای پیدا نشد</span><span class="mmeta">${esc(OPS[W3.op].n)} • ${esc(W3.fav)}</span></div>
+          <p class="muted">${longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W3.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست."} حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید.</p></div>`;
         }
         const warn = (D2.fbm || D2.fbw ? `<p class="mwarn">مدل ${D2.fbm ? "موج" : ""}${D2.fbm && D2.fbw ? " و " : ""}${D2.fbw ? "باد" : ""} انتخابی پاسخ نداد؛ از حالت خودکار استفاده شد.</p>` : "") + (dropped.length ? `<p class="mwarn">داده‌ی ${dropped.map((c) => CRIT[c.k].n).join("، ")} برای این نقطه یا مدل موجود نیست و در تصمیم حساب نشد.</p>` : "");
         const wl = good.length ? `<h3 class="mh">پنجره‌ها</h3><div class="wlist">${good.slice(0, 8).map(
