@@ -72,6 +72,8 @@ export async function buildSite(app) {
   let html = replaceOnce(app, /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect"[^\n]*\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^\n]*/, head);
   html = replaceOnce(html, /<script>\n\(\(\) => \{/, `${assets}<script src="pwa.js" defer></script>\n<script>\n(() => {`);
   await writeFile(new URL('index.html', site), html);
+  // The Android widget reads new passages from here, without a new APK.
+  await cp(new URL('src/js/app/book.json', root), new URL('book.json', site));
 
   const coreHash = createHash('sha256').update(html);
   const extraHash = createHash('sha256');

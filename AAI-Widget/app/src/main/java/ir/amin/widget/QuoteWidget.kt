@@ -11,6 +11,9 @@ import android.icu.util.ULocale
 import android.net.Uri
 import android.widget.RemoteViews
 import org.json.JSONArray
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Date
 import java.util.TimeZone
 
@@ -24,9 +27,66 @@ class QuoteWidget : AppWidgetProvider() {
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        render(context, manager, ids)
+        // متن تازه از سایت؛ بدون نصب دوباره‌ی برنامه
+        val pending = goAsync()
+        Thread {
+            try {
+                if (refresh(context)) render(context, manager, ids)
+            } catch (_: Exception) {
+                // بدون اینترنت: همان متن قبلی می‌ماند
+            } finally {
+                pending.finish()
+            }
+        }.start()
+    }
+
+    private fun parse(text: String): JSONArray {
+        val book = JSONArray(text)
+        require(book.length() > 0)
+        for (i in 0 until book.length()) {
+            val item = book.getJSONObject(i)
+            item.getString("text")
+            item.getString("ref")
+        }
+        return book
+    }
+
+    // نسخه‌ی دریافتی، مگر آنکه نباشد، خراب باشد یا از نسخه‌ی داخل APK کوتاه‌تر باشد
+    private fun load(context: Context): JSONArray {
+        val bundled = parse(context.assets.open("book.json").bufferedReader().use { it.readText() })
+        val cached = runCatching { parse(File(context.filesDir, "book.json").readText()) }.getOrNull()
+        return if (cached != null && cached.length() >= bundled.length()) cached else bundled
+    }
+
+    // اگر فایل سایت تغییر نکرده باشد (ETag) چیزی دانلود نمی‌شود
+    private fun refresh(context: Context): Boolean {
+        val store = context.getSharedPreferences("book", Context.MODE_PRIVATE)
+        val cache = File(context.filesDir, "book.json")
+        val connection = URL(BOOK_URL).openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 4000
+            connection.readTimeout = 4000
+            if (cache.exists()) {
+                store.getString("etag", null)?.let { connection.setRequestProperty("If-None-Match", it) }
+            }
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return false
+            val text = connection.inputStream.bufferedReader().use { it.readText() }
+            parse(text)
+            val temp = File(context.filesDir, "book.tmp")
+            temp.writeText(text)
+            if (!temp.renameTo(cache)) return false
+            store.edit().putString("etag", connection.getHeaderField("ETag")).apply()
+            return true
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val now = System.currentTimeMillis()
         val local = now + TimeZone.getDefault().getOffset(now)
-        val book = JSONArray(context.assets.open("book.json").bufferedReader().use { it.readText() })
+        val book = load(context)
         // هر ۳۰ دقیقه بند بعدی
         val day = local / 86_400_000L
         val slot = (local % 86_400_000L) / 1_800_000L
@@ -45,5 +105,9 @@ class QuoteWidget : AppWidgetProvider() {
             setOnClickPendingIntent(R.id.root, open)
         }
         manager.updateAppWidget(ids, views)
+    }
+
+    private companion object {
+        const val BOOK_URL = "https://amin3200.github.io/AI-TOOLS/book.json"
     }
 }

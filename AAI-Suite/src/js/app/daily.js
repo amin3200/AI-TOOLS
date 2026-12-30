@@ -1,6 +1,7 @@
 import passages from './book.json';
 import { $ } from '../core/dom.js';
 import { ICON, SCENE } from './daily-art.js';
+import { bindGuide } from './daily-guide.js';
 import { applyPrefs, prefs, resetPrefs, setPref, settingsPanel } from './daily-prefs.js';
 import { sendStory } from './share.js';
 
@@ -26,22 +27,22 @@ export function current(live = prefs().live) {
 }
 
 const icon = (name, label, attrs) =>
-  `<button type="button" class="daily-ico" title="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</button>`;
+  `<button type="button" class="daily-ico" data-tip="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</button>`;
 const link = (name, label, attrs) =>
-  `<a class="daily-ico" title="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</a>`;
+  `<a class="daily-ico" data-tip="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</a>`;
 const item = (mode, stamp, label) =>
   `<button type="button" data-send="${mode}" data-stamp="${stamp}">${label}</button>`;
 
 export const dailyCard = () => `<figure class="daily" id="daily">
   <div class="daily-head">${ICON.book}<b>تأملات</b><div class="daily-date"><strong></strong><small dir="ltr"></small></div>
-    <div class="daily-nav">${icon('prev', 'بند قبلی', 'data-step="-1"')}<button type="button" id="dailymode"></button>${icon('next', 'بند بعدی', 'data-step="1"')}${icon('gear', 'تنظیمات', 'id="dailygear" aria-expanded="false"')}</div></div>
+    <div class="daily-nav">${icon('prev', 'بند قبلی', 'data-step="-1"')}<button type="button" id="dailymode" data-tip="لایو یا ثابت"></button>${icon('next', 'بند بعدی', 'data-step="1"')}${icon('gear', 'تنظیمات', 'id="dailygear" aria-expanded="false"')}<button type="button" class="daily-ico" id="dailyhelp" data-tip="راهنما" aria-label="راهنما">؟</button></div></div>
   <div class="daily-settings" hidden></div>
-  <blockquote tabindex="0" role="button" aria-expanded="false"><span></span></blockquote>
-  <button type="button" class="daily-flip" aria-expanded="false">${ICON.down}<span dir="ltr">English</span></button>
+  <blockquote title="لمس برای متن کامل" tabindex="0" role="button" aria-expanded="false"><span></span></blockquote>
+  <button type="button" class="daily-flip" data-tip="ترجمه‌ی George Long" aria-expanded="false">${ICON.down}<span dir="ltr">English</span></button>
   <p class="daily-en" dir="ltr" lang="en" hidden></p>
   <figcaption></figcaption>
   <div class="daily-foot">
-    <details class="daily-menu"><summary class="daily-ico" title="تصویر: اشتراک و ذخیره" aria-label="تصویر: اشتراک و ذخیره">${ICON.image}</summary>
+    <details class="daily-menu"><summary class="daily-ico" data-tip="تصویر: اشتراک و ذخیره" aria-label="تصویر: اشتراک و ذخیره">${ICON.image}</summary>
       <div>${item('share', 0, 'اشتراک')}${item('share', 1, 'اشتراک با تاریخ و ساعت')}${item('save', 0, 'ذخیره')}${item('save', 1, 'ذخیره با تاریخ و ساعت')}</div></details>
     ${icon('post', 'ساخت پست اینستاگرام از این بند', 'id="dailypost"')}
     ${link('clock', 'قاب ساعت: ساعت و تاریخ تمام‌صفحه', 'href="#clock"')}
@@ -151,10 +152,17 @@ export function bindDailyCard() {
   };
   applyPrefs(card);
   paint();
+  bindGuide(card);
   // تا وقتی کاربر مشغول تایل است، بند عوض نمی‌شود
   const timer = setInterval(() => {
     if (!card.isConnected) clearInterval(timer);
-    else if (!card.matches(':hover, .open') && !menu.open && panel.hidden && english.hidden)
+    else if (
+      !card.matches(':hover, .open') &&
+      !card.querySelector('.daily-guide') &&
+      !menu.open &&
+      panel.hidden &&
+      english.hidden
+    )
       paint();
   }, 5000);
 }

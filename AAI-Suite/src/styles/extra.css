@@ -67,3 +67,17 @@
 .donate summary{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;cursor:pointer;list-style:none;font-size:13px}
 .donate summary svg{width:17px;height:17px;color:#e0457b}
 .donate code{display:block;word-break:break-all;font-size:13px;user-select:all}
+.daily{position:relative}
+.daily-flip,.daily [data-tip]{position:relative}
+#dailyhelp{font-size:17px;font-weight:700}
+@media (hover:hover){.daily [data-tip]:hover::after,.daily [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:30;padding:4px 10px;border-radius:8px;background:#141414;color:#fff;font-size:12px;font-weight:500;line-height:1.7;white-space:nowrap;pointer-events:none}}
+.daily-menu[open] summary::after{display:none}
+.daily-target{outline:3px solid #b8246b;outline-offset:3px}
+.daily-guide{position:absolute;z-index:40;width:min(270px,calc(100% - 16px));padding:12px 14px;border-radius:14px;background:#141414;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.9}
+.daily-guide::before{content:'';position:absolute;top:-6px;left:calc(var(--arrow) - 6px);width:12px;height:12px;background:#141414;transform:rotate(45deg)}
+.daily-guide-head{display:flex;align-items:center;gap:8px}
+.daily-guide-head small{margin-inline-start:auto;opacity:.65}
+.daily-guide p{margin:4px 0 10px}
+.daily-guide button{border:0;background:none;color:inherit;font-size:12.5px;cursor:pointer}
+.daily-guide-foot{display:flex;justify-content:space-between;align-items:center}
+.daily-guide [data-guide="next"]{padding:4px 18px;border-radius:99px;background:#fff;color:#141414;font-weight:700}

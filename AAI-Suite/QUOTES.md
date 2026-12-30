@@ -19,6 +19,7 @@
 1. extract کردن zip در ریشه‌ی پروژه و جایگزینی فایل‌ها.
 2. اجرای `./publish.sh` در Git Bash (format، build، verify، commit و push).
 3. سایت خودکار منتشر می‌شود و APK ویجت هم خودکار ساخته و روی release `widget-v0.1` جایگزین می‌شود.
+- ویجت از نسخه‌ی 0.2 متن تازه را از `book.json` سایت می‌گیرد؛ برای تغییر بندها نصب دوباره‌ی APK لازم نیست.
 - کلید امضای APK در secret با نام `DEBUG_KEYSTORE_BASE64` ثبت شده؛ دوباره نساز.
 - مخزن: `amin3200/AI-TOOLS`.
 

@@ -477,6 +477,20 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .donate summary{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid var(--line);border-radius:99px;cursor:pointer;list-style:none;font-size:13px}
 .donate summary svg{width:17px;height:17px;color:#e0457b}
 .donate code{display:block;word-break:break-all;font-size:13px;user-select:all}
+.daily{position:relative}
+.daily-flip,.daily [data-tip]{position:relative}
+#dailyhelp{font-size:17px;font-weight:700}
+@media (hover:hover){.daily [data-tip]:hover::after,.daily [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:30;padding:4px 10px;border-radius:8px;background:#141414;color:#fff;font-size:12px;font-weight:500;line-height:1.7;white-space:nowrap;pointer-events:none}}
+.daily-menu[open] summary::after{display:none}
+.daily-target{outline:3px solid #b8246b;outline-offset:3px}
+.daily-guide{position:absolute;z-index:40;width:min(270px,calc(100% - 16px));padding:12px 14px;border-radius:14px;background:#141414;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:13px;line-height:1.9}
+.daily-guide::before{content:'';position:absolute;top:-6px;left:calc(var(--arrow) - 6px);width:12px;height:12px;background:#141414;transform:rotate(45deg)}
+.daily-guide-head{display:flex;align-items:center;gap:8px}
+.daily-guide-head small{margin-inline-start:auto;opacity:.65}
+.daily-guide p{margin:4px 0 10px}
+.daily-guide button{border:0;background:none;color:inherit;font-size:12.5px;cursor:pointer}
+.daily-guide-foot{display:flex;justify-content:space-between;align-items:center}
+.daily-guide [data-guide="next"]{padding:4px 18px;border-radius:99px;background:#fff;color:#141414;font-weight:700}
 </style>
 <script>
 (() => {
@@ -1964,6 +1978,68 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   ).join("")}
   <svg class="daily-river" viewBox="0 0 800 48" preserveAspectRatio="none"><path fill="#7cc6f2" d="${wave(22, 14)}"/><path fill="#1c7ed6" opacity=".75" d="${wave(34, 10)}"/></svg></div>`;
 
+  // src/js/app/daily-guide.js
+  var KEY2 = "daily-guide-off";
+  var STEPS = [
+    ["blockquote", "متن بند", "با لمس متن، بند کامل باز و دوباره جمع می‌شود."],
+    [
+      ".daily-flip",
+      "متن انگلیسی",
+      "ترجمه‌ی George Long. تا باز باشد، تصویر و پست دوزبانه ساخته می‌شود."
+    ],
+    ["#dailymode", "لایو یا ثابت", "لایو: تعویض دوره‌ای بندها. ثابت: یک بند برای هر روز."],
+    ['[data-step="1"]', "مرور بندها", "با پیکان‌ها به بند قبلی و بعدی بروید."],
+    ["#dailygear", "تنظیمات", "بازه‌ی تعویض، قلم، اندازه‌ی متن و رنگ‌ها."],
+    [".daily-menu summary", "خروجی تصویر", "اشتراک یا ذخیره، با تاریخ و ساعت یا بدون آن."],
+    ["#dailypost", "پست اینستاگرام", "همین بند مستقیم به پست‌ساز می‌رود."],
+    ['[href="#clock"]', "قاب ساعت", "ساعت و تاریخ تمام‌صفحه."],
+    ['[href$=".apk"]', "ویجت اندروید", "دریافت APK برای صفحه‌ی اصلی گوشی."]
+  ];
+  var closed = false;
+  function bindGuide(card) {
+    let box, target;
+    const close = () => {
+      box?.remove();
+      target?.classList.remove("daily-target");
+      box = target = null;
+    };
+    const show = (i) => {
+      close();
+      const [selector, title, text] = STEPS[i];
+      const last = i === STEPS.length - 1;
+      target = card.querySelector(selector);
+      target.classList.add("daily-target");
+      box = document.createElement("div");
+      box.className = "daily-guide";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-label", "راهنمای تأملات");
+      box.innerHTML = `<div class="daily-guide-head"><b>${title}</b><small>${fa(i + 1)} از ${fa(STEPS.length)}</small>
+      <button type="button" data-guide="close" aria-label="بستن">×</button></div><p>${text}</p>
+      <div class="daily-guide-foot"><button type="button" data-guide="off">دیگر نمایش نده</button>
+      <button type="button" data-guide="next">${last ? "پایان" : "بعدی"}</button></div>`;
+      box.onclick = (e) => {
+        const action = e.target.dataset.guide;
+        if (!action) return;
+        if (action === "next" && !last) return show(i + 1);
+        if (action !== "close") store.set(KEY2, true);
+        closed = true;
+        close();
+      };
+      card.appendChild(box);
+      const c = card.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      const w = box.offsetWidth;
+      const mid = t.left - c.left + t.width / 2;
+      const left = Math.max(8, Math.min(mid - w / 2, c.width - w - 8));
+      box.style.left = `${left}px`;
+      box.style.top = `${t.bottom - c.top + 12}px`;
+      box.style.setProperty("--arrow", `${Math.max(14, Math.min(mid - left, w - 14))}px`);
+      if (i) box.scrollIntoView({ block: "nearest" });
+    };
+    card.querySelector("#dailyhelp").onclick = () => box ? close() : show(0);
+    if (!closed && !store.get(KEY2, false)) show(0);
+  }
+
   // src/js/core/assets.js
   var ASSETS = {
     leafletCss: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
@@ -2038,7 +2114,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   ).join("");
 
   // src/js/app/daily-prefs.js
-  var KEY2 = "aai-daily";
+  var KEY3 = "aai-daily";
   var DEFAULTS = {
     live: true,
     every: 5,
@@ -2051,14 +2127,14 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var EN_URL = "https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5.1.0/files/cormorant-garamond-latin-500-italic.woff2";
   function prefs() {
     try {
-      return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY2)) };
+      return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY3)) };
     } catch {
       return { ...DEFAULTS };
     }
   }
   function setPref(name, value) {
     try {
-      localStorage.setItem(KEY2, JSON.stringify({ ...prefs(), [name]: value }));
+      localStorage.setItem(KEY3, JSON.stringify({ ...prefs(), [name]: value }));
     } catch {
     }
   }
@@ -2112,7 +2188,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   }
   function resetPrefs() {
     try {
-      localStorage.removeItem(KEY2);
+      localStorage.removeItem(KEY3);
     } catch {
     }
   }
@@ -2222,19 +2298,19 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const n = book_default.length;
     return book_default[((day + slot + offset) % n + n) % n];
   }
-  var icon = (name, label, attrs) => `<button type="button" class="daily-ico" title="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</button>`;
-  var link = (name, label, attrs) => `<a class="daily-ico" title="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</a>`;
+  var icon = (name, label, attrs) => `<button type="button" class="daily-ico" data-tip="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</button>`;
+  var link = (name, label, attrs) => `<a class="daily-ico" data-tip="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</a>`;
   var item = (mode, stamp, label) => `<button type="button" data-send="${mode}" data-stamp="${stamp}">${label}</button>`;
   var dailyCard = () => `<figure class="daily" id="daily">
   <div class="daily-head">${ICON.book}<b>تأملات</b><div class="daily-date"><strong></strong><small dir="ltr"></small></div>
-    <div class="daily-nav">${icon("prev", "بند قبلی", 'data-step="-1"')}<button type="button" id="dailymode"></button>${icon("next", "بند بعدی", 'data-step="1"')}${icon("gear", "تنظیمات", 'id="dailygear" aria-expanded="false"')}</div></div>
+    <div class="daily-nav">${icon("prev", "بند قبلی", 'data-step="-1"')}<button type="button" id="dailymode" data-tip="لایو یا ثابت"></button>${icon("next", "بند بعدی", 'data-step="1"')}${icon("gear", "تنظیمات", 'id="dailygear" aria-expanded="false"')}<button type="button" class="daily-ico" id="dailyhelp" data-tip="راهنما" aria-label="راهنما">؟</button></div></div>
   <div class="daily-settings" hidden></div>
-  <blockquote tabindex="0" role="button" aria-expanded="false"><span></span></blockquote>
-  <button type="button" class="daily-flip" aria-expanded="false">${ICON.down}<span dir="ltr">English</span></button>
+  <blockquote title="لمس برای متن کامل" tabindex="0" role="button" aria-expanded="false"><span></span></blockquote>
+  <button type="button" class="daily-flip" data-tip="ترجمه‌ی George Long" aria-expanded="false">${ICON.down}<span dir="ltr">English</span></button>
   <p class="daily-en" dir="ltr" lang="en" hidden></p>
   <figcaption></figcaption>
   <div class="daily-foot">
-    <details class="daily-menu"><summary class="daily-ico" title="تصویر: اشتراک و ذخیره" aria-label="تصویر: اشتراک و ذخیره">${ICON.image}</summary>
+    <details class="daily-menu"><summary class="daily-ico" data-tip="تصویر: اشتراک و ذخیره" aria-label="تصویر: اشتراک و ذخیره">${ICON.image}</summary>
       <div>${item("share", 0, "اشتراک")}${item("share", 1, "اشتراک با تاریخ و ساعت")}${item("save", 0, "ذخیره")}${item("save", 1, "ذخیره با تاریخ و ساعت")}</div></details>
     ${icon("post", "ساخت پست اینستاگرام از این بند", 'id="dailypost"')}
     ${link("clock", "قاب ساعت: ساعت و تاریخ تمام‌صفحه", 'href="#clock"')}
@@ -2336,9 +2412,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     };
     applyPrefs(card);
     paint();
+    bindGuide(card);
     const timer2 = setInterval(() => {
       if (!card.isConnected) clearInterval(timer2);
-      else if (!card.matches(":hover, .open") && !menu.open && panel.hidden && english.hidden)
+      else if (!card.matches(":hover, .open") && !card.querySelector(".daily-guide") && !menu.open && panel.hidden && english.hidden)
         paint();
     }, 5e3);
   }

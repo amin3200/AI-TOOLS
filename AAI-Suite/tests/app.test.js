@@ -40,6 +40,23 @@ describe('AAI Suite (built file)', () => {
     assert.deepEqual(errors, []);
   });
 
+  it('shows the reflections guide on first visit until it is turned off', async () => {
+    const { page, errors } = await open();
+    const guide = page.locator('.daily-guide');
+    await guide.waitFor();
+    for (let i = 0; i < 8; i++) await page.locator('[data-guide="next"]').click();
+    assert.equal(await page.locator('[data-guide="next"]').innerText(), 'پایان');
+    await page.locator('[data-guide="close"]').click();
+    await page.reload();
+    await page.locator('[data-guide="off"]').click();
+    await page.reload();
+    await page.locator('#daily').waitFor();
+    assert.equal(await guide.count(), 0);
+    await page.locator('#dailyhelp').click();
+    await guide.waitFor();
+    assert.deepEqual(errors, []);
+  });
+
   for (const kind of ['walk', 'boat', 'car']) {
     it(`keeps the "${kind}" track type through GPX import and export`, async () => {
       const { page } = await open();
