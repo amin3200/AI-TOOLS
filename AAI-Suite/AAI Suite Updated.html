@@ -361,6 +361,8 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .fp-bar button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px}
 .fp-scroll{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
 .fp-scroll img{width:100%;display:block}
+#ac-map{height:340px;border-radius:12px;border:1px solid var(--line);margin:10px 0;z-index:0;position:relative}
+#ac-map[hidden]{display:none}
 </style><style id="wsty">.wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
 #qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
@@ -1266,11 +1268,11 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 
   // src/js/trail/record.js
   function calc(pts) {
-    let dist = 0, mov = 0, max2 = 0;
+    let dist2 = 0, mov = 0, max2 = 0;
     for (let i = 1; i < pts.length; i++) {
       const d = hmm(pts[i - 1], pts[i]), dt = (pts[i][2] - pts[i - 1][2]) / 1e3;
       if (d >= 1) {
-        dist += d;
+        dist2 += d;
         if (dt > 0) {
           const v = d / dt;
           if (v > 0.3) mov += dt;
@@ -1278,7 +1280,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
         }
       }
     }
-    return { dist, mov, max: max2, dur: pts.length > 1 ? (pts[pts.length - 1][2] - pts[0][2]) / 1e3 : 0 };
+    return { dist: dist2, mov, max: max2, dur: pts.length > 1 ? (pts[pts.length - 1][2] - pts[0][2]) / 1e3 : 0 };
   }
   function watchOn() {
     if (TR.watch != null) return;
@@ -4778,7 +4780,7 @@ ${c}
 
   // src/js/docs/litetext.js
   function litetext() {
-    let file = null, limit = 5e4, clean2 = true, busy = false;
+    let file = null, limit = 5e4, clean3 = true, busy = false;
     $("#view").innerHTML = `
     <h1>متن‌سبک</h1>
     <p class="lead">کتاب و فایل حجیم را به متن کم‌حجم و بخش‌بندی‌شده برای هوش مصنوعی تبدیل کنید</p>
@@ -4803,7 +4805,7 @@ ${c}
       chips();
     };
     $("#lclean").onchange = (e) => {
-      clean2 = e.target.checked;
+      clean3 = e.target.checked;
     };
     $("#lf").onchange = (e) => {
       file = e.target.files[0] || null;
@@ -4813,7 +4815,7 @@ ${c}
     const status = $("#ls"), out = $("#lout");
     $("#lgo").onclick = async () => {
       if (busy || !file) return;
-      const f = file, max2 = limit, strip = clean2;
+      const f = file, max2 = limit, strip = clean3;
       busy = true;
       $("#lgo").disabled = true;
       out.innerHTML = "";
@@ -5359,7 +5361,7 @@ ${parts.map((p) => p.text).join("")}`;
   }
   function simplify(pts, max2) {
     const k = Math.cos(pts[0].lat * Math.PI / 180);
-    const dist = (p, a, b) => {
+    const dist2 = (p, a, b) => {
       const ax = a.lon * k, ay = a.lat, dx = b.lon * k - ax, dy = b.lat - ay, l = dx * dx + dy * dy;
       const t = l ? Math.max(0, Math.min(1, ((p.lon * k - ax) * dx + (p.lat - ay) * dy) / l)) : 0;
       return Math.hypot(p.lon * k - ax - t * dx, p.lat - ay - t * dy);
@@ -5369,7 +5371,7 @@ ${parts.map((p) => p.text).join("")}`;
       let best = -1, far = 2e-3;
       for (let s = 1; s < keep.length; s++)
         for (let i = keep[s - 1] + 1; i < keep[s]; i++) {
-          const d = dist(pts[i], pts[keep[s - 1]], pts[keep[s]]);
+          const d = dist2(pts[i], pts[keep[s - 1]], pts[keep[s]]);
           if (d > far) {
             far = d;
             best = i;
@@ -5536,9 +5538,9 @@ ${parts.map((p) => p.text).join("")}`;
   var txt = (x, y, s, size, o) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" direction="rtl" ${o || 'fill="#1f2328"'}>${s}</text>`;
   function dial(cx, cy, r, value, lim) {
     const top = Math.max(lim[1] * 1.4, (value || 0) * 1.1);
-    const pt = (v, rad3) => {
+    const pt = (v, rad4) => {
       const a = Math.PI * (1 - Math.min(v, top) / top);
-      return (cx + rad3 * Math.cos(a)).toFixed(1) + " " + (cy - rad3 * Math.sin(a)).toFixed(1);
+      return (cx + rad4 * Math.cos(a)).toFixed(1) + " " + (cy - rad4 * Math.sin(a)).toFixed(1);
     };
     const arc = (a, b, c) => `<path d="M${pt(a, r)} A${r} ${r} 0 0 1 ${pt(b, r)}" fill="none" stroke="${c}" stroke-width="14"/>`;
     let g = arc(0, lim[0], LVC[0]) + arc(lim[0], lim[1], LVC[1]) + arc(lim[1], top, LVC[2]);
@@ -6555,11 +6557,11 @@ body.rpt-open{overflow:hidden}
     let map, layer, loading;
     function draw() {
       layer.clearLayers();
-      for (const [name, type, lat, lon, dist, brg2] of POINTS) {
+      for (const [name, type, lat, lon, dist2, brg2] of POINTS) {
         if (off.has(type)) continue;
         const pop = document.createElement("div");
         pop.dir = "rtl";
-        pop.innerHTML = `<b dir="ltr">${esc(name)}</b><br>${TYPES[type][0]}<br><span dir="ltr">${lat}, ${lon}</span><br>${fa(dist)} مایل از FPSO، سمت ${fa(brg2)}°<br><button type="button" class="chip">افزودن به مسیر</button>`;
+        pop.innerHTML = `<b dir="ltr">${esc(name)}</b><br>${TYPES[type][0]}<br><span dir="ltr">${lat}, ${lon}</span><br>${fa(dist2)} مایل از FPSO، سمت ${fa(brg2)}°<br><button type="button" class="chip">افزودن به مسیر</button>`;
         pop.querySelector("button").onclick = () => {
           onAdd({ n: name, lat, lon });
           map.closePopup();
@@ -6609,6 +6611,130 @@ body.rpt-open{overflow:hidden}
     box.querySelector("#fp-img").onclick = showImage;
     box.querySelector("#fp-gpx").onclick = () => giveFile("fpso-points-60M.gpx", "application/gpx+xml", gpx(), false);
     box.querySelector("#fp-csv").onclick = () => giveFile("fpso-points-60M.csv", "text/csv", csv(), false);
+  }
+
+  // src/js/marine/track-math.js
+  var RNM2 = 3440.065;
+  var rad3 = (d) => d * Math.PI / 180;
+  function dist(a, b) {
+    const x = Math.sin(rad3(b.lat - a.lat) / 2) ** 2 + Math.cos(rad3(a.lat)) * Math.cos(rad3(b.lat)) * Math.sin(rad3(b.lon - a.lon) / 2) ** 2;
+    return 2 * RNM2 * Math.asin(Math.sqrt(Math.min(1, x)));
+  }
+  var length = (pts) => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
+  function toSegment(p, a, b) {
+    const k = Math.cos(rad3(p.lat));
+    const ax = (a.lon - p.lon) * k * 60, ay = (a.lat - p.lat) * 60, dx = (b.lon - a.lon) * k * 60, dy = (b.lat - a.lat) * 60;
+    const len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+    return Math.hypot(ax + t * dx, ay + t * dy);
+  }
+  function clean2(pts) {
+    const out = [];
+    for (const p of pts) {
+      const q = out[out.length - 1];
+      if (q && p.t && q.t && dist(q, p) > 60 * Math.max(p.t - q.t, 1e3) / 36e5) continue;
+      out.push(p);
+    }
+    return out;
+  }
+  function compare2(actual, planned) {
+    let moving = 0, movingDist = 0, maxOff = 0, maxAt = null;
+    for (let i = 0; i < actual.length; i++) {
+      const p = actual[i];
+      let off = Infinity;
+      for (let j = 1; j < planned.length; j++)
+        off = Math.min(off, toSegment(p, planned[j - 1], planned[j]));
+      if (off > maxOff) [maxOff, maxAt] = [off, p];
+      const q = actual[i - 1];
+      if (!q || !p.t || !q.t || p.t <= q.t) continue;
+      const d = dist(q, p), h = (p.t - q.t) / 36e5;
+      if (d / h > 1) {
+        moving += h;
+        movingDist += d;
+      }
+    }
+    const first = actual[0], last = actual[actual.length - 1];
+    return {
+      actualDist: length(actual),
+      plannedDist: length(planned),
+      hours: first?.t && last?.t ? (last.t - first.t) / 36e5 : null,
+      speed: moving ? movingDist / moving : null,
+      maxOff,
+      maxAt
+    };
+  }
+
+  // src/js/marine/actual.js
+  function actualPanel() {
+    return `<details class="mlim" id="ac-box"><summary>مقایسه با مسیر واقعی (GPX)</summary>
+    <p class="muted">فایل ضبط‌شده را انتخاب کنید. مسیر بالای صفحه (برنامه) تغییر نمی‌کند. بدون اینترنت هم کار می‌کند، فقط نقشه‌ی زمینه دیده نمی‌شود.</p>
+    <label class="btn" for="ac-file">انتخاب فایل GPX</label><input type="file" id="ac-file" accept=".gpx,application/gpx+xml,text/xml,application/xml" hidden>
+    <div id="ac-out" aria-live="polite"></div>
+    <div id="ac-map" dir="ltr" hidden></div>
+  </details>`;
+  }
+  function readTrack(text) {
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    return [...doc.getElementsByTagName("trkpt")].map((e) => ({
+      lat: parseFloat(e.getAttribute("lat")),
+      lon: parseFloat(e.getAttribute("lon")),
+      t: Date.parse(e.getElementsByTagName("time")[0]?.textContent) || null
+    })).filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+  }
+  var num = (v) => fa(v.toFixed(1));
+  var duration = (h) => {
+    const m = Math.round(h * 60);
+    return `${fa(Math.floor(m / 60))} ساعت و ${fa(m % 60)} دقیقه`;
+  };
+  function bindActual(getRoute) {
+    const box = document.querySelector("#ac-box"), out = box.querySelector("#ac-out"), el = box.querySelector("#ac-map");
+    let map, layer;
+    box.querySelector("#ac-file").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const track = clean2(readTrack(await file.text()));
+      e.target.value = "";
+      if (track.length < 2) {
+        out.innerHTML = '<p class="msg">در این فایل مسیر ضبط‌شده (track) پیدا نشد.</p>';
+        return;
+      }
+      const plan = getRoute(), r = compare2(track, plan);
+      const rows = [
+        ["مسافت برنامه", num(r.plannedDist) + " مایل"],
+        ["مسافت واقعی", num(r.actualDist) + " مایل"],
+        ["زمان کل", r.hours == null ? "—" : duration(r.hours)],
+        ["سرعت متوسط در حرکت", r.speed == null ? "—" : num(r.speed) + " گره"],
+        ["بیشترین فاصله از مسیر برنامه", num(r.maxOff) + " مایل"]
+      ];
+      out.innerHTML = `<table class="lt">${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</table>
+      <p class="muted"><span style="color:#1a73e8">■</span> برنامه &nbsp; <span style="color:#d93025">■</span> واقعی</p>`;
+      try {
+        await ensureLeaflet();
+        if (!el.isConnected) return;
+        el.hidden = false;
+        if (!map) {
+          map = L.map(el);
+          baseTiles(17).addTo(map);
+          layer = L.layerGroup().addTo(map);
+        }
+        layer.clearLayers();
+        const planned = L.polyline(
+          plan.map((p) => [p.lat, p.lon]),
+          { color: "#1a73e8", weight: 3, dashArray: "8 6" }
+        ).addTo(layer);
+        const actual = L.polyline(
+          track.map((p) => [p.lat, p.lon]),
+          { color: "#d93025", weight: 3 }
+        ).addTo(layer);
+        if (r.maxAt)
+          L.circleMarker([r.maxAt.lat, r.maxAt.lon], { radius: 6, color: "#d93025" }).bindTooltip("بیشترین انحراف").addTo(layer);
+        map.invalidateSize();
+        map.fitBounds(planned.getBounds().extend(actual.getBounds()), { padding: [20, 20] });
+      } catch {
+        el.hidden = true;
+        out.insertAdjacentHTML("beforeend", '<p class="muted">نقشه بارگذاری نشد؛ اعداد معتبرند.</p>');
+      }
+    };
   }
 
   // src/js/window/data.js
@@ -7451,6 +7577,7 @@ body.rpt-open{overflow:hidden}
     <div class="mtools"><button class="chip" id="mtap" aria-pressed="false">افزودن نقطه‌ی میانی با لمس نقشه</button></div>
     <div id="mmap" dir="ltr"></div>
     ${pointsPanel()}
+    ${actualPanel()}
     <div class="row mtools2">
       <label class="mf">سرعت متوسط (گره)<input type="text" inputmode="decimal" id="mspd" value="${S.speed}"></label>
       </div>
@@ -7507,6 +7634,7 @@ body.rpt-open{overflow:hidden}
       if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
     const mapEl = $("#mmap");
+    bindActual(() => S.pts);
     bindPoints((p) => {
       addPt(p);
       drawMap(true);

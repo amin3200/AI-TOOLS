@@ -1,3 +1,4 @@
+import { clean, compare } from '../src/js/marine/track-math.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { followAlerts } from '../src/js/trail/alerts.js';
@@ -37,5 +38,26 @@ describe('follow announcements', () => {
     const F = follow({ arrived: true });
     assert.equal(followAlerts(F, 0).length, 1);
     assert.equal(followAlerts(F, 1).length, 0);
+  });
+});
+
+describe('actual track comparison', () => {
+  const plan = [{ lat: 26, lon: 53 }, { lat: 27, lon: 53 }];
+  const t = (h) => Date.parse('2027-01-03T06:00:00Z') + h * 36e5;
+
+  it('gives distance, speed and the largest offset, and drops a GPS jump', () => {
+    const raw = [
+      { lat: 26, lon: 53, t: t(0) },
+      { lat: 26.5, lon: 53.05, t: t(3) },
+      { lat: 29, lon: 53, t: t(3.01) },
+      { lat: 27, lon: 53, t: t(6) },
+    ];
+    const track = clean(raw);
+    assert.equal(track.length, 3);
+    const r = compare(track, plan);
+    assert.ok(Math.abs(r.plannedDist - 60) < 0.2);
+    assert.ok(Math.abs(r.speed - 10) < 0.1);
+    assert.ok(Math.abs(r.maxOff - 2.7) < 0.1);
+    assert.equal(r.hours, 6);
   });
 });

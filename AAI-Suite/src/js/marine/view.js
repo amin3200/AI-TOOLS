@@ -5,6 +5,7 @@ import { parseRouteGpx, routeToGpx } from './gpx.js';
 import { giveFile, safeName } from '../trail/gpx.js';
 import { bindPlanner, plannerPanel } from './planner-view.js';
 import { bindPoints, pointsPanel } from './points.js';
+import { actualPanel, bindActual } from './actual.js';
 import { ensureLeaflet } from '../ui/leaflet.js';
 import { $, esc, fa, store } from '../core/dom.js';
 import {
@@ -125,6 +126,7 @@ export function marine() {
     <div class="mtools"><button class="chip" id="mtap" aria-pressed="false">افزودن نقطه‌ی میانی با لمس نقشه</button></div>
     <div id="mmap" dir="ltr"></div>
     ${pointsPanel()}
+    ${actualPanel()}
     <div class="row mtools2">
       <label class="mf">سرعت متوسط (گره)<input type="text" inputmode="decimal" id="mspd" value="${S.speed}"></label>
       </div>
@@ -190,6 +192,7 @@ export function marine() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   const mapEl = $('#mmap');
+  bindActual(() => S.pts);
   bindPoints((p) => {
     addPt(p);
     drawMap(true);

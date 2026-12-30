@@ -354,3 +354,5 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .fp-bar button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px}
 .fp-scroll{flex:1;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
 .fp-scroll img{width:100%;display:block}
+#ac-map{height:340px;border-radius:12px;border:1px solid var(--line);margin:10px 0;z-index:0;position:relative}
+#ac-map[hidden]{display:none}
