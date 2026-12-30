@@ -37,7 +37,7 @@ describe('calendar and everyday tools', () => {
     assert.equal(await page.locator('.cal-row strong').innerText(), '<b>سارا</b>');
     for (const tab of ['convert', 'diff', 'count', 'theme', 'month']) await page.locator(`[data-tab="${tab}"]`).click();
     await page.locator('[data-tab="theme"]').click();
-    assert.ok((await page.locator('[data-theme-id]').count()) >= 20);
+    assert.ok((await page.locator('[data-theme-id]').count()) >= 14);
     await page.locator('[data-theme-id="yalda"]').click();
     await page.evaluate(() => { location.hash = 'home'; });
     assert.equal(await page.locator('.cal-tile').getAttribute('data-theme'), 'yalda');

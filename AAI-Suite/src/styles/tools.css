@@ -90,3 +90,4 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .cal-form[hidden]{display:none}
 .cal-month{margin-top:8px}
 .cal-month summary{font-weight:700;cursor:pointer}
+.cal-day.marked::before{content:"";position:absolute;top:0;inset-inline-start:6px;width:10px;height:16px;background:#f57c00;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}

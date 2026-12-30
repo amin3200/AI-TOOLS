@@ -108,7 +108,7 @@ function monthPanel() {
       cake = births.some((b) => nextAnnual(b.m, b.d, day) === day),
       flag = events.some((e) => e.day === day),
       memo = memos.some((x) => x.day === day);
-    return `<button type="button" data-day="${day}" class="cal-day${off ? ' off' : ''}${day === now ? ' now' : ''}" aria-pressed="${day === picked}">
+    return `<button type="button" data-day="${day}" class="cal-day${cake || flag || memo ? ' marked' : ''}${off ? ' off' : ''}${day === now ? ' now' : ''}" aria-pressed="${day === picked}">
       <b>${fa(i + 1)}</b><small dir="ltr">${greg(day).d}</small><small>${fa(hijri(day).d)}</small>${cake ? '<em>🎂</em>' : flag ? '<em>📌</em>' : memo ? '<em>📝</em>' : ''}</button>`;
   });
   const notes = [

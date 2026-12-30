@@ -363,8 +363,9 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .fp-scroll img{width:100%;display:block}
 #ac-map{height:340px;border-radius:12px;border:1px solid var(--line);margin:10px 0;z-index:0;position:relative}
 #ac-map[hidden]{display:none}
-#ac-out table{width:100%;table-layout:fixed;font-size:.8rem}
-#ac-out th,#ac-out td{padding:6px 3px;white-space:normal;overflow-wrap:anywhere}
+.wy-zoom{position:absolute;top:54px;right:8px;display:flex;flex-direction:column;gap:2px;z-index:2}
+.wy-zoom[hidden]{display:none}
+.wy-zoom button{width:36px;height:36px;border:0;border-radius:50%;background:#333;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 </style><style id="wsty">.wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
 #qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
@@ -586,6 +587,7 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .cal-form[hidden]{display:none}
 .cal-month{margin-top:8px}
 .cal-month summary{font-weight:700;cursor:pointer}
+.cal-day.marked::before{content:"";position:absolute;top:0;inset-inline-start:6px;width:10px;height:16px;background:#f57c00;clip-path:polygon(0 0,100% 0,100% 100%,50% 70%,0 100%)}
 </style>
 <script>
 (() => {
@@ -2045,10 +2047,24 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   // src/js/calendar/themes.js
   var L2 = "#ffffff";
   var D = "#1d1b26";
-  var N = "#171a2b";
   var W = "#f4f2ff";
   var THEMES = [
-    ["marine", "ناوبری", "بزرگسال", "#0f204b", "#00658f", "#00658f", D, "#f5f9fc", "⚓🧭🚢"],
+    ["marine", "ناوبری", "دریایی", "#0f204b", "#00658f", "#00658f", D, "#f5f9fc", "⚓🧭🚢"],
+    ["abyss", "اقیانوس ژرف", "دریایی", "#03111f", "#0a3d62", "#38bdf8", "#e8f4ff", "#0d2237", "🌊⚓"],
+    ["harbour", "بندر", "دریایی", "#33495c", "#8aa4b8", "#1d4e6f", D, "#f6f9fb", "🚢🏗️⚓"],
+    [
+      "bridge",
+      "پل فرماندهی",
+      "دریایی",
+      "#050b0a",
+      "#10302a",
+      "#3ddc97",
+      "#e6fff4",
+      "#0e1f1b",
+      "🧭📡"
+    ],
+    ["offshore", "فراساحل", "دریایی", "#12263a", "#e8710a", "#b45309", D, "#fffaf4", "🛢️🚁🌊"],
+    ["dawn", "سپیده‌ی دریا", "دریایی", "#1f4e79", "#f4a582", "#1f4e79", D, "#fff8f3", "🌅⛵"],
     ["minimal", "مینیمال", "بزرگسال", "#e9ecef", "#adb5bd", "#212529", D, L2, "◦•◦"],
     ["night", "شب آرام", "بزرگسال", "#14213d", "#000000", "#fca311", W, "#1b2436", "🌙⭐🕯️"],
     ["desert", "کویر", "بزرگسال", "#e09f3e", "#9e2a2b", "#9e2a2b", D, "#fff9ee", "🐫🌵☀️"],
@@ -2056,23 +2072,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     ["garden", "باغ ایرانی", "بزرگسال", "#2d6a4f", "#95d5b2", "#1b4332", D, "#f7fdf9", "🌹🌿⛲"],
     ["tile", "کاشی فیروزه‌ای", "بزرگسال", "#0096a6", "#023e73", "#006d77", D, "#f2fdff", "🔷🕌🔹"],
     ["paper", "دفتر قدیمی", "سالمند", "#d9c6a0", "#8d6e4a", "#6b4226", D, "#fbf3e0", "📜🖋️🍂"],
-    ["large", "درشت‌خوان", "سالمند", "#000000", "#1a1a1a", "#ffd400", "#ffffff", "#000000", ""],
-    ["sunset", "غروب", "جوان", "#ff7b54", "#6a0572", "#c1440e", D, "#fffaf7", "🌅🕊️✨"],
-    ["coffee", "کافه", "جوان", "#6f4e37", "#c8a27a", "#6f4e37", D, "#fdf8f2", "☕📖🥐"],
-    ["blossom", "شکوفه", "جوان", "#ffb3c6", "#fb6f92", "#c9184a", D, "#fff7f9", "🌸🦋🌷"],
-    ["travel", "سفر", "جوان", "#2193b0", "#6dd5ed", "#0b6e8a", D, L2, "✈️🧳🗺️"],
-    ["neon", "نئون گیمر", "نوجوان", "#12002f", "#ff007a", "#00f5d4", W, "#160f2b", "🎮👾⚡"],
-    ["galaxy", "کهکشان", "نوجوان", "#0b0c2a", "#3a0ca3", "#f72585", W, N, "🌌☄️🌙"],
-    ["music", "ریتم", "نوجوان", "#7209b7", "#f77f00", "#7209b7", D, L2, "🎧🎵🎸"],
-    ["sport", "ورزشگاه", "نوجوان", "#007f5f", "#80b918", "#007f5f", D, "#fbfff5", "⚽🏀🏆"],
-    ["street", "خیابان", "نوجوان", "#232526", "#6c757d", "#ffd60a", W, "#2b2d31", "🛹🎨🔥"],
-    ["unicorn", "تک‌شاخ", "کودک", "#ff9ad5", "#8f7bff", "#d63384", D, L2, "🦄🌈⭐"],
-    ["dino", "دایناسور", "کودک", "#4caf50", "#b7d94c", "#2e7d32", D, "#fbfff2", "🦕🌿🥚"],
-    ["space", "فضانورد", "کودک", "#1b1f5e", "#5b2a86", "#ffb703", W, N, "🚀🪐✨"],
-    ["sea", "زیر دریا", "کودک", "#00a6c8", "#1f4e9a", "#0277bd", D, "#f0fbff", "🐠🐙🫧"],
-    ["jungle", "دوستان جنگل", "کودک", "#f4a261", "#2a9d8f", "#b85c00", D, "#fffaf2", "🦁🐒🌴"],
-    ["candy", "آبنبات", "کودک", "#ff6f91", "#ffc75f", "#c2185b", D, "#fff8fb", "🍭🍬🧁"],
-    ["tale", "قصر قصه", "کودک", "#b76cfd", "#ff8fb1", "#7b2cbf", D, "#fdf7ff", "🏰👑🪄"]
+    ["large", "درشت‌خوان", "سالمند", "#000000", "#1a1a1a", "#ffd400", "#ffffff", "#000000", ""]
   ].map(([id, name, age2, c1, c2, accent, ink, card, deco]) => ({
     id,
     name,
@@ -2168,7 +2168,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     picked ??= now;
     const cells = Array.from({ length: jalaliLength(y, m) }, (_, i) => {
       const day = first + i, off = holiday(day) || weekday(day) === 6, cake = births.some((b) => nextAnnual(b.m, b.d, day) === day), flag = events.some((e) => e.day === day), memo = memos.some((x) => x.day === day);
-      return `<button type="button" data-day="${day}" class="cal-day${off ? " off" : ""}${day === now ? " now" : ""}" aria-pressed="${day === picked}">
+      return `<button type="button" data-day="${day}" class="cal-day${cake || flag || memo ? " marked" : ""}${off ? " off" : ""}${day === now ? " now" : ""}" aria-pressed="${day === picked}">
       <b>${fa(i + 1)}</b><small dir="ltr">${greg(day).d}</small><small>${fa(hijri(day).d)}</small>${cake ? "<em>🎂</em>" : flag ? "<em>📌</em>" : memo ? "<em>📝</em>" : ""}</button>`;
     });
     const notes = [
@@ -5286,10 +5286,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
               const d = (await r.json()).daily, ix = {};
               d.time.forEach((t, i) => ix[t] = i);
               const g = (k) => d[k + "_" + m[0]] || d[k] || [];
-              const X = g("temperature_2m_max"), N2 = g("temperature_2m_min"), R3 = g("precipitation_sum");
+              const X = g("temperature_2m_max"), N = g("temperature_2m_min"), R3 = g("precipitation_sum");
               data.fc[m[0]] = {
                 x: td.time.map((t) => ix[t] == null ? null : X[ix[t]]),
-                n: td.time.map((t) => ix[t] == null ? null : N2[ix[t]]),
+                n: td.time.map((t) => ix[t] == null ? null : N[ix[t]]),
                 r: td.time.map((t) => ix[t] == null ? null : R3[ix[t]])
               };
             } catch (e) {
