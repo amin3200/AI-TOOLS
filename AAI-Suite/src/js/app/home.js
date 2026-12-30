@@ -62,6 +62,7 @@ const GROUPS = [
       ['pdf', 'PDF'],
       ['units', 'تبدیل واحد'],
       ['qr', 'QR'],
+      ['measure', 'متر جارویی'],
     ],
   },
 ];

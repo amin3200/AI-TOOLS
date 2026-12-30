@@ -2,6 +2,7 @@ import { mobResume, syncMobBar } from '../trail/mob.js';
 import { calendar } from '../calendar/view.js';
 import { pdfTool } from '../tools/pdf.js';
 import { photo } from '../tools/photo.js';
+import { measure } from '../tools/measure.js';
 import { qr } from '../tools/qr.js';
 import { units } from '../tools/units.js';
 import { clock } from './clock.js';
@@ -31,6 +32,7 @@ const VIEWS = {
   pdf: pdfTool,
   units,
   qr,
+  measure,
   youtube: youtubeAlt,
   apps: appsView,
   torrent: torrentView,
@@ -54,6 +56,7 @@ const NAMES = {
   pdf: 'PDF',
   units: 'تبدیل واحد',
   qr: 'QR',
+  measure: 'متر جارویی',
   apps: 'دانلود برنامه',
   torrent: 'تورنت ابری',
   youtube: 'YouTube',
