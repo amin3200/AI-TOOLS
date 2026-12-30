@@ -20,10 +20,10 @@ export function litetext() {
     <div class="label" id="ls" aria-live="polite"></div>
     <div id="lout"></div>`;
   const chips = () => {
-    $('#lsize').innerHTML = [20000, 50000, 100000]
+    $('#lsize').innerHTML = [20000, 50000, 100000, Infinity]
       .map(
         (n) =>
-          `<button class="chip" aria-pressed="${n === limit}" data-n="${n}">${fa(n / 1000)} هزار</button>`,
+          `<button class="chip" aria-pressed="${n === limit}" data-n="${n}">${n === Infinity ? 'کل کتاب' : `${fa(n / 1000)} هزار`}</button>`,
       )
       .join('');
   };
@@ -85,17 +85,21 @@ export function litetext() {
       const parts = splitParts(pages, max),
         base = f.name.replace(/\.[^.]+$/, '');
       const kb = (n) => fa(Math.max(1, Math.round(n / 1024)));
-      const docs = parts.map(
-        (p, i) =>
-          `# ${base}\nبخش ${i + 1} از ${parts.length} | صفحه‌های ${p.from} تا ${p.to}\n\n${p.text}`,
+      const whole = max === Infinity;
+      const docs = parts.map((p, i) =>
+        whole
+          ? `# ${base}\n\n${p.text}`
+          : `# ${base}\nبخش ${i + 1} از ${parts.length} | صفحه‌های ${p.from} تا ${p.to}\n\n${p.text}`,
       );
-      status.textContent = `${fa(parts.length)} بخش، حدود ${fa(tokens(docs.join('')))} توکن. حجم از ${kb(f.size)} به ${kb(new Blob(docs).size)} کیلوبایت رسید.`;
+      status.textContent = `${whole ? 'کل کتاب' : `${fa(parts.length)} بخش`}، حدود ${fa(tokens(docs.join('')))} توکن. حجم از ${kb(f.size)} به ${kb(new Blob(docs).size)} کیلوبایت رسید.`;
       if (empty.length)
         out.innerHTML = `<div class="msg err">${fa(empty.length)} صفحه تقریباً بدون متن است (احتمالاً عکس یا اسکن): ${esc(fa(empty.slice(0, 30).join('، ')))}${empty.length > 30 ? ' و ...' : ''}</div>`;
       const files = parts.map((p, i) => ({
         text: docs[i],
-        name: `${base}_${i + 1}.md`,
-        title: `بخش ${fa(i + 1)}: صفحه‌های ${fa(p.from)} تا ${fa(p.to)} (حدود ${fa(p.tokens)} توکن)`,
+        name: whole ? `${base}.md` : `${base}_${i + 1}.md`,
+        title: whole
+          ? `کل کتاب در یک فایل (حدود ${fa(p.tokens)} توکن)`
+          : `بخش ${fa(i + 1)}: صفحه‌های ${fa(p.from)} تا ${fa(p.to)} (حدود ${fa(p.tokens)} توکن)`,
       }));
       if (parts.length > 1) {
         const all = `# ${base}\n\n${parts.map((p) => p.text).join('')}`;
