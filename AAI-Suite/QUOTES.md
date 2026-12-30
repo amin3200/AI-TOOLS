@@ -3,10 +3,10 @@
 > این فایل برای دستیار (یا آدم) بعدی است. پیش از افزودن بند تازه آن را کامل بخوان و بدون پرسیدن توضیح، همین روال را اجرا کن.
 
 ## وضعیت
-- بندهای موجود: ۱ تا 200. بندِ بعدی: 201.
+- بندهای موجود: ۱ تا 300. بندِ بعدی: 301.
 - فایل داده: `AAI-Suite/src/js/app/book.json` (سایت و ویجت اندروید هر دو از همین می‌خوانند).
 
-## وقتی گفته شد «۲۰۱ تا ۳۰۰ را برو» (یا هر بازه‌ی دیگر)
+## وقتی گفته شد «۳۰۱ تا ۴۰۰ را برو» (یا هر بازه‌ی دیگر)
 1. بندهای تازه را به **انتهای** `book.json` اضافه کن؛ بندهای قبلی را تغییر نده و جابه‌جا نکن.
 2. قالب هر بند: `{"ref":"کتاب ۲، بند ۱","text":"<فارسی>","en":"<انگلیسی>"}` (ارقام ref فارسی).
 3. انگلیسی: ترجمه‌ی George Long، عیناً از منبع (از حافظه ننویس):
@@ -14,7 +14,7 @@
 4. فارسی: ترجمه‌ی روان و ادبی از همان متن انگلیسی، با لحن بندهای قبلی.
 5. تکرار نباشد: **متن انگلیسی** را مقایسه کن، نه فقط شماره را. شماره‌ی پاراگراف منبع همیشه با شماره‌ی رایجِ بند یکی نیست (ستون‌های جدول زیر).
 6. همین فایل را هم به‌روز کن (وضعیت و جدول).
-7. **فایل json تنها تحویل نده.** یک zip بده با ساختار پوشه‌ی پروژه (`AAI-Suite/src/js/app/book.json` و `AAI-Suite/QUOTES.md`) تا در ریشه‌ی پروژه extract شود.
+7. **فایل json تنها تحویل نده. هر بار، حتی اگر فقط یکی تغییر کرده، هر دو فایل با هم در zip باشند.** یک zip بده با ساختار پوشه‌ی پروژه (`AAI-Suite/src/js/app/book.json` و `AAI-Suite/QUOTES.md`) تا در ریشه‌ی پروژه extract شود.
 
 ## روال انتشار (کاربر انجام می‌دهد)
 1. extract کردن zip در ریشه‌ی پروژه و جایگزینی فایل‌ها.
@@ -226,3 +226,103 @@
 | 198 | کتاب ۱۲، بند ۱۸ | 12.21 | In everything always observe what the thing |
 | 199 | کتاب ۱۲، بند ۲۱ | 12.24 | Consider that before long thou wilt be |
 | 200 | کتاب ۱۲، بند ۳۴ | 12.37 | This reflection is most adapted to move |
+| 201 | کتاب ۱، بند ۵ | 1.5 | From my governor, to be neither of |
+| 202 | کتاب ۲، بند ۹ | 2.9 | This thou must always bear in mind, |
+| 203 | کتاب ۲، بند ۱۵ | 2.15 | Remember that all is opinion. For what |
+| 204 | کتاب ۳، بند ۹ | 3.9 | Reverence the faculty which produces opinion. On |
+| 205 | کتاب ۳، بند ۱۴ | 3.14 | No longer wander at hazard; for neither |
+| 206 | کتاب ۳، بند ۱۵ | 3.15 | They know not how many things are |
+| 207 | کتاب ۴، بند ۵ | 4.6 | Death is such as generation is, a |
+| 208 | کتاب ۴، بند ۶ | 4.7 | It is natural that these things should |
+| 209 | کتاب ۴، بند ۱۴ | 4.15 | Thou hast existed as a part. Thou |
+| 210 | کتاب ۴، بند ۱۶ | 4.17 | Within ten days thou wilt seem a |
+| 211 | کتاب ۴، بند ۲۱ | 4.23 | What is the investigation into the truth |
+| 212 | کتاب ۴، بند ۲۳ | 4.25 | Everything harmonizes with me, which is harmonious |
+| 213 | کتاب ۴، بند ۲۸ | 4.30 | A black character, a womanish character, a |
+| 214 | کتاب ۴، بند ۳۰ | 4.32 | The one is a philosopher without a |
+| 215 | کتاب ۴، بند ۴۱ | 4.43 | Thou art a little soul bearing about |
+| 216 | کتاب ۴، بند ۴۷ | 4.49 | If any god told thee that thou |
+| 217 | کتاب ۵، بند ۱۱ | 5.11 | About what am I now employing my |
+| 218 | کتاب ۵، بند ۲۱ | 5.21 | Reverence that which is best in the |
+| 219 | کتاب ۵، بند ۲۷ | 5.27 | Live with the gods. And he does |
+| 220 | کتاب ۵، بند ۳۰ | 5.30 | The intelligence of the universe is social. |
+| 221 | کتاب ۶، بند ۲ | 6.2 | Let it make no difference to thee |
+| 222 | کتاب ۶، بند ۹ | 6.9 | In conformity to the nature of the |
+| 223 | کتاب ۶، بند ۱۸ | 6.18 | How strangely men act. They will not |
+| 224 | کتاب ۶، بند ۲۵ | 6.25 | Consider how many things in the same |
+| 225 | کتاب ۶، بند ۳۳ | 6.33 | Neither the labour which the hand does |
+| 226 | کتاب ۶، بند ۳۴ | 6.34 | How many pleasures have been enjoyed by |
+| 227 | کتاب ۶، بند ۳۸ | 6.38 | Frequently consider the connection of all things |
+| 228 | کتاب ۶، بند ۴۹ | 6.48 | Thou art not dissatisfied, I suppose, because |
+| 229 | کتاب ۶، بند ۵۵ | 6.54 | If sailors abused the helmsman or the |
+| 230 | کتاب ۶، بند ۵۷ | 6.56 | To the jaundiced honey tastes bitter, and |
+| 231 | کتاب ۶، بند ۵۹ | 6.58 | What kind of people are those whom |
+| 232 | کتاب ۷، بند ۲۳ | 7.23 | The universal nature out of the universal |
+| 233 | کتاب ۷، بند ۲۹ | 7.29 | Wipe out the imagination. Stop the pulling |
+| 234 | کتاب ۷، بند ۳۳ | 7.33 | About pain: The pain which is intolerable |
+| 235 | کتاب ۷، بند ۳۴ | 7.34 | About fame: Look at the minds of |
+| 236 | کتاب ۷، بند ۳۸ | 7.37 | It is not right to vex ourselves |
+| 237 | کتاب ۷، بند ۴۰ | 7.39 | Life must be reaped like the ripe |
+| 238 | کتاب ۷، بند ۴۱ | 7.40 | If gods care not for me and |
+| 239 | کتاب ۷، بند ۴۴ | 7.43 | From Plato: But I would make this |
+| 240 | کتاب ۷، بند ۴۵ | 7.44 | For thus it is, men of Athens, |
+| 241 | کتاب ۷، بند ۵۰ | 7.49 | That which has grown from the earth |
+| 242 | کتاب ۷، بند ۵۰ | 7.50 | This is either a dissolution of the |
+| 243 | کتاب ۷، بند ۶۰ | 7.61 | The body ought to be compact, and |
+| 244 | کتاب ۷، بند ۷۰ | 7.71 | The gods who are immortal are not |
+| 245 | کتاب ۷، بند ۷۲ | 7.73 | Whatever the rational and political [social] faculty |
+| 246 | کتاب ۷، بند ۷۵ | 7.76 | The nature of the All moved to |
+| 247 | کتاب ۸، بند ۳ | 8.3 | Alexander and Caius and Pompeius, what are |
+| 248 | کتاب ۸، بند ۶ | 8.6 | The nature of the universal has this |
+| 249 | کتاب ۸، بند ۱۲ | 8.12 | When thou risest from sleep with reluctance, |
+| 250 | کتاب ۸، بند ۲۱ | 8.21 | Turn it [the body] inside out, and |
+| 251 | کتاب ۸، بند ۲۱ | 8.22 | Short-lived are both the praiser and the |
+| 252 | کتاب ۸، بند ۲۴ | 8.26 | Such as bathing appears to thee—oil, sweat, |
+| 253 | کتاب ۸، بند ۲۶ | 8.28 | It is satisfaction to a man to |
+| 254 | کتاب ۸، بند ۲۸ | 8.30 | Pain is either an evil to the |
+| 255 | کتاب ۸، بند ۳۳ | 8.35 | Receive wealth or prosperity without arrogance; and |
+| 256 | کتاب ۸، بند ۳۸ | 8.40 | If thou canst see sharp, look and |
+| 257 | کتاب ۸، بند ۴۰ | 8.42 | If thou takest away thy opinion about |
+| 258 | کتاب ۸، بند ۴۴ | 8.46 | See that thou secure this present time |
+| 259 | کتاب ۸، بند ۵۱ | 8.53 | Neither in thy actions be sluggish nor |
+| 260 | کتاب ۸، بند ۵۴ | 8.57 | No longer let thy breathing only act |
+| 261 | کتاب ۸، بند ۵۶ | 8.59 | To my own free will the free |
+| 262 | کتاب ۸، بند ۵۸ | 8.61 | He who fears death either fears the |
+| 263 | کتاب ۸، بند ۶۰ | 8.63 | In one way an arrow moves, in |
+| 264 | کتاب ۹، بند ۸ | 9.8 | Among the animals which have not reason |
+| 265 | کتاب ۹، بند ۱۰ | 9.10 | Both man and God and the universe |
+| 266 | کتاب ۹، بند ۱۱ | 9.11 | If thou art able, correct by teaching |
+| 267 | کتاب ۹، بند ۲۴ | 9.24 | Quarrels of little children and their sports, |
+| 268 | کتاب ۹، بند ۲۵ | 9.25 | Examine into the quality of the form |
+| 269 | کتاب ۹، بند ۲۸ | 9.29 | Soon will the earth cover us all: |
+| 270 | کتاب ۱۰، بند ۲ | 10.3 | And next thou must observe what thy |
+| 271 | کتاب ۱۰، بند ۱۰ | 10.11 | A spider is proud when it has |
+| 272 | کتاب ۱۰، بند ۱۳ | 10.14 | Inquire of thyself as soon as thou |
+| 273 | کتاب ۱۰، بند ۱۹ | 10.21 | Consider what men are when they are |
+| 274 | کتاب ۱۰، بند ۲۱ | 10.23 | “The earth loves the shower”; and “the |
+| 275 | کتاب ۱۰، بند ۲۳ | 10.25 | Let this always be plain to thee, |
+| 276 | کتاب ۱۰، بند ۲۸ | 10.31 | Like this pig also is he who |
+| 277 | کتاب ۱۰، بند ۳۴ | 10.38 | Leaves, some the wind scatters on the |
+| 278 | کتاب ۱۱، بند ۳ | 11.3 | What a soul that is which is |
+| 279 | کتاب ۱۱، بند ۵ | 11.5 | What is thy art? To be good. |
+| 280 | کتاب ۱۱، بند ۶ | 11.7 | Me and my children if the gods |
+| 281 | کتاب ۱۱، بند ۶ | 11.13 | After tragedy the old comedy was introduced, |
+| 282 | کتاب ۱۱، بند ۶ | 11.14 | But as to the middle comedy which |
+| 283 | کتاب ۱۱، بند ۱۲ | 11.20 | The spherical form of the soul maintains |
+| 284 | کتاب ۱۱، بند ۱۸ | 11.27 | Second, consider what kind of men they |
+| 285 | کتاب ۱۱، بند ۱۸ | 11.29 | Fourth, consider that thou also doest many |
+| 286 | کتاب ۱۱، بند ۱۸ | 11.30 | Fifth, consider that thou dost not even |
+| 287 | کتاب ۱۱، بند ۱۸ | 11.36 | But if thou wilt, receive also a |
+| 288 | کتاب ۱۱، بند ۲۲ | 11.40 | Think of the country mouse and of |
+| 289 | کتاب ۱۱، بند ۲۳ | 11.41 | Socrates used to call the opinions of |
+| 290 | کتاب ۱۱، بند ۲۴ | 11.42 | The Lacedæmonians at their public spectacles used |
+| 291 | کتاب ۱۱، بند ۲۸ | 11.46 | Consider what a man Socrates was when |
+| 292 | کتاب ۱۱، بند ۳۰ | 11.48 | A slave thou art: free speech is |
+| 293 | کتاب ۱۱، بند ۳۴ | 11.51 | When a man kisses his child, said |
+| 294 | کتاب ۱۱، بند ۳۸ | 11.54 | The dispute then, he said, is not |
+| 295 | کتاب ۱۱، بند ۳۹ | 11.55 | Socrates used to say, What do you |
+| 296 | کتاب ۱۲، بند ۱۰ | 12.13 | See what things are in themselves, dividing |
+| 297 | کتاب ۱۲، بند ۱۲ | 12.15 | With respect to that which happens conformably |
+| 298 | کتاب ۱۲، بند ۱۹ | 12.22 | Perceive at last that thou hast in |
+| 299 | کتاب ۱۲، بند ۲۹ | 12.32 | The safety of life is this, to |
+| 300 | کتاب ۱۲، بند ۳۵ | 12.38 | The man to whom that only is |
