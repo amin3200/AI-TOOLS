@@ -9,12 +9,11 @@
 ## وقتی گفته شد «۳۰۱ تا ۴۰۰ را برو» (یا هر بازه‌ی دیگر)
 1. بندهای تازه را به **انتهای** `book.json` اضافه کن؛ بندهای قبلی را تغییر نده و جابه‌جا نکن.
 2. قالب هر بند: `{"ref":"کتاب ۲، بند ۱","text":"<فارسی>","en":"<انگلیسی>"}` (ارقام ref فارسی).
-3. انگلیسی: ترجمه‌ی George Long، عیناً از منبع (از حافظه ننویس):
-   `https://raw.githubusercontent.com/standardebooks/marcus-aurelius_meditations_george-long/master/src/epub/text/book-N.xhtml` (N از ۱ تا ۱۲، هر `<p>` یک بند).
+3. انگلیسی: **فقط** از `AAI-Suite/QUOTES-SOURCE.md`، عیناً (از حافظه یا اینترنت ننویس). از ردیف‌هایی که «—» دارند انتخاب کن و شماره‌ی تازه را همان‌جا بنویس.
 4. فارسی: ترجمه‌ی روان و ادبی از همان متن انگلیسی، با لحن بندهای قبلی.
 5. تکرار نباشد: **متن انگلیسی** را مقایسه کن، نه فقط شماره را. شماره‌ی پاراگراف منبع همیشه با شماره‌ی رایجِ بند یکی نیست (ستون‌های جدول زیر).
 6. همین فایل را هم به‌روز کن (وضعیت و جدول).
-7. **فایل json تنها تحویل نده. هر بار، حتی اگر فقط یکی تغییر کرده، هر دو فایل با هم در zip باشند.** یک zip بده با ساختار پوشه‌ی پروژه (`AAI-Suite/src/js/app/book.json` و `AAI-Suite/QUOTES.md`) تا در ریشه‌ی پروژه extract شود.
+7. **فایل json تنها تحویل نده. هر بار، حتی اگر فقط یکی تغییر کرده، هر سه فایل با هم در zip باشند.** یک zip بده با ساختار پوشه‌ی پروژه (`AAI-Suite/src/js/app/book.json`، `AAI-Suite/QUOTES.md` و `AAI-Suite/QUOTES-SOURCE.md`) تا در ریشه‌ی پروژه extract شود.
 
 ## روال انتشار (کاربر انجام می‌دهد)
 1. extract کردن zip در ریشه‌ی پروژه و جایگزینی فایل‌ها.
@@ -228,7 +227,7 @@
 | 200 | کتاب ۱۲، بند ۳۴ | 12.37 | This reflection is most adapted to move |
 | 201 | کتاب ۱، بند ۵ | 1.5 | From my governor, to be neither of |
 | 202 | کتاب ۲، بند ۹ | 2.9 | This thou must always bear in mind, |
-| 203 | کتاب ۲، بند ۱۵ | 2.15 | Remember that all is opinion. For what |
+| 203 | کتاب ۷، بند ۲۴ | 7.24 | A scowling look is altogether unnatural; when |
 | 204 | کتاب ۳، بند ۹ | 3.9 | Reverence the faculty which produces opinion. On |
 | 205 | کتاب ۳، بند ۱۴ | 3.14 | No longer wander at hazard; for neither |
 | 206 | کتاب ۳، بند ۱۵ | 3.15 | They know not how many things are |
@@ -258,7 +257,7 @@
 | 230 | کتاب ۶، بند ۵۷ | 6.56 | To the jaundiced honey tastes bitter, and |
 | 231 | کتاب ۶، بند ۵۹ | 6.58 | What kind of people are those whom |
 | 232 | کتاب ۷، بند ۲۳ | 7.23 | The universal nature out of the universal |
-| 233 | کتاب ۷، بند ۲۹ | 7.29 | Wipe out the imagination. Stop the pulling |
+| 233 | کتاب ۸، بند ۴۵ | 8.47 | Take me and cast me where thou |
 | 234 | کتاب ۷، بند ۳۳ | 7.33 | About pain: The pain which is intolerable |
 | 235 | کتاب ۷، بند ۳۴ | 7.34 | About fame: Look at the minds of |
 | 236 | کتاب ۷، بند ۳۸ | 7.37 | It is not right to vex ourselves |
@@ -280,7 +279,7 @@
 | 252 | کتاب ۸، بند ۲۴ | 8.26 | Such as bathing appears to thee—oil, sweat, |
 | 253 | کتاب ۸، بند ۲۶ | 8.28 | It is satisfaction to a man to |
 | 254 | کتاب ۸، بند ۲۸ | 8.30 | Pain is either an evil to the |
-| 255 | کتاب ۸، بند ۳۳ | 8.35 | Receive wealth or prosperity without arrogance; and |
+| 255 | کتاب ۵، بند ۱۴ | 5.14 | Reason and the reasoning art [philosophy] are |
 | 256 | کتاب ۸، بند ۳۸ | 8.40 | If thou canst see sharp, look and |
 | 257 | کتاب ۸، بند ۴۰ | 8.42 | If thou takest away thy opinion about |
 | 258 | کتاب ۸، بند ۴۴ | 8.46 | See that thou secure this present time |
@@ -304,7 +303,7 @@
 | 276 | کتاب ۱۰، بند ۲۸ | 10.31 | Like this pig also is he who |
 | 277 | کتاب ۱۰، بند ۳۴ | 10.38 | Leaves, some the wind scatters on the |
 | 278 | کتاب ۱۱، بند ۳ | 11.3 | What a soul that is which is |
-| 279 | کتاب ۱۱، بند ۵ | 11.5 | What is thy art? To be good. |
+| 279 | کتاب ۷، بند ۱۹ | 7.19 | Through the universal substance as through a |
 | 280 | کتاب ۱۱، بند ۶ | 11.7 | Me and my children if the gods |
 | 281 | کتاب ۱۱، بند ۶ | 11.13 | After tragedy the old comedy was introduced, |
 | 282 | کتاب ۱۱، بند ۶ | 11.14 | But as to the middle comedy which |
