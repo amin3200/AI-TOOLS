@@ -1,6 +1,14 @@
 name: Build AAI Widget APK
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'AAI-Suite/src/js/app/book.json'
+      - 'AAI-Widget/**'
+      - '.github/workflows/aai-widget-android.yml'
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -17,6 +25,14 @@ jobs:
           gradle-version: '8.9'
       - name: Copy the passages from the web app
         run: mkdir -p AAI-Widget/app/src/main/assets && cp AAI-Suite/src/js/app/book.json AAI-Widget/app/src/main/assets/
+      - name: Restore the fixed signing key (if the secret exists)
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE" | base64 -d > "$HOME/.android/debug.keystore"
+          fi
       - run: gradle --no-daemon assembleDebug
         working-directory: AAI-Widget
       - uses: actions/upload-artifact@v4
@@ -24,3 +40,7 @@ jobs:
           name: AAI-Widget-APK
           path: AAI-Widget/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Replace the APK on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload widget-v0.1 AAI-Widget/app/build/outputs/apk/debug/app-debug.apk --clobber
