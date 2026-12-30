@@ -305,13 +305,20 @@ const PANELS = {
   theme: themePanel,
 };
 
+const WIDGET_GUIDE = `<details class="cal-card cal-widget"><summary>📱 ویجت تقویم برای گوشی (اندروید)</summary>
+  <a class="cal-go" href="https://github.com/amin3200/AI-TOOLS/releases/download/widget-v0.1/app-debug.apk">دانلود ویجت</a>
+  <ol><li>فایل دانلودشده را باز کنید و اگر گوشی پرسید، اجازه‌ی نصب بدهید.</li>
+  <li>انگشت را روی جای خالی صفحه‌ی اصلی نگه دارید و «ویجت‌ها» را بزنید.</li>
+  <li>ویجت «تقویم» را به صفحه بکشید.</li></ol>
+  <p class="cal-hint">اگر نصب نشد، نسخه‌ی قبلی را حذف و دوباره نصب کنید. ویجت یادداشت‌ها و یادآوری‌ها را نشان نمی‌دهد.</p></details>`;
+
 function paint() {
   const root = $('#cal');
   root.style.cssText = themeStyle();
   root.dataset.theme = theme().id;
   root.innerHTML = `${decor()}<div class="cal-head"><strong>${WEEKDAYS[weekday(today())]} ${jText(today())}</strong><small dir="ltr">${gText(today())}</small><small>${hText(today())}</small></div>
     <div class="cal-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>
-    <div class="cal-card">${PANELS[tab]()}</div>`;
+    <div class="cal-card">${PANELS[tab]()}</div>${WIDGET_GUIDE}`;
   if (tab === 'convert') convert();
   if (tab === 'diff') {
     diff();
