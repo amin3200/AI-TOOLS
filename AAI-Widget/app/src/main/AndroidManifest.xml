@@ -17,5 +17,13 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/calendar_info"/>
     </receiver>
+    <activity android:name=".SyncActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="aaiwidget" android:host="sync"/>
+      </intent-filter>
+    </activity>
   </application>
 </manifest>

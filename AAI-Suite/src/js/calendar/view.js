@@ -165,7 +165,10 @@ const delButton = (key, id) =>
   `<button type="button" data-del="${key}" data-id="${id}" aria-label="حذف">×</button>`;
 function notesPanel() {
   const state = permission();
-  return `<h3>یادآوری</h3>
+  const send = /Android/i.test(navigator.userAgent)
+    ? `<a class="cal-go cal-send" href="${widgetLink()}">فرستادن به ویجت گوشی</a><p class="cal-hint">نسخه‌ی تازه‌ی ویجت باید نصب باشد. بعد از هر تغییر دوباره بفرستید.</p>`
+    : '<p class="cal-hint">برای فرستادن به ویجت، تقویم را در گوشی اندروید باز کنید.</p>';
+  return `${send}<h3>یادآوری</h3>
     <p class="cal-hint">${PERMISSION[state] || '<button type="button" class="cal-go" id="allow">اجازه‌ی اعلان</button>'}</p>
     <form id="rform" class="cal-form"><label>متن<input name="what" maxlength="80" required></label>
     <label>تاریخ${dateFields('remind')}</label><label>ساعت<input type="time" name="time" value="09:00" required></label>
@@ -180,6 +183,7 @@ function notesPanel() {
       .join('')}
     <p class="cal-hint">اعلان فقط وقتی برنامه باز است می‌آید. برای زنگ در حالت بسته، «افزودن به تقویم گوشی» را بزنید.</p>
     <h3>یادداشت</h3>
+    <p class="cal-warn">⚠️ یادداشت‌ها و یادآوری‌ها فقط در همین مرورگر می‌مانند و با پاک کردن داده‌های مرورگر از بین می‌روند. از تب «تولدها» پشتیبان بگیرید.</p>
     <form id="nform" class="cal-form"><label>یادداشت<textarea name="what" maxlength="500" rows="3" required></textarea></label>
     <label>تاریخ${dateFields('note', picked ?? today())}</label><button class="cal-go">ذخیره</button><output></output></form>
     ${list('notes')
@@ -189,6 +193,23 @@ function notesPanel() {
           `<div class="cal-row"><div><strong>${esc(n.text)}</strong><small>${jText(n.day)}</small></div>${delButton('notes', n.id)}</div>`,
       )
       .join('')}`;
+}
+/* فقط موارد امروز به بعد به ویجت اندروید فرستاده می‌شود */
+function widgetLink() {
+  const iso = (day) => {
+    const g = greg(day);
+    return `${g.y}-${String(g.m).padStart(2, '0')}-${String(g.d).padStart(2, '0')}`;
+  };
+  const items = [
+    ...list('notes').map((n) => ({ day: n.day, text: n.text })),
+    ...reminders().map((r) => ({ day: dayOf(r.at), text: `⏰ ${clock(r.at)} ${r.name}` })),
+  ]
+    .filter((x) => x.day >= today())
+    .sort((a, b) => a.day - b.day)
+    .slice(0, 10)
+    .map((x) => [iso(x.day), x.text.slice(0, 60)]);
+  const data = encodeURIComponent(JSON.stringify(items));
+  return `intent://sync?d=${data}#Intent;scheme=aaiwidget;package=ir.amin.widget;end`;
 }
 function download(text, type, name) {
   const a = document.createElement('a');
@@ -310,7 +331,7 @@ const WIDGET_GUIDE = `<details class="cal-card cal-widget"><summary>📱 ویج�
   <ol><li>فایل دانلودشده را باز کنید و اگر گوشی پرسید، اجازه‌ی نصب بدهید.</li>
   <li>انگشت را روی جای خالی صفحه‌ی اصلی نگه دارید و «ویجت‌ها» را بزنید.</li>
   <li>ویجت «تقویم» یا «نقل‌قول‌ها» را به صفحه بکشید.</li></ol>
-  <p class="cal-hint">اگر نصب نشد، نسخه‌ی قبلی را حذف و دوباره نصب کنید. ویجت یادداشت‌ها و یادآوری‌ها را نشان نمی‌دهد.</p></details>`;
+  <p class="cal-hint">اگر نصب نشد، نسخه‌ی قبلی را حذف و دوباره نصب کنید. برای دیدن یادداشت‌ها و یادآوری‌ها در ویجت، از تب «یادآوری و یادداشت» آن‌ها را بفرستید.</p></details>`;
 
 function paint() {
   const root = $('#cal');

@@ -79,3 +79,5 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .cal-widget{margin-top:10px}
 .cal-widget summary{font-weight:700;cursor:pointer}
 .cal-widget a.cal-go{display:inline-block;margin-top:10px;padding:10px 22px;line-height:1.6;white-space:nowrap;text-decoration:none}
+.cal a.cal-send{display:inline-block;padding:10px 22px;line-height:1.6;text-decoration:none}
+.cal-warn{margin:6px 0;padding:8px 10px;border-radius:12px;background:#fff3cd;color:#5c4400;font-size:13px}

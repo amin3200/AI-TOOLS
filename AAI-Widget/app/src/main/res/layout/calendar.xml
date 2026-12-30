@@ -10,4 +10,6 @@
       android:textSize="14sp" android:textColor="#FFFFFF"/>
   <TextView android:id="@+id/gregorian" android:layout_width="wrap_content" android:layout_height="wrap_content"
       android:textSize="11sp" android:textColor="#FFFFFF"/>
+  <TextView android:id="@+id/items" android:layout_width="match_parent" android:layout_height="wrap_content"
+      android:textSize="12sp" android:textColor="#FFFFFF" android:gravity="center" android:maxLines="4" android:ellipsize="end"/>
 </LinearLayout>
