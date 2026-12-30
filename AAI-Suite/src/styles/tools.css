@@ -75,3 +75,4 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .cat-tool{--c1:#6a4c93;--c2:#322659;grid-column:1/-1}
 .cal-tile .cal-deco i{opacity:.3}
 .cal-themes button{background-origin:border-box}
+.cal textarea{width:100%;box-sizing:border-box;font-family:inherit;resize:vertical}

@@ -569,6 +569,7 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .cat-tool{--c1:#6a4c93;--c2:#322659;grid-column:1/-1}
 .cal-tile .cal-deco i{opacity:.3}
 .cal-themes button{background-origin:border-box}
+.cal textarea{width:100%;box-sizing:border-box;font-family:inherit;resize:vertical}
 </style>
 <script>
 (() => {
@@ -1975,28 +1976,63 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     return at(y) >= from2 ? at(y) : at(y + 1);
   }
 
+  // src/js/calendar/remind.js
+  var reminders = () => {
+    const v = store.get("reminders", []);
+    return Array.isArray(v) ? v : [];
+  };
+  var permission = () => "Notification" in window ? Notification.permission : "none";
+  async function notify(r) {
+    const options2 = { body: r.name, tag: r.id, dir: "rtl", lang: "fa" };
+    const worker = await navigator.serviceWorker?.getRegistration();
+    if (worker) await worker.showNotification("یادآوری", options2);
+    else new Notification("یادآوری", options2);
+  }
+  async function check() {
+    if (permission() !== "granted") return;
+    const due = reminders().filter((r) => !r.done && r.at <= Date.now());
+    if (!due.length) return;
+    const ids = new Set(due.map((r) => r.id));
+    store.set(
+      "reminders",
+      reminders().map((r) => ids.has(r.id) ? { ...r, done: true } : r)
+    );
+    for (const r of due) await notify(r).catch(() => {
+    });
+  }
+  function watchReminders() {
+    check();
+    setInterval(check, 2e4);
+    document.addEventListener("visibilitychange", check);
+  }
+  var stamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  var escape = (s) => s.replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+  var ics = (r) => [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//AAI Suite//FA",
+    "BEGIN:VEVENT",
+    `UID:${r.id}@aai-suite`,
+    `DTSTAMP:${stamp(Date.now())}`,
+    `DTSTART:${stamp(r.at)}`,
+    `SUMMARY:${escape(r.name)}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    "TRIGGER:PT0M",
+    `DESCRIPTION:${escape(r.name)}`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+    ""
+  ].join("\r\n");
+
   // src/js/calendar/themes.js
   var L2 = "#ffffff";
   var D = "#1d1b26";
   var N = "#171a2b";
   var W = "#f4f2ff";
   var THEMES = [
-    ["unicorn", "تک‌شاخ", "کودک", "#ff9ad5", "#8f7bff", "#d63384", D, L2, "🦄🌈⭐"],
-    ["dino", "دایناسور", "کودک", "#4caf50", "#b7d94c", "#2e7d32", D, "#fbfff2", "🦕🌿🥚"],
-    ["space", "فضانورد", "کودک", "#1b1f5e", "#5b2a86", "#ffb703", W, N, "🚀🪐✨"],
-    ["sea", "زیر دریا", "کودک", "#00a6c8", "#1f4e9a", "#0277bd", D, "#f0fbff", "🐠🐙🫧"],
-    ["jungle", "دوستان جنگل", "کودک", "#f4a261", "#2a9d8f", "#b85c00", D, "#fffaf2", "🦁🐒🌴"],
-    ["candy", "آبنبات", "کودک", "#ff6f91", "#ffc75f", "#c2185b", D, "#fff8fb", "🍭🍬🧁"],
-    ["tale", "قصر قصه", "کودک", "#b76cfd", "#ff8fb1", "#7b2cbf", D, "#fdf7ff", "🏰👑🪄"],
-    ["neon", "نئون گیمر", "نوجوان", "#12002f", "#ff007a", "#00f5d4", W, "#160f2b", "🎮👾⚡"],
-    ["galaxy", "کهکشان", "نوجوان", "#0b0c2a", "#3a0ca3", "#f72585", W, N, "🌌☄️🌙"],
-    ["music", "ریتم", "نوجوان", "#7209b7", "#f77f00", "#7209b7", D, L2, "🎧🎵🎸"],
-    ["sport", "ورزشگاه", "نوجوان", "#007f5f", "#80b918", "#007f5f", D, "#fbfff5", "⚽🏀🏆"],
-    ["street", "خیابان", "نوجوان", "#232526", "#6c757d", "#ffd60a", W, "#2b2d31", "🛹🎨🔥"],
-    ["sunset", "غروب", "جوان", "#ff7b54", "#6a0572", "#c1440e", D, "#fffaf7", "🌅🕊️✨"],
-    ["coffee", "کافه", "جوان", "#6f4e37", "#c8a27a", "#6f4e37", D, "#fdf8f2", "☕📖🥐"],
-    ["blossom", "شکوفه", "جوان", "#ffb3c6", "#fb6f92", "#c9184a", D, "#fff7f9", "🌸🦋🌷"],
-    ["travel", "سفر", "جوان", "#2193b0", "#6dd5ed", "#0b6e8a", D, L2, "✈️🧳🗺️"],
+    ["marine", "ناوبری", "بزرگسال", "#0f204b", "#00658f", "#00658f", D, "#f5f9fc", "⚓🧭🚢"],
     ["minimal", "مینیمال", "بزرگسال", "#e9ecef", "#adb5bd", "#212529", D, L2, "◦•◦"],
     ["night", "شب آرام", "بزرگسال", "#14213d", "#000000", "#fca311", W, "#1b2436", "🌙⭐🕯️"],
     ["desert", "کویر", "بزرگسال", "#e09f3e", "#9e2a2b", "#9e2a2b", D, "#fff9ee", "🐫🌵☀️"],
@@ -2004,7 +2040,23 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     ["garden", "باغ ایرانی", "بزرگسال", "#2d6a4f", "#95d5b2", "#1b4332", D, "#f7fdf9", "🌹🌿⛲"],
     ["tile", "کاشی فیروزه‌ای", "بزرگسال", "#0096a6", "#023e73", "#006d77", D, "#f2fdff", "🔷🕌🔹"],
     ["paper", "دفتر قدیمی", "سالمند", "#d9c6a0", "#8d6e4a", "#6b4226", D, "#fbf3e0", "📜🖋️🍂"],
-    ["large", "درشت‌خوان", "سالمند", "#000000", "#1a1a1a", "#ffd400", "#ffffff", "#000000", ""]
+    ["large", "درشت‌خوان", "سالمند", "#000000", "#1a1a1a", "#ffd400", "#ffffff", "#000000", ""],
+    ["sunset", "غروب", "جوان", "#ff7b54", "#6a0572", "#c1440e", D, "#fffaf7", "🌅🕊️✨"],
+    ["coffee", "کافه", "جوان", "#6f4e37", "#c8a27a", "#6f4e37", D, "#fdf8f2", "☕📖🥐"],
+    ["blossom", "شکوفه", "جوان", "#ffb3c6", "#fb6f92", "#c9184a", D, "#fff7f9", "🌸🦋🌷"],
+    ["travel", "سفر", "جوان", "#2193b0", "#6dd5ed", "#0b6e8a", D, L2, "✈️🧳🗺️"],
+    ["neon", "نئون گیمر", "نوجوان", "#12002f", "#ff007a", "#00f5d4", W, "#160f2b", "🎮👾⚡"],
+    ["galaxy", "کهکشان", "نوجوان", "#0b0c2a", "#3a0ca3", "#f72585", W, N, "🌌☄️🌙"],
+    ["music", "ریتم", "نوجوان", "#7209b7", "#f77f00", "#7209b7", D, L2, "🎧🎵🎸"],
+    ["sport", "ورزشگاه", "نوجوان", "#007f5f", "#80b918", "#007f5f", D, "#fbfff5", "⚽🏀🏆"],
+    ["street", "خیابان", "نوجوان", "#232526", "#6c757d", "#ffd60a", W, "#2b2d31", "🛹🎨🔥"],
+    ["unicorn", "تک‌شاخ", "کودک", "#ff9ad5", "#8f7bff", "#d63384", D, L2, "🦄🌈⭐"],
+    ["dino", "دایناسور", "کودک", "#4caf50", "#b7d94c", "#2e7d32", D, "#fbfff2", "🦕🌿🥚"],
+    ["space", "فضانورد", "کودک", "#1b1f5e", "#5b2a86", "#ffb703", W, N, "🚀🪐✨"],
+    ["sea", "زیر دریا", "کودک", "#00a6c8", "#1f4e9a", "#0277bd", D, "#f0fbff", "🐠🐙🫧"],
+    ["jungle", "دوستان جنگل", "کودک", "#f4a261", "#2a9d8f", "#b85c00", D, "#fffaf2", "🦁🐒🌴"],
+    ["candy", "آبنبات", "کودک", "#ff6f91", "#ffc75f", "#c2185b", D, "#fff8fb", "🍭🍬🧁"],
+    ["tale", "قصر قصه", "کودک", "#b76cfd", "#ff8fb1", "#7b2cbf", D, "#fdf7ff", "🏰👑🪄"]
   ].map(([id, name, age2, c1, c2, accent, ink, card, deco]) => ({
     id,
     name,
@@ -2032,6 +2084,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var TABS = [
     ["month", "تقویم"],
     ["birth", "تولدها"],
+    ["notes", "یادآوری و یادداشت"],
     ["convert", "تبدیل"],
     ["diff", "فاصله و سن"],
     ["count", "شمارش معکوس"],
@@ -2092,17 +2145,21 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   function monthPanel() {
     const now = today();
     shown ||= { y: jalali(now).y, m: jalali(now).m };
-    const { y, m } = shown, first = jalaliDay(y, m, 1), births = list("birthdays"), events = list("countdowns");
+    const { y, m } = shown, first = jalaliDay(y, m, 1), births = list("birthdays"), events = list("countdowns"), memos = [
+      ...list("notes").map((n) => ({ day: n.day, label: `📝 ${esc(n.text)}` })),
+      ...reminders().map((r) => ({ day: dayOf(r.at), label: `⏰ ${clock(r.at)} ${esc(r.name)}` }))
+    ];
     picked ??= now;
     const cells = Array.from({ length: jalaliLength(y, m) }, (_, i) => {
-      const day = first + i, off = holiday(day) || weekday(day) === 6, cake = births.some((b) => nextAnnual(b.m, b.d, day) === day), flag = events.some((e) => e.day === day);
+      const day = first + i, off = holiday(day) || weekday(day) === 6, cake = births.some((b) => nextAnnual(b.m, b.d, day) === day), flag = events.some((e) => e.day === day), memo = memos.some((x) => x.day === day);
       return `<button type="button" data-day="${day}" class="cal-day${off ? " off" : ""}${day === now ? " now" : ""}" aria-pressed="${day === picked}">
-      <b>${fa(i + 1)}</b><small dir="ltr">${greg(day).d}</small><small>${fa(hijri(day).d)}</small>${cake ? "<em>🎂</em>" : flag ? "<em>📌</em>" : ""}</button>`;
+      <b>${fa(i + 1)}</b><small dir="ltr">${greg(day).d}</small><small>${fa(hijri(day).d)}</small>${cake ? "<em>🎂</em>" : flag ? "<em>📌</em>" : memo ? "<em>📝</em>" : ""}</button>`;
     });
     const notes = [
       holiday(picked) && `<span class="cal-off">تعطیل: ${holiday(picked)}</span>`,
       ...births.filter((b) => nextAnnual(b.m, b.d, picked) === picked).map((b) => `<span>🎂 تولد ${esc(b.name)}</span>`),
-      ...events.filter((e) => e.day === picked).map((e) => `<span>📌 ${esc(e.name)}</span>`)
+      ...events.filter((e) => e.day === picked).map((e) => `<span>📌 ${esc(e.name)}</span>`),
+      ...memos.filter((x) => x.day === picked).map((x) => `<span>${x.label}</span>`)
     ].filter(Boolean);
     return `<div class="cal-nav"><button type="button" data-move="-1" aria-label="ماه قبل">›</button><strong>${MONTHS[m - 1]} ${fa(y)}</strong><button type="button" data-move="1" aria-label="ماه بعد">‹</button><button type="button" data-move="0">امروز</button></div>
     <div class="cal-grid">${WEEKDAYS.map((w) => `<span class="cal-wd">${w === "سه‌شنبه" ? "سه" : w === "پنجشنبه" ? "پنج" : w.replace("شنبه", "") || "ش"}</span>`).join("")}${"<span></span>".repeat(weekday(first))}${cells.join("")}</div>
@@ -2123,6 +2180,43 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     }).join("") || '<p class="cal-hint">هنوز تولدی ثبت نشده است.</p>'}
     <div class="cal-backup"><button type="button" id="bexport">پشتیبان‌گیری</button><label>بازیابی<input type="file" id="bimport" accept="application/json,.json" hidden></label></div>
     <p class="cal-hint">داده‌ها فقط روی همین دستگاه می‌ماند؛ برای انتقال یا پاک‌شدن مرورگر، فایل پشتیبان بگیرید.</p>`;
+  }
+  var PERMISSION = {
+    granted: "اعلان فعال است.",
+    denied: "اعلان مسدود است؛ از تنظیمات مرورگر اجازه بدهید.",
+    none: "این مرورگر اعلان ندارد."
+  };
+  var dayOf = (ms) => {
+    const d = new Date(ms);
+    return gregDay(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  };
+  var clock = (ms) => new Date(ms).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+  var delButton = (key2, id) => `<button type="button" data-del="${key2}" data-id="${id}" aria-label="حذف">×</button>`;
+  function notesPanel() {
+    const state = permission();
+    return `<h3>یادآوری</h3>
+    <p class="cal-hint">${PERMISSION[state] || '<button type="button" class="cal-go" id="allow">اجازه‌ی اعلان</button>'}</p>
+    <form id="rform" class="cal-form"><label>متن<input name="what" maxlength="80" required></label>
+    <label>تاریخ${dateFields("remind")}</label><label>ساعت<input type="time" name="time" value="09:00" required></label>
+    <button class="cal-go">ذخیره</button><output></output></form>
+    ${reminders().sort((a, b) => a.at - b.at).map(
+      (r) => `<div class="cal-row"><div><strong>${esc(r.name)}</strong><small>${jText(dayOf(r.at))} · ${clock(r.at)}${r.at <= Date.now() ? " (گذشته)" : ""}</small></div>
+        <button type="button" data-ics="${r.id}">افزودن به تقویم گوشی</button>${delButton("reminders", r.id)}</div>`
+    ).join("")}
+    <p class="cal-hint">اعلان فقط وقتی برنامه باز است می‌آید. برای زنگ در حالت بسته، «افزودن به تقویم گوشی» را بزنید.</p>
+    <h3>یادداشت</h3>
+    <form id="nform" class="cal-form"><label>یادداشت<textarea name="what" maxlength="500" rows="3" required></textarea></label>
+    <label>تاریخ${dateFields("note", picked ?? today())}</label><button class="cal-go">ذخیره</button><output></output></form>
+    ${list("notes").sort((a, b) => a.day - b.day).map(
+      (n) => `<div class="cal-row"><div><strong>${esc(n.text)}</strong><small>${jText(n.day)}</small></div>${delButton("notes", n.id)}</div>`
+    ).join("")}`;
+  }
+  function download(text, type, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
   }
   var kind = "j";
   var convertPanel = () => `<div class="cal-form"><label>تقویم ورودی<select id="ckind">${[
@@ -2187,6 +2281,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var PANELS = {
     month: monthPanel,
     birth: birthPanel,
+    notes: notesPanel,
     convert: convertPanel,
     diff: diffPanel,
     count: countPanel,
@@ -2205,6 +2300,18 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       age();
     }
   }
+  function saveMemo(form) {
+    const isReminder = form.id === "rform", day = readDate(isReminder ? "remind" : "note"), text = form.elements.what.value.trim();
+    const fail = (message) => form.querySelector("output").textContent = message;
+    if (day == null || !text) return fail("متن و تاریخ معتبر وارد کنید.");
+    if (!isReminder) add("notes", { day, text });
+    else {
+      const g = greg(day), [h, min] = form.elements.time.value.split(":").map(Number), at = new Date(g.y, g.m - 1, g.d, h, min).getTime();
+      if (!(at > Date.now())) return fail("زمان یادآوری باید در آینده باشد.");
+      add("reminders", { name: text, at });
+    }
+    paint();
+  }
   var add = (key2, item2) => store.set(key2, [
     ...list(key2),
     { id: crypto.randomUUID?.() || String(Math.random()).slice(2), ...item2 }
@@ -2221,11 +2328,18 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         d: b.d
       },
       countdowns: (e) => typeof e.name === "string" && Number.isInteger(e.day) && { id: e.id, name: e.name.slice(0, 50), day: e.day },
-      offdays: (o) => Number.isInteger(o.day) && { id: o.id, day: o.day }
+      offdays: (o) => Number.isInteger(o.day) && { id: o.id, day: o.day },
+      notes: (n) => typeof n.text === "string" && Number.isInteger(n.day) && { id: n.id, day: n.day, text: n.text.slice(0, 500) },
+      reminders: (r) => typeof r.name === "string" && Number.isFinite(r.at) && {
+        id: r.id,
+        name: r.name.slice(0, 80),
+        at: r.at,
+        done: r.done === true
+      }
     };
-    for (const [key2, check] of Object.entries(clean3)) {
+    for (const [key2, check2] of Object.entries(clean3)) {
       const have = list(key2), ids = new Set(have.map((x) => x.id));
-      const fresh = (Array.isArray(data[key2]) ? data[key2] : []).map((x) => x && validId(x.id) && !ids.has(x.id) && check(x)).filter(Boolean);
+      const fresh = (Array.isArray(data[key2]) ? data[key2] : []).map((x) => x && validId(x.id) && !ids.has(x.id) && check2(x)).filter(Boolean);
       store.set(key2, [...have, ...fresh]);
     }
   }
@@ -2233,7 +2347,9 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const data = {
       birthdays: list("birthdays"),
       countdowns: list("countdowns"),
-      offdays: list("offdays")
+      offdays: list("offdays"),
+      notes: list("notes"),
+      reminders: reminders()
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
@@ -2271,12 +2387,18 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         if (day == null) return;
         add("offdays", { day });
       } else if (t.id === "bexport") return backup();
-      else return;
+      else if (t.id === "allow") return void Notification.requestPermission().then(paint);
+      else if (d.ics) {
+        const r = reminders().find((x) => x.id === d.ics);
+        return r && download(ics(r), "text/calendar", "reminder.ics");
+      } else return;
       paint();
     };
     root.onsubmit = (e) => {
       e.preventDefault();
-      const form = e.target, birth = form.id === "bform", day = readDate(birth ? "birth" : "event"), name = form.elements[birth ? "who" : "what"].value.trim();
+      const form = e.target;
+      if (form.id === "rform" || form.id === "nform") return saveMemo(form);
+      const birth = form.id === "bform", day = readDate(birth ? "birth" : "event"), name = form.elements[birth ? "who" : "what"].value.trim();
       if (day == null || !name) {
         form.querySelector("output").textContent = "نام و تاریخ معتبر وارد کنید.";
         return;
@@ -2327,7 +2449,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   };
 
   // src/js/tools/common.js
-  function download(blob, name) {
+  function download2(blob, name) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -2405,7 +2527,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       ).join("");
       out.onclick = (e) => {
         const r = rows[e.target.dataset.i];
-        if (r) download(r.blob, r.name);
+        if (r) download2(r.blob, r.name);
       };
     };
     $("#pfile").onchange = (e) => {
@@ -2421,7 +2543,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     merge: { label: "ادغام PDF", accept: "application/pdf,.pdf", multiple: true, go: "ادغام" },
     split: { label: "جداسازی PDF", accept: "application/pdf,.pdf", multiple: false, go: "جداسازی" }
   };
-  var save = async (doc, name) => download(new Blob([await doc.save()], { type: "application/pdf" }), name);
+  var save = async (doc, name) => download2(new Blob([await doc.save()], { type: "application/pdf" }), name);
   function pdfTool() {
     $("#view").innerHTML = `<h1>ابزار PDF</h1>
     <p class="lead">همه‌ی پردازش‌ها روی همین دستگاه انجام می‌شود.</p>
@@ -2619,7 +2741,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         );
       }
     };
-    $("#qsave").onclick = () => $("#qcanvas").toBlob((b) => download(b, "qr.png"));
+    $("#qsave").onclick = () => $("#qcanvas").toBlob((b) => download2(b, "qr.png"));
     const found = (text) => {
       const link2 = /^https?:\/\//i.test(text) ? `<a class="btn" href="${esc(text)}" target="_blank" rel="noopener noreferrer">باز کردن لینک</a>` : "";
       $("#qread").innerHTML = `<pre dir="auto">${esc(text)}</pre><div class="tl-row"><button type="button" class="btn" id="qcopy">کپی</button>${link2}</div>`;
@@ -3413,7 +3535,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     }
     return [...lines, line];
   }
-  async function storyImage(passage, { number, stamp, english }) {
+  async function storyImage(passage, { number, stamp: stamp2, english }) {
     const FONT = family(), style = prefs();
     loadFonts();
     try {
@@ -3435,9 +3557,9 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       ctx.fillText(text, W2 / 2, y2);
     };
     write("تأملات", 300, 72, 800);
-    if (stamp) {
-      write(stamp[0], 420, 46, 800);
-      write(`⁦${stamp[1]}⁩`, 490, 34);
+    if (stamp2) {
+      write(stamp2[0], 420, 46, 800);
+      write(`⁦${stamp2[1]}⁩`, 490, 34);
     }
     ctx.font = `400 58px ${FONT}`;
     const lines = wrap(ctx, passage.text, 860);
@@ -3505,7 +3627,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   }
   var icon = (name, label, attrs) => `<button type="button" class="daily-ico" data-tip="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</button>`;
   var link = (name, label, attrs) => `<a class="daily-ico" data-tip="${label}" aria-label="${label}" ${attrs}>${ICON[name]}</a>`;
-  var item = (mode, stamp, label) => `<button type="button" data-send="${mode}" data-stamp="${stamp}">${label}</button>`;
+  var item = (mode, stamp2, label) => `<button type="button" data-send="${mode}" data-stamp="${stamp2}">${label}</button>`;
   var dailyCard = () => `<figure class="daily" id="daily">
   <div class="daily-head">${ICON.book}<b>تأملات</b><div class="daily-date"><strong></strong><small dir="ltr"></small></div>
     <div class="daily-nav">${icon("prev", "بند قبلی", 'data-step="-1"')}<button type="button" id="dailymode" data-tip="لایو یا ثابت"></button>${icon("next", "بند بعدی", 'data-step="1"')}${icon("gear", "تنظیمات", 'id="dailygear" aria-expanded="false"')}<button type="button" class="daily-ico" id="dailyhelp" data-tip="راهنما" aria-label="راهنما">؟</button></div></div>
@@ -3631,7 +3753,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var WEEKDAY2 = fmt("fa-IR", { weekday: "long" });
   var SHAMSI2 = fmt("fa-IR-u-ca-persian", { day: "numeric", month: "long", year: "numeric" });
   var MILADI2 = fmt("en-GB", { day: "numeric", month: "long", year: "numeric" });
-  function clock() {
+  function clock2() {
     $("#view").innerHTML = `<section class="clock" id="clock">
     <a href="#home">بازگشت</a>
     <time></time><b></b><strong></strong><small dir="ltr"></small>
@@ -7571,7 +7693,7 @@ body.rpt-open{overflow:hidden}
       setTimeout(rpClose, 1800);
       return;
     }
-    const when = Date.now(), id = rpId(m, when), stamp = new Date(when), file = "AAI-" + rpSafe(m.kitName.replace(/^AAI\s*/, "")) + "-" + rpSafe(m.fileTag || m.title) + "-" + stamp.getFullYear() + p2(stamp.getMonth() + 1) + p2(stamp.getDate()) + "-" + p2(stamp.getHours()) + p2(stamp.getMinutes()), title = m.kitName + " — " + String(m.title).replace(/<[^>]+>/g, "");
+    const when = Date.now(), id = rpId(m, when), stamp2 = new Date(when), file = "AAI-" + rpSafe(m.kitName.replace(/^AAI\s*/, "")) + "-" + rpSafe(m.fileTag || m.title) + "-" + stamp2.getFullYear() + p2(stamp2.getMonth() + 1) + p2(stamp2.getDate()) + "-" + p2(stamp2.getHours()) + p2(stamp2.getMinutes()), title = m.kitName + " — " + String(m.title).replace(/<[^>]+>/g, "");
     RPCUR = { m, id, when, file, title, text: rpText(m) };
     $("#rpt").hidden = false;
     document.body.classList.add("rpt-open");
@@ -13581,7 +13703,7 @@ Mindset</textarea>
 
   // src/js/app/router.js
   var VIEWS = {
-    clock,
+    clock: clock2,
     calendar,
     photo,
     pdf: pdfTool,
@@ -13646,6 +13768,9 @@ Mindset</textarea>
   window.addEventListener("hashchange", route);
   mobResume();
   route();
+
+  // src/js/main.js
+  watchReminders();
 })();
 </script>
 

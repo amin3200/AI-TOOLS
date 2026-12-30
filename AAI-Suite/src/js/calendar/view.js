@@ -16,11 +16,13 @@ import {
   weekday,
 } from './dates.js';
 import { hijri, holiday, isOfficialYear } from './holidays.js';
+import { ics, permission, reminders } from './remind.js';
 import { THEMES, decor, setTheme, theme, themeStyle } from './themes.js';
 
 const TABS = [
   ['month', 'تقویم'],
   ['birth', 'تولدها'],
+  ['notes', 'یادآوری و یادداشت'],
   ['convert', 'تبدیل'],
   ['diff', 'فاصله و سن'],
   ['count', 'شمارش معکوس'],
@@ -94,15 +96,20 @@ function monthPanel() {
   const { y, m } = shown,
     first = jalaliDay(y, m, 1),
     births = list('birthdays'),
-    events = list('countdowns');
+    events = list('countdowns'),
+    memos = [
+      ...list('notes').map((n) => ({ day: n.day, label: `📝 ${esc(n.text)}` })),
+      ...reminders().map((r) => ({ day: dayOf(r.at), label: `⏰ ${clock(r.at)} ${esc(r.name)}` })),
+    ];
   picked ??= now;
   const cells = Array.from({ length: jalaliLength(y, m) }, (_, i) => {
     const day = first + i,
       off = holiday(day) || weekday(day) === 6,
       cake = births.some((b) => nextAnnual(b.m, b.d, day) === day),
-      flag = events.some((e) => e.day === day);
+      flag = events.some((e) => e.day === day),
+      memo = memos.some((x) => x.day === day);
     return `<button type="button" data-day="${day}" class="cal-day${off ? ' off' : ''}${day === now ? ' now' : ''}" aria-pressed="${day === picked}">
-      <b>${fa(i + 1)}</b><small dir="ltr">${greg(day).d}</small><small>${fa(hijri(day).d)}</small>${cake ? '<em>🎂</em>' : flag ? '<em>📌</em>' : ''}</button>`;
+      <b>${fa(i + 1)}</b><small dir="ltr">${greg(day).d}</small><small>${fa(hijri(day).d)}</small>${cake ? '<em>🎂</em>' : flag ? '<em>📌</em>' : memo ? '<em>📝</em>' : ''}</button>`;
   });
   const notes = [
     holiday(picked) && `<span class="cal-off">تعطیل: ${holiday(picked)}</span>`,
@@ -110,6 +117,7 @@ function monthPanel() {
       .filter((b) => nextAnnual(b.m, b.d, picked) === picked)
       .map((b) => `<span>🎂 تولد ${esc(b.name)}</span>`),
     ...events.filter((e) => e.day === picked).map((e) => `<span>📌 ${esc(e.name)}</span>`),
+    ...memos.filter((x) => x.day === picked).map((x) => `<span>${x.label}</span>`),
   ].filter(Boolean);
   return `<div class="cal-nav"><button type="button" data-move="-1" aria-label="ماه قبل">›</button><strong>${MONTHS[m - 1]} ${fa(y)}</strong><button type="button" data-move="1" aria-label="ماه بعد">‹</button><button type="button" data-move="0">امروز</button></div>
     <div class="cal-grid">${WEEKDAYS.map((w) => `<span class="cal-wd">${w === 'سه‌شنبه' ? 'سه' : w === 'پنجشنبه' ? 'پنج' : w.replace('شنبه', '') || 'ش'}</span>`).join('')}${'<span></span>'.repeat(weekday(first))}${cells.join('')}</div>
@@ -139,6 +147,55 @@ function birthPanel() {
     }
     <div class="cal-backup"><button type="button" id="bexport">پشتیبان‌گیری</button><label>بازیابی<input type="file" id="bimport" accept="application/json,.json" hidden></label></div>
     <p class="cal-hint">داده‌ها فقط روی همین دستگاه می‌ماند؛ برای انتقال یا پاک‌شدن مرورگر، فایل پشتیبان بگیرید.</p>`;
+}
+
+/* ---------- یادآوری و یادداشت ---------- */
+const PERMISSION = {
+  granted: 'اعلان فعال است.',
+  denied: 'اعلان مسدود است؛ از تنظیمات مرورگر اجازه بدهید.',
+  none: 'این مرورگر اعلان ندارد.',
+};
+const dayOf = (ms) => {
+  const d = new Date(ms);
+  return gregDay(d.getFullYear(), d.getMonth() + 1, d.getDate());
+};
+const clock = (ms) =>
+  new Date(ms).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+const delButton = (key, id) =>
+  `<button type="button" data-del="${key}" data-id="${id}" aria-label="حذف">×</button>`;
+function notesPanel() {
+  const state = permission();
+  return `<h3>یادآوری</h3>
+    <p class="cal-hint">${PERMISSION[state] || '<button type="button" class="cal-go" id="allow">اجازه‌ی اعلان</button>'}</p>
+    <form id="rform" class="cal-form"><label>متن<input name="what" maxlength="80" required></label>
+    <label>تاریخ${dateFields('remind')}</label><label>ساعت<input type="time" name="time" value="09:00" required></label>
+    <button class="cal-go">ذخیره</button><output></output></form>
+    ${reminders()
+      .sort((a, b) => a.at - b.at)
+      .map(
+        (r) =>
+          `<div class="cal-row"><div><strong>${esc(r.name)}</strong><small>${jText(dayOf(r.at))} · ${clock(r.at)}${r.at <= Date.now() ? ' (گذشته)' : ''}</small></div>
+        <button type="button" data-ics="${r.id}">افزودن به تقویم گوشی</button>${delButton('reminders', r.id)}</div>`,
+      )
+      .join('')}
+    <p class="cal-hint">اعلان فقط وقتی برنامه باز است می‌آید. برای زنگ در حالت بسته، «افزودن به تقویم گوشی» را بزنید.</p>
+    <h3>یادداشت</h3>
+    <form id="nform" class="cal-form"><label>یادداشت<textarea name="what" maxlength="500" rows="3" required></textarea></label>
+    <label>تاریخ${dateFields('note', picked ?? today())}</label><button class="cal-go">ذخیره</button><output></output></form>
+    ${list('notes')
+      .sort((a, b) => a.day - b.day)
+      .map(
+        (n) =>
+          `<div class="cal-row"><div><strong>${esc(n.text)}</strong><small>${jText(n.day)}</small></div>${delButton('notes', n.id)}</div>`,
+      )
+      .join('')}`;
+}
+function download(text, type, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 /* ---------- تبدیل ---------- */
@@ -241,6 +298,7 @@ const themePanel = () =>
 const PANELS = {
   month: monthPanel,
   birth: birthPanel,
+  notes: notesPanel,
   convert: convertPanel,
   diff: diffPanel,
   count: countPanel,
@@ -259,6 +317,23 @@ function paint() {
     diff();
     age();
   }
+}
+
+function saveMemo(form) {
+  const isReminder = form.id === 'rform',
+    day = readDate(isReminder ? 'remind' : 'note'),
+    text = form.elements.what.value.trim();
+  const fail = (message) => (form.querySelector('output').textContent = message);
+  if (day == null || !text) return fail('متن و تاریخ معتبر وارد کنید.');
+  if (!isReminder) add('notes', { day, text });
+  else {
+    const g = greg(day),
+      [h, min] = form.elements.time.value.split(':').map(Number),
+      at = new Date(g.y, g.m - 1, g.d, h, min).getTime();
+    if (!(at > Date.now())) return fail('زمان یادآوری باید در آینده باشد.');
+    add('reminders', { name: text, at });
+  }
+  paint();
 }
 
 const add = (key, item) =>
@@ -284,6 +359,17 @@ export function mergeBackup(text) {
       typeof e.name === 'string' &&
       Number.isInteger(e.day) && { id: e.id, name: e.name.slice(0, 50), day: e.day },
     offdays: (o) => Number.isInteger(o.day) && { id: o.id, day: o.day },
+    notes: (n) =>
+      typeof n.text === 'string' &&
+      Number.isInteger(n.day) && { id: n.id, day: n.day, text: n.text.slice(0, 500) },
+    reminders: (r) =>
+      typeof r.name === 'string' &&
+      Number.isFinite(r.at) && {
+        id: r.id,
+        name: r.name.slice(0, 80),
+        at: r.at,
+        done: r.done === true,
+      },
   };
   for (const [key, check] of Object.entries(clean)) {
     const have = list(key),
@@ -299,6 +385,8 @@ function backup() {
     birthdays: list('birthdays'),
     countdowns: list('countdowns'),
     offdays: list('offdays'),
+    notes: list('notes'),
+    reminders: reminders(),
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
@@ -338,13 +426,18 @@ export function calendar() {
       if (day == null) return;
       add('offdays', { day });
     } else if (t.id === 'bexport') return backup();
-    else return;
+    else if (t.id === 'allow') return void Notification.requestPermission().then(paint);
+    else if (d.ics) {
+      const r = reminders().find((x) => x.id === d.ics);
+      return r && download(ics(r), 'text/calendar', 'reminder.ics');
+    } else return;
     paint();
   };
   root.onsubmit = (e) => {
     e.preventDefault();
-    const form = e.target,
-      birth = form.id === 'bform',
+    const form = e.target;
+    if (form.id === 'rform' || form.id === 'nform') return saveMemo(form);
+    const birth = form.id === 'bform',
       day = readDate(birth ? 'birth' : 'event'),
       name = form.elements[birth ? 'who' : 'what'].value.trim();
     if (day == null || !name) {
