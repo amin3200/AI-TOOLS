@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="AAI" xmlns="http://www.topografix.com/GPX/1/1">
+<rte><name>Kish - FPSO Cyrus</name>
+<rtept lat="26.56" lon="54.02"><name>Kish</name></rtept>
+<rtept lat="26.53" lon="54.09"><name>E of Kish</name></rtept>
+<rtept lat="26.367667" lon="53.978667"><name>S of Kish</name></rtept>
+<rtept lat="26.931167" lon="52.621167"><name>NE Cable Bank</name></rtept>
+<rtept lat="26.725639" lon="52.072611"><name>FPSO Cyrus</name></rtept>
+</rte>
+</gpx>
