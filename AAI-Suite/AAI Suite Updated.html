@@ -584,6 +584,9 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .ms-box{position:absolute;left:25%;width:50%;top:50%;aspect-ratio:1.586;transform:translateY(-50%);border:2px dashed #ffd400;border-radius:8px}
 .ms-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffd400;font:700 34px/1 sans-serif;text-shadow:0 0 4px #000}
 .ms-out{text-align:center;font-size:22px;font-weight:700}
+.cal-form[hidden]{display:none}
+.cal-month{margin-top:8px}
+.cal-month summary{font-weight:700;cursor:pointer}
 </style>
 <script>
 (() => {
@@ -2172,12 +2175,15 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const notes = [
       holiday(picked) && `<span class="cal-off">تعطیل: ${holiday(picked)}</span>`,
       ...births.filter((b) => nextAnnual(b.m, b.d, picked) === picked).map((b) => `<span>🎂 تولد ${esc(b.name)}</span>`),
-      ...events.filter((e) => e.day === picked).map((e) => `<span>📌 ${esc(e.name)}</span>`),
-      ...memos.filter((x) => x.day === picked).map((x) => `<span>${x.label}</span>`)
+      ...events.filter((e) => e.day === picked).map((e) => `<span>📌 ${esc(e.name)}</span>`)
     ].filter(Boolean);
     return `<div class="cal-nav"><button type="button" data-move="-1" aria-label="ماه قبل">›</button><strong>${MONTHS[m - 1]} ${fa(y)}</strong><button type="button" data-move="1" aria-label="ماه بعد">‹</button><button type="button" data-move="0">امروز</button></div>
     <div class="cal-grid">${WEEKDAYS.map((w) => `<span class="cal-wd">${w === "سه‌شنبه" ? "سه" : w === "پنجشنبه" ? "پنج" : w.replace("شنبه", "") || "ش"}</span>`).join("")}${"<span></span>".repeat(weekday(first))}${cells.join("")}</div>
     <div class="cal-info"><strong>${WEEKDAYS[weekday(picked)]} ${jText(picked)}</strong><small dir="ltr">${gText(picked)}</small><small>${hText(picked)}</small>${notes.join("")}</div>
+    <form id="qform" class="cal-form"><label>یادداشت یا یادآوری برای ${jText(picked)}<input name="what" maxlength="80" required></label>
+    <label>ساعت (برای یادآوری؛ خالی یعنی یادداشت)<input type="time" name="time"></label><button class="cal-go">ذخیره</button><output></output></form>
+    ${memoItems().filter((x) => x.day === picked).map(memoRow).join("")}
+    <details class="cal-month"><summary>همه‌ی موارد ${MONTHS[m - 1]}</summary>${memoItems().filter((x) => x.day >= first && x.day < first + jalaliLength(y, m)).map(memoRow).join("") || '<p class="cal-hint">موردی ثبت نشده است.</p>'}</details>
     ${isOfficialYear(y) ? "" : '<p class="cal-hint">تعطیلات این سال برآورد محاسباتی است و مناسبت‌های قمری ممکن است یک روز اختلاف داشته باشند.</p>'}`;
   }
   function birthPanel() {
@@ -2206,6 +2212,43 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   };
   var clock = (ms) => new Date(ms).toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
   var delButton = (key2, id) => `<button type="button" data-del="${key2}" data-id="${id}" aria-label="حذف">×</button>`;
+  var memoItems = () => [
+    ...list("notes").map((n) => ({ key: "notes", id: n.id, day: n.day, at: 0, text: n.text })),
+    ...reminders().map((r) => ({
+      key: "reminders",
+      id: r.id,
+      day: dayOf(r.at),
+      at: r.at,
+      text: r.name
+    }))
+  ].sort((a, b) => a.day - b.day || a.at - b.at);
+  var memoRow = (x) => `<div class="cal-row"><div><strong>${x.at ? "⏰" : "📝"} ${esc(x.text)}</strong><small>${jText(x.day)}${x.at ? ` · ${clock(x.at)}` : ""}</small></div>
+    ${x.at ? `<button type="button" data-ics="${x.id}">تقویم گوشی</button>` : ""}${delButton(x.key, x.id)}</div>`;
+  var monthRange = (y, m) => [jalaliDay(y, m, 1), jalaliDay(y, m, 1) + jalaliLength(y, m) - 1];
+  var RANGES = [
+    ["all", "همه"],
+    ["month", "این ماه"],
+    ["next", "ماه بعد"],
+    ["custom", "بازه‌ی دلخواه"]
+  ];
+  var query = "";
+  var range = "all";
+  var plain = (t) => t.replace(/ي/g, "ی").replace(/ك/g, "ک").toLowerCase();
+  function memoList() {
+    let from2 = -Infinity, to = Infinity;
+    if (range === "month" || range === "next") {
+      const p = jalali(today()), i = p.y * 12 + p.m - 1 + (range === "next" ? 1 : 0);
+      [from2, to] = monthRange(Math.floor(i / 12), i % 12 + 1);
+    } else if (range === "custom") {
+      from2 = readDate("mfrom") ?? from2;
+      to = readDate("mto") ?? to;
+    }
+    $("#mcustom").hidden = range !== "custom";
+    const found = memoItems().filter(
+      (x) => x.day >= from2 && x.day <= to && plain(x.text).includes(plain(query.trim()))
+    );
+    $("#mlist").innerHTML = found.map(memoRow).join("") || '<p class="cal-hint">موردی پیدا نشد.</p>';
+  }
   function notesPanel() {
     const state = permission();
     const send = /Android/i.test(navigator.userAgent) ? `<a class="cal-go cal-send" href="${widgetLink()}">فرستادن به ویجت گوشی</a><p class="cal-hint">نسخه‌ی تازه‌ی ویجت باید نصب باشد. بعد از هر تغییر دوباره بفرستید.</p>` : '<p class="cal-hint">برای فرستادن به ویجت، تقویم را در گوشی اندروید باز کنید.</p>';
@@ -2214,18 +2257,16 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     <form id="rform" class="cal-form"><label>متن<input name="what" maxlength="80" required></label>
     <label>تاریخ${dateFields("remind")}</label><label>ساعت<input type="time" name="time" value="09:00" required></label>
     <button class="cal-go">ذخیره</button><output></output></form>
-    ${reminders().sort((a, b) => a.at - b.at).map(
-      (r) => `<div class="cal-row"><div><strong>${esc(r.name)}</strong><small>${jText(dayOf(r.at))} · ${clock(r.at)}${r.at <= Date.now() ? " (گذشته)" : ""}</small></div>
-        <button type="button" data-ics="${r.id}">افزودن به تقویم گوشی</button>${delButton("reminders", r.id)}</div>`
-    ).join("")}
     <p class="cal-hint">اعلان فقط وقتی برنامه باز است می‌آید. برای زنگ در حالت بسته، «افزودن به تقویم گوشی» را بزنید.</p>
     <h3>یادداشت</h3>
     <p class="cal-warn">⚠️ یادداشت‌ها و یادآوری‌ها فقط در همین مرورگر می‌مانند و با پاک کردن داده‌های مرورگر از بین می‌روند. از تب «تولدها» پشتیبان بگیرید.</p>
     <form id="nform" class="cal-form"><label>یادداشت<textarea name="what" maxlength="500" rows="3" required></textarea></label>
     <label>تاریخ${dateFields("note", picked ?? today())}</label><button class="cal-go">ذخیره</button><output></output></form>
-    ${list("notes").sort((a, b) => a.day - b.day).map(
-      (n) => `<div class="cal-row"><div><strong>${esc(n.text)}</strong><small>${jText(n.day)}</small></div>${delButton("notes", n.id)}</div>`
-    ).join("")}`;
+    <h3>جست‌وجو و فهرست</h3>
+    <div class="cal-form"><label>جست‌وجو<input type="search" id="msearch" value="${esc(query)}"></label>
+    <label>بازه<select id="mrange">${RANGES.map(([k, n]) => `<option value="${k}"${k === range ? " selected" : ""}>${n}</option>`).join("")}</select></label></div>
+    <div class="cal-form" id="mcustom"><label>از${dateFields("mfrom")}</label><label>تا${dateFields("mto", today() + 30)}</label></div>
+    <div id="mlist"></div>`;
   }
   function widgetLink() {
     const iso = (day) => {
@@ -2328,6 +2369,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     root.innerHTML = `${decor()}<div class="cal-head"><strong>${WEEKDAYS[weekday(today())]} ${jText(today())}</strong><small dir="ltr">${gText(today())}</small><small>${hText(today())}</small></div>
     <div class="cal-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join("")}</div>
     <div class="cal-card">${PANELS[tab]()}</div>${WIDGET_GUIDE}`;
+    if (tab === "notes") memoList();
     if (tab === "convert") convert();
     if (tab === "diff") {
       diff();
@@ -2335,7 +2377,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     }
   }
   function saveMemo(form) {
-    const isReminder = form.id === "rform", day = readDate(isReminder ? "remind" : "note"), text = form.elements.what.value.trim();
+    const quick = form.id === "qform", isReminder = form.id === "rform" || quick && !!form.elements.time.value, day = quick ? picked : readDate(isReminder ? "remind" : "note"), text = form.elements.what.value.trim();
     const fail = (message) => form.querySelector("output").textContent = message;
     if (day == null || !text) return fail("متن و تاریخ معتبر وارد کنید.");
     if (!isReminder) add("notes", { day, text });
@@ -2431,7 +2473,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     root.onsubmit = (e) => {
       e.preventDefault();
       const form = e.target;
-      if (form.id === "rform" || form.id === "nform") return saveMemo(form);
+      if (["rform", "nform", "qform"].includes(form.id)) return saveMemo(form);
       const birth = form.id === "bform", day = readDate(birth ? "birth" : "event"), name = form.elements[birth ? "who" : "what"].value.trim();
       if (day == null || !name) {
         form.querySelector("output").textContent = "نام و تاریخ معتبر وارد کنید.";
@@ -2442,6 +2484,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       paint();
     };
     root.oninput = (e) => {
+      if (e.target.id === "msearch") query = e.target.value;
+      if (e.target.id === "mrange") range = e.target.value;
+      if (e.target.closest("#mcustom") || ["msearch", "mrange"].includes(e.target.id))
+        return memoList();
       if (e.target.id === "ckind") {
         kind = e.target.value;
         return paint();
@@ -3548,11 +3594,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   // src/js/core/fonts.js
   var AR = "U+0600-06FF,U+0750-077F,U+200C-200F,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF";
   var LA = "U+0000-00FF,U+2000-206F,U+2190-21FF";
-  var est = (s, range) => [
+  var est = (s, range2) => [
     `@fontsource-variable/estedad@6.0.0/files/estedad-${s}-wght-normal.woff2`,
     `estedad-${s}.woff2`,
     "100 900",
-    range
+    range2
   ];
   var stat = (pkg, name, weight) => [`${pkg}/dist/${name}.woff2`, `${name}.woff2`, weight];
   var FONTS = [
@@ -7448,7 +7494,7 @@ ${parts2.map((p) => p.text).join("")}`;
   function rpPlanner(plan) {
     const { res, pts, lim, speed, hrs, total, from: from2, to, at, hourNote } = plan;
     if (!res.best) return null;
-    const a = pts[0], z = pts[pts.length - 1], range = `${dayName(new Date(from2))} تا ${dayName(new Date(to))}`;
+    const a = pts[0], z = pts[pts.length - 1], range2 = `${dayName(new Date(from2))} تا ${dayName(new Date(to))}`;
     const B = [];
     B.push({
       type: "callout",
@@ -7554,7 +7600,7 @@ ${parts2.map((p) => p.text).join("")}`;
     });
     const text = [
       `AAI Marine — Planner ${a.n} ← ${z.n}`,
-      `بازه: ${range} • سرعت ${fa(speed)} kn`,
+      `بازه: ${range2} • سرعت ${fa(speed)} kn`,
       `بهترین حرکت: ${shortWhen(res.best.t)} (${LVN[res.best.lv]})`,
       res.worst ? `بدترین حرکت: ${shortWhen(res.worst.t)} (${LVN[res.worst.lv]})` : "",
       "غربالگری بر اساس مدل؛ تصمیم حرکت با ناخدا و پیش‌بینی رسمی دریایی است."
@@ -7564,7 +7610,7 @@ ${parts2.map((p) => p.text).join("")}`;
       kitName: "AAI Marine",
       title: "برنامه‌ریز حرکت — " + esc(a.n) + " ← " + esc(z.n),
       fileTag: "Planner " + a.n + " " + z.n,
-      sub: range + " • " + fa(total.toFixed(1)) + " مایل • " + durTxt(hrs),
+      sub: range2 + " • " + fa(total.toFixed(1)) + " مایل • " + durTxt(hrs),
       meta: [
         ["مبدأ", esc(a.n)],
         ["مقصد", esc(z.n)],

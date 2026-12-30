@@ -87,3 +87,6 @@ label.btn{display:inline-block;text-align:center;cursor:pointer}
 .ms-box{position:absolute;left:25%;width:50%;top:50%;aspect-ratio:1.586;transform:translateY(-50%);border:2px dashed #ffd400;border-radius:8px}
 .ms-cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#ffd400;font:700 34px/1 sans-serif;text-shadow:0 0 4px #000}
 .ms-out{text-align:center;font-size:22px;font-weight:700}
+.cal-form[hidden]{display:none}
+.cal-month{margin-top:8px}
+.cal-month summary{font-weight:700;cursor:pointer}

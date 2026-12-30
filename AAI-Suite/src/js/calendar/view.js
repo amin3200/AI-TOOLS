@@ -117,11 +117,22 @@ function monthPanel() {
       .filter((b) => nextAnnual(b.m, b.d, picked) === picked)
       .map((b) => `<span>🎂 تولد ${esc(b.name)}</span>`),
     ...events.filter((e) => e.day === picked).map((e) => `<span>📌 ${esc(e.name)}</span>`),
-    ...memos.filter((x) => x.day === picked).map((x) => `<span>${x.label}</span>`),
   ].filter(Boolean);
   return `<div class="cal-nav"><button type="button" data-move="-1" aria-label="ماه قبل">›</button><strong>${MONTHS[m - 1]} ${fa(y)}</strong><button type="button" data-move="1" aria-label="ماه بعد">‹</button><button type="button" data-move="0">امروز</button></div>
     <div class="cal-grid">${WEEKDAYS.map((w) => `<span class="cal-wd">${w === 'سه‌شنبه' ? 'سه' : w === 'پنجشنبه' ? 'پنج' : w.replace('شنبه', '') || 'ش'}</span>`).join('')}${'<span></span>'.repeat(weekday(first))}${cells.join('')}</div>
     <div class="cal-info"><strong>${WEEKDAYS[weekday(picked)]} ${jText(picked)}</strong><small dir="ltr">${gText(picked)}</small><small>${hText(picked)}</small>${notes.join('')}</div>
+    <form id="qform" class="cal-form"><label>یادداشت یا یادآوری برای ${jText(picked)}<input name="what" maxlength="80" required></label>
+    <label>ساعت (برای یادآوری؛ خالی یعنی یادداشت)<input type="time" name="time"></label><button class="cal-go">ذخیره</button><output></output></form>
+    ${memoItems()
+      .filter((x) => x.day === picked)
+      .map(memoRow)
+      .join('')}
+    <details class="cal-month"><summary>همه‌ی موارد ${MONTHS[m - 1]}</summary>${
+      memoItems()
+        .filter((x) => x.day >= first && x.day < first + jalaliLength(y, m))
+        .map(memoRow)
+        .join('') || '<p class="cal-hint">موردی ثبت نشده است.</p>'
+    }</details>
     ${isOfficialYear(y) ? '' : '<p class="cal-hint">تعطیلات این سال برآورد محاسباتی است و مناسبت‌های قمری ممکن است یک روز اختلاف داشته باشند.</p>'}`;
 }
 
@@ -163,6 +174,49 @@ const clock = (ms) =>
   new Date(ms).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
 const delButton = (key, id) =>
   `<button type="button" data-del="${key}" data-id="${id}" aria-label="حذف">×</button>`;
+/* همه‌ی یادداشت‌ها و یادآوری‌ها، مرتب بر اساس روز */
+const memoItems = () =>
+  [
+    ...list('notes').map((n) => ({ key: 'notes', id: n.id, day: n.day, at: 0, text: n.text })),
+    ...reminders().map((r) => ({
+      key: 'reminders',
+      id: r.id,
+      day: dayOf(r.at),
+      at: r.at,
+      text: r.name,
+    })),
+  ].sort((a, b) => a.day - b.day || a.at - b.at);
+const memoRow = (x) =>
+  `<div class="cal-row"><div><strong>${x.at ? '⏰' : '📝'} ${esc(x.text)}</strong><small>${jText(x.day)}${x.at ? ` · ${clock(x.at)}` : ''}</small></div>
+    ${x.at ? `<button type="button" data-ics="${x.id}">تقویم گوشی</button>` : ''}${delButton(x.key, x.id)}</div>`;
+const monthRange = (y, m) => [jalaliDay(y, m, 1), jalaliDay(y, m, 1) + jalaliLength(y, m) - 1];
+const RANGES = [
+  ['all', 'همه'],
+  ['month', 'این ماه'],
+  ['next', 'ماه بعد'],
+  ['custom', 'بازه‌ی دلخواه'],
+];
+let query = '',
+  range = 'all';
+const plain = (t) => t.replace(/ي/g, 'ی').replace(/ك/g, 'ک').toLowerCase();
+function memoList() {
+  let from = -Infinity,
+    to = Infinity;
+  if (range === 'month' || range === 'next') {
+    const p = jalali(today()),
+      i = p.y * 12 + p.m - 1 + (range === 'next' ? 1 : 0);
+    [from, to] = monthRange(Math.floor(i / 12), (i % 12) + 1);
+  } else if (range === 'custom') {
+    from = readDate('mfrom') ?? from;
+    to = readDate('mto') ?? to;
+  }
+  $('#mcustom').hidden = range !== 'custom';
+  const found = memoItems().filter(
+    (x) => x.day >= from && x.day <= to && plain(x.text).includes(plain(query.trim())),
+  );
+  $('#mlist').innerHTML = found.map(memoRow).join('') || '<p class="cal-hint">موردی پیدا نشد.</p>';
+}
+
 function notesPanel() {
   const state = permission();
   const send = /Android/i.test(navigator.userAgent)
@@ -173,26 +227,16 @@ function notesPanel() {
     <form id="rform" class="cal-form"><label>متن<input name="what" maxlength="80" required></label>
     <label>تاریخ${dateFields('remind')}</label><label>ساعت<input type="time" name="time" value="09:00" required></label>
     <button class="cal-go">ذخیره</button><output></output></form>
-    ${reminders()
-      .sort((a, b) => a.at - b.at)
-      .map(
-        (r) =>
-          `<div class="cal-row"><div><strong>${esc(r.name)}</strong><small>${jText(dayOf(r.at))} · ${clock(r.at)}${r.at <= Date.now() ? ' (گذشته)' : ''}</small></div>
-        <button type="button" data-ics="${r.id}">افزودن به تقویم گوشی</button>${delButton('reminders', r.id)}</div>`,
-      )
-      .join('')}
     <p class="cal-hint">اعلان فقط وقتی برنامه باز است می‌آید. برای زنگ در حالت بسته، «افزودن به تقویم گوشی» را بزنید.</p>
     <h3>یادداشت</h3>
     <p class="cal-warn">⚠️ یادداشت‌ها و یادآوری‌ها فقط در همین مرورگر می‌مانند و با پاک کردن داده‌های مرورگر از بین می‌روند. از تب «تولدها» پشتیبان بگیرید.</p>
     <form id="nform" class="cal-form"><label>یادداشت<textarea name="what" maxlength="500" rows="3" required></textarea></label>
     <label>تاریخ${dateFields('note', picked ?? today())}</label><button class="cal-go">ذخیره</button><output></output></form>
-    ${list('notes')
-      .sort((a, b) => a.day - b.day)
-      .map(
-        (n) =>
-          `<div class="cal-row"><div><strong>${esc(n.text)}</strong><small>${jText(n.day)}</small></div>${delButton('notes', n.id)}</div>`,
-      )
-      .join('')}`;
+    <h3>جست‌وجو و فهرست</h3>
+    <div class="cal-form"><label>جست‌وجو<input type="search" id="msearch" value="${esc(query)}"></label>
+    <label>بازه<select id="mrange">${RANGES.map(([k, n]) => `<option value="${k}"${k === range ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <div class="cal-form" id="mcustom"><label>از${dateFields('mfrom')}</label><label>تا${dateFields('mto', today() + 30)}</label></div>
+    <div id="mlist"></div>`;
 }
 /* فقط موارد امروز به بعد به ویجت اندروید فرستاده می‌شود */
 function widgetLink() {
@@ -340,6 +384,7 @@ function paint() {
   root.innerHTML = `${decor()}<div class="cal-head"><strong>${WEEKDAYS[weekday(today())]} ${jText(today())}</strong><small dir="ltr">${gText(today())}</small><small>${hText(today())}</small></div>
     <div class="cal-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div>
     <div class="cal-card">${PANELS[tab]()}</div>${WIDGET_GUIDE}`;
+  if (tab === 'notes') memoList();
   if (tab === 'convert') convert();
   if (tab === 'diff') {
     diff();
@@ -348,8 +393,9 @@ function paint() {
 }
 
 function saveMemo(form) {
-  const isReminder = form.id === 'rform',
-    day = readDate(isReminder ? 'remind' : 'note'),
+  const quick = form.id === 'qform',
+    isReminder = form.id === 'rform' || (quick && !!form.elements.time.value),
+    day = quick ? picked : readDate(isReminder ? 'remind' : 'note'),
     text = form.elements.what.value.trim();
   const fail = (message) => (form.querySelector('output').textContent = message);
   if (day == null || !text) return fail('متن و تاریخ معتبر وارد کنید.');
@@ -464,7 +510,7 @@ export function calendar() {
   root.onsubmit = (e) => {
     e.preventDefault();
     const form = e.target;
-    if (form.id === 'rform' || form.id === 'nform') return saveMemo(form);
+    if (['rform', 'nform', 'qform'].includes(form.id)) return saveMemo(form);
     const birth = form.id === 'bform',
       day = readDate(birth ? 'birth' : 'event'),
       name = form.elements[birth ? 'who' : 'what'].value.trim();
@@ -477,6 +523,10 @@ export function calendar() {
     paint();
   };
   root.oninput = (e) => {
+    if (e.target.id === 'msearch') query = e.target.value;
+    if (e.target.id === 'mrange') range = e.target.value;
+    if (e.target.closest('#mcustom') || ['msearch', 'mrange'].includes(e.target.id))
+      return memoList();
     if (e.target.id === 'ckind') {
       kind = e.target.value;
       return paint();
