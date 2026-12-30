@@ -3,13 +3,13 @@
 > این فایل برای دستیار (یا آدم) بعدی است. پیش از افزودن بند تازه آن را کامل بخوان و بدون پرسیدن توضیح، همین روال را اجرا کن.
 
 ## وضعیت
-- بندهای موجود: ۱ تا 300. بندِ بعدی: 301.
+- بندهای موجود: ۱ تا 400. بندِ بعدی: 401.
 - فایل داده: `AAI-Suite/src/js/app/book.json` (سایت و ویجت اندروید هر دو از همین می‌خوانند).
 
-## وقتی گفته شد «۳۰۱ تا ۴۰۰ را برو» (یا هر بازه‌ی دیگر)
+## وقتی گفته شد «۴۰۱ تا ۵۰۰ را برو» (یا هر بازه‌ی دیگر)
 1. بندهای تازه را به **انتهای** `book.json` اضافه کن؛ بندهای قبلی را تغییر نده و جابه‌جا نکن.
 2. قالب هر بند: `{"ref":"کتاب ۲، بند ۱","text":"<فارسی>","en":"<انگلیسی>"}` (ارقام ref فارسی).
-3. انگلیسی: **فقط** از `AAI-Suite/QUOTES-SOURCE.md`، عیناً (از حافظه یا اینترنت ننویس). از ردیف‌هایی که «—» دارند انتخاب کن و شماره‌ی تازه را همان‌جا بنویس.
+3. انگلیسی: **فقط** از `AAI-Suite/QUOTES-SOURCE.md`، عیناً؛ می‌توان چند جمله‌ی پیوسته از آغاز پاراگراف را برداشت (از حافظه یا اینترنت ننویس). از ردیف‌هایی که «—» دارند انتخاب کن و شماره‌ی تازه را همان‌جا بنویس.
 4. فارسی: ترجمه‌ی روان و ادبی از همان متن انگلیسی، با لحن بندهای قبلی.
 5. تکرار نباشد: **متن انگلیسی** را مقایسه کن، نه فقط شماره را. شماره‌ی پاراگراف منبع همیشه با شماره‌ی رایجِ بند یکی نیست (ستون‌های جدول زیر).
 6. همین فایل را هم به‌روز کن (وضعیت و جدول).
@@ -19,7 +19,6 @@
 1. extract کردن zip در ریشه‌ی پروژه و جایگزینی فایل‌ها.
 2. اجرای `./publish.sh` در Git Bash (format، build، verify، commit و push).
 3. سایت خودکار منتشر می‌شود و APK ویجت هم خودکار ساخته و روی release `widget-v0.1` جایگزین می‌شود.
-- ویجت از نسخه‌ی 0.2 متن تازه را از `book.json` سایت می‌گیرد؛ برای تغییر بندها نصب دوباره‌ی APK لازم نیست.
 - کلید امضای APK در secret با نام `DEBUG_KEYSTORE_BASE64` ثبت شده؛ دوباره نساز.
 - مخزن: `amin3200/AI-TOOLS`.
 
@@ -326,3 +325,103 @@
 | 298 | کتاب ۱۲، بند ۱۹ | 12.22 | Perceive at last that thou hast in |
 | 299 | کتاب ۱۲، بند ۲۹ | 12.32 | The safety of life is this, to |
 | 300 | کتاب ۱۲، بند ۳۵ | 12.38 | The man to whom that only is |
+| 301 | کتاب ۱، بند ۶ | 1.6 | From Diognetus, not to busy myself about |
+| 302 | کتاب ۱، بند ۷ | 1.7 | From Rusticus I received the impression that |
+| 303 | کتاب ۱، بند ۹ | 1.9 | From Sextus, a benevolent disposition, and the |
+| 304 | کتاب ۱، بند ۱۴ | 1.14 | From my brother Severus, to love my |
+| 305 | کتاب ۱، بند ۱۶ | 1.16 | In my father I observed mildness of |
+| 306 | کتاب ۲، بند ۲ | 2.2 | Whatever this is that I am, it |
+| 307 | کتاب ۲، بند ۳ | 2.3 | All that is from the gods is |
+| 308 | کتاب ۲، بند ۵ | 2.5 | Every moment think steadily as a Roman |
+| 309 | کتاب ۲، بند ۱۲ | 2.12 | How quickly all things disappear, in the |
+| 310 | کتاب ۲، بند ۱۷ | 2.17 | Of human life the time is a |
+| 311 | کتاب ۳، بند ۳ | 3.3 | Hippocrates after curing many diseases himself fell |
+| 312 | کتاب ۳، بند ۵ | 3.5 | Labour not unwillingly, nor without regard to |
+| 313 | کتاب ۳، بند ۷ | 3.7 | Never value anything as profitable to thyself |
+| 314 | کتاب ۳، بند ۱۲ | 3.12 | If thou workest at that which is |
+| 315 | کتاب ۴، بند ۱ | 4.1 | That which rules within, when it is |
+| 316 | کتاب ۴، بند ۴ | 4.5 | If our intellectual part is common, the |
+| 317 | کتاب ۴، بند ۱۲ | 4.13 | A man should always have these two |
+| 318 | کتاب ۴، بند ۲۰ | 4.21 | Everything which is in any way beautiful |
+| 319 | کتاب ۴، بند ۲۱ | 4.22 | If souls continue to exist, how does |
+| 320 | کتاب ۴، بند ۲۶ | 4.28 | Hast thou seen those things? Look also |
+| 321 | کتاب ۴، بند ۳۶ | 4.38 | Observe constantly that all things take place |
+| 322 | کتاب ۴، بند ۴۰ | 4.42 | Constantly regard the universe as one living |
+| 323 | کتاب ۴، بند ۴۶ | 4.48 | Always remember the saying of Heraclitus, that |
+| 324 | کتاب ۴، بند ۴۹ | 4.52 | Unhappy am I because this has happened |
+| 325 | کتاب ۴، بند ۵۰ | 4.53 | It is a vulgar, but still a |
+| 326 | کتاب ۵، بند ۵ | 5.5 | Thou sayest, Men cannot admire the sharpness |
+| 327 | کتاب ۵، بند ۸ | 5.8 | Just as we must understand when it |
+| 328 | کتاب ۵، بند ۱۰ | 5.10 | Things are in such a kind of |
+| 329 | کتاب ۵، بند ۱۳ | 5.13 | I am composed of the formal and |
+| 330 | کتاب ۵، بند ۲۳ | 5.23 | Often think of the rapidity with which |
+| 331 | کتاب ۵، بند ۲۶ | 5.26 | Let the part of thy soul which |
+| 332 | کتاب ۵، بند ۲۹ | 5.29 | As thou intendest to live when thou |
+| 333 | کتاب ۵، بند ۳۳ | 5.35 | Soon, very soon, thou wilt be ashes, |
+| 334 | کتاب ۵، بند ۳۶ | 5.40 | Do not be carried along inconsiderately by |
+| 335 | کتاب ۶، بند ۱۲ | 6.12 | If thou hadst a stepmother and a |
+| 336 | کتاب ۶، بند ۱۴ | 6.14 | Most of the things which the multitude |
+| 337 | کتاب ۶، بند ۱۵ | 6.15 | Some things are hurrying into existence, and |
+| 338 | کتاب ۶، بند ۲۳ | 6.23 | As to the animals which have no |
+| 339 | کتاب ۶، بند ۲۷ | 6.27 | How cruel it is not to allow |
+| 340 | کتاب ۶، بند ۳۵ | 6.35 | Dost thou not see how the handicraftsmen |
+| 341 | کتاب ۶، بند ۴۰ | 6.40 | Every instrument, tool, vessel, if it does |
+| 342 | کتاب ۶، بند ۴۴ | 6.44 | If the gods have determined about me |
+| 343 | کتاب ۶، بند ۴۷ | 6.46 | Think continually that all kinds of men |
+| 344 | کتاب ۷، بند ۱ | 7.1 | What is badness? It is that which |
+| 345 | کتاب ۷، بند ۵ | 7.5 | Is my understanding sufficient for this or |
+| 346 | کتاب ۷، بند ۱۶ | 7.16 | The ruling faculty does not disturb itself; |
+| 347 | کتاب ۷، بند ۲۶ | 7.26 | When a man has done thee any |
+| 348 | کتاب ۷، بند ۴۶ | 7.45 | But, my good friend, reflect whether that |
+| 349 | کتاب ۷، بند ۴۸ | 7.47 | This is a fine saying of Plato: |
+| 350 | کتاب ۷، بند ۵۵ | 7.56 | The prime principle then in man’s constitution |
+| 351 | کتاب ۷، بند ۶۴ | 7.65 | In every pain let this thought be |
+| 352 | کتاب ۷، بند ۶۷ | 7.68 | Nature has not so mingled the intelligence |
+| 353 | کتاب ۸، بند ۵ | 8.5 | This is the chief thing: Be not |
+| 354 | کتاب ۸، بند ۱۴ | 8.14 | Whatever man thou meetest with, immediately say |
+| 355 | کتاب ۸، بند ۲۰ | 8.20 | Nature has had regard in everything no |
+| 356 | کتاب ۸، بند ۳۱ | 8.33 | Augustus’ court, wife, daughter, descendants, ancestors, sister, |
+| 357 | کتاب ۸، بند ۳۵ | 8.37 | As the nature of the universal has |
+| 358 | کتاب ۸، بند ۳۷ | 8.39 | Does Panthea or Pergamus now sit by |
+| 359 | کتاب ۸، بند ۴۶ | 8.48 | Nothing can happen to any man which |
+| 360 | کتاب ۸، بند ۴۸ | 8.50 | Remember that the ruling faculty is invincible, |
+| 361 | کتاب ۸، بند ۵۰ | 8.52 | A cucumber is bitter.—Throw it away.—There are |
+| 362 | کتاب ۸، بند ۵۲ | 8.55 | He who does not know what the |
+| 363 | کتاب ۹، بند ۲ | 9.2 | It would be a man’s happiest lot |
+| 364 | کتاب ۹، بند ۹ | 9.9 | All things which participate in anything which |
+| 365 | کتاب ۹، بند ۲۲ | 9.22 | Hasten to examine thy own ruling faculty |
+| 366 | کتاب ۹، بند ۲۳ | 9.23 | As thou thyself art a component part |
+| 367 | کتاب ۹، بند ۲۸ | 9.28 | The periodic movements of the universe are |
+| 368 | کتاب ۹، بند ۳۰ | 9.31 | Look down from above on the countless |
+| 369 | کتاب ۹، بند ۳۵ | 9.36 | Loss is nothing else than change. But |
+| 370 | کتاب ۹، بند ۳۷ | 9.38 | Enough of this wretched life and murmuring |
+| 371 | کتاب ۹، بند ۴۰ | 9.41 | Either the gods have no power or |
+| 372 | کتاب ۹، بند ۴۱ | 9.42 | Epicurus says, In my sickness my conversation |
+| 373 | کتاب ۱۰، بند ۱ | 10.1 | Wilt thou, then, my soul, never be |
+| 374 | کتاب ۱۰، بند ۶ | 10.7 | Whether the universe is a concourse of |
+| 375 | کتاب ۱۰، بند ۸ | 10.9 | When thou hast assumed these names, good, |
+| 376 | کتاب ۱۰، بند ۱۱ | 10.12 | Acquire the contemplative way of seeing how |
+| 377 | کتاب ۱۰، بند ۱۵ | 10.17 | Short is the little which remains to |
+| 378 | کتاب ۱۰، بند ۲۵ | 10.27 | He who flies from his master is |
+| 379 | کتاب ۱۰، بند ۲۷ | 10.29 | Constantly consider how all things such as |
+| 380 | کتاب ۱۰، بند ۳۲ | 10.35 | Let it not be in any man’s |
+| 381 | کتاب ۱۰، بند ۳۴ | 10.37 | To him who is penetrated by true |
+| 382 | کتاب ۱۰، بند ۳۵ | 10.40 | The healthy eye ought to see all |
+| 383 | کتاب ۱۰، بند ۳۸ | 10.43 | Remember that this which pulls the strings |
+| 384 | کتاب ۱۱، بند ۱ | 11.1 | These are the properties of the rational |
+| 385 | کتاب ۱۱، بند ۱۰ | 11.18 | There is no nature which is inferior |
+| 386 | کتاب ۱۱، بند ۱۵ | 11.23 | How unsound and insincere is he who |
+| 387 | کتاب ۱۱، بند ۱۸ | 11.26 | If any have offended against thee, consider |
+| 388 | کتاب ۱۱، بند ۱۸ | 11.32 | Seventh, that it is not men’s acts |
+| 389 | کتاب ۱۱، بند ۱۸ | 11.34 | Ninth, consider that a good disposition is |
+| 390 | کتاب ۱۱، بند ۱۹ | 11.37 | There are four principal aberrations of the |
+| 391 | کتاب ۱۱، بند ۲۱ | 11.39 | He who has not one and always |
+| 392 | کتاب ۱۲، بند ۲ | 12.2 | God sees the minds [ruling principles] of |
+| 393 | کتاب ۱۲، بند ۴ | 12.6 | I have often wondered how it is |
+| 394 | کتاب ۱۲، بند ۱۴ | 12.17 | Either there is a fatal necessity and |
+| 395 | کتاب ۱۲، بند ۱۶ | 12.19 | When a man has presented the appearance |
+| 396 | کتاب ۱۲، بند ۲۴ | 12.27 | These three principles thou must have in |
+| 397 | کتاب ۱۲، بند ۲۶ | 12.29 | When thou art troubled about anything, thou |
+| 398 | کتاب ۱۲، بند ۲۷ | 12.30 | Constantly bring to thy recollection those who |
+| 399 | کتاب ۱۲، بند ۳۰ | 12.33 | There is one light of the sun, |
+| 400 | کتاب ۱۲، بند ۳۲ | 12.35 | How small a part of the boundless |
