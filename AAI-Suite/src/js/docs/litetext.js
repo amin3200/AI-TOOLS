@@ -59,8 +59,10 @@ export function litetext() {
       if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
         await loadScript(ASSETS.pdfJs);
         pdfjsLib.GlobalWorkerOptions.workerSrc = ASSETS.pdfWorker;
-        const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) })
-          .promise;
+        const doc = await pdfjsLib.getDocument({
+          isEvalSupported: false,
+          data: new Uint8Array(await f.arrayBuffer()),
+        }).promise;
         try {
           for (let p = 1; p <= doc.numPages; p++) {
             if (!status.isConnected) return;

@@ -98,8 +98,10 @@ export function ocr() {
       }
       for (const f of files) {
         if (isPdf(f)) {
-          const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) })
-            .promise;
+          const doc = await pdfjsLib.getDocument({
+            isEvalSupported: false,
+            data: new Uint8Array(await f.arrayBuffer()),
+          }).promise;
           pdfs.set(f, doc);
           total += doc.numPages;
         } else total += 1;

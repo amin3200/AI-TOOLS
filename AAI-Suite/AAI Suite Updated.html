@@ -4632,7 +4632,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         }
         for (const f of files) {
           if (isPdf(f)) {
-            const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+            const doc = await pdfjsLib.getDocument({
+              isEvalSupported: false,
+              data: new Uint8Array(await f.arrayBuffer())
+            }).promise;
             pdfs.set(f, doc);
             total += doc.numPages;
           } else total += 1;
@@ -4811,7 +4814,10 @@ ${c}
         if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") {
           await loadScript(ASSETS.pdfJs);
           pdfjsLib.GlobalWorkerOptions.workerSrc = ASSETS.pdfWorker;
-          const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+          const doc = await pdfjsLib.getDocument({
+            isEvalSupported: false,
+            data: new Uint8Array(await f.arrayBuffer())
+          }).promise;
           try {
             for (let p = 1; p <= doc.numPages; p++) {
               if (!status.isConnected) return;
