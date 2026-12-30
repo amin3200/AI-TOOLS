@@ -38,6 +38,8 @@ describe('Windy map and weekly image', () => {
     await page.locator('#wy-t').click();
     assert.match(await src(), /lat=26\.7256&lon=52\.0726/);
     assert.equal(await page.locator('.wy-star').isVisible(), true);
+    await page.locator('[data-z="1"]').click();
+    assert.match(await src(), /zoom=9/);
     await page.locator('#wy-m').click();
     assert.equal(await page.locator('.wy-star').isVisible(), false);
     await page.locator('[data-f="route"]').click();

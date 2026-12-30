@@ -356,3 +356,6 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .fp-scroll img{width:100%;display:block}
 #ac-map{height:340px;border-radius:12px;border:1px solid var(--line);margin:10px 0;z-index:0;position:relative}
 #ac-map[hidden]{display:none}
+.wy-zoom{position:absolute;top:54px;right:8px;display:flex;flex-direction:column;gap:2px;z-index:2}
+.wy-zoom[hidden]{display:none}
+.wy-zoom button{width:36px;height:36px;border:0;border-radius:50%;background:#333;color:#fff;font-size:22px;line-height:1;cursor:pointer}

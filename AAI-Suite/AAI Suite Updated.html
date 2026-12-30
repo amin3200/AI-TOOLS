@@ -363,6 +363,9 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .fp-scroll img{width:100%;display:block}
 #ac-map{height:340px;border-radius:12px;border:1px solid var(--line);margin:10px 0;z-index:0;position:relative}
 #ac-map[hidden]{display:none}
+.wy-zoom{position:absolute;top:54px;right:8px;display:flex;flex-direction:column;gap:2px;z-index:2}
+.wy-zoom[hidden]{display:none}
+.wy-zoom button{width:36px;height:36px;border:0;border-radius:50%;background:#333;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 </style><style id="wsty">.wthm{color:var(--ink);border-radius:24px;padding:12px 8px}
 #qsty[hidden]{display:none}
 .wcard{display:flex;flex-direction:column;gap:14px;padding:4px}
@@ -6869,7 +6872,7 @@ ${parts2.map((p) => p.text).join("")}`;
     ["waves", "موج", "ecmwfWaves"],
     ["swell1", "سوئل", "ecmwfWaves"]
   ];
-  function windyUrl(points, layer, focus = "fpso") {
+  function windyUrl(points, layer, focus = "fpso", zoom = 8) {
     const [overlay, , product] = LAYERS.find((l) => l[0] === layer) || LAYERS[0];
     const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
     const mid = (a) => (Math.min(...a) + Math.max(...a)) / 2;
@@ -6878,7 +6881,7 @@ ${parts2.map((p) => p.text).join("")}`;
       Math.max(...lons) - Math.min(...lons)
     );
     const fit = span2 > 6 ? 5 : span2 > 3 ? 6 : span2 > 1.2 ? 7 : 8;
-    const centre = focus === "route" ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom: 8 };
+    const centre = focus === "route" ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom };
     const q = new URLSearchParams({
       lat: centre.lat.toFixed(4),
       lon: centre.lon.toFixed(4),
@@ -6909,7 +6912,7 @@ ${parts2.map((p) => p.text).join("")}`;
   function bindWindy(getPoints) {
     const box = $("#wy-b"), bar = $("#wy-c"), toggle = $("#wy-t"), views = $("#wy-f"), move = $("#wy-m");
     let layer = store.get("windyLayer", "wind"), open = store.get("windyOpen", true);
-    let focus = "fpso", free = false;
+    let focus = "fpso", free = false, zoom = 8;
     const paint2 = () => {
       if (!box.isConnected) {
         window.removeEventListener("online", paint2);
@@ -6935,14 +6938,15 @@ ${parts2.map((p) => p.text).join("")}`;
       }
       let frame = box.querySelector("iframe");
       if (!frame) {
-        box.innerHTML = `<div class="wy-map"><iframe title="نقشه‌ی Windy"></iframe><div class="wy-star" aria-hidden="true"><i>★</i><b>${FPSO.n}</b></div></div><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>`;
+        box.innerHTML = `<div class="wy-map"><iframe title="نقشه‌ی Windy"></iframe><div class="wy-star" aria-hidden="true"><i>★</i><b>${FPSO.n}</b></div><div class="wy-zoom"><button type="button" data-z="1" aria-label="بزرگ‌نمایی">+</button><button type="button" data-z="-1" aria-label="کوچک‌نمایی">−</button></div></div><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>`;
         frame = box.querySelector("iframe");
       }
-      const url = windyUrl(getPoints(), layer, focus);
+      const url = windyUrl(getPoints(), layer, focus, zoom);
       if (frame.getAttribute("src") !== url) frame.setAttribute("src", url);
       const locked = focus === "fpso" && !free;
       frame.classList.toggle("locked", locked);
       box.querySelector(".wy-star").hidden = !locked;
+      box.querySelector(".wy-zoom").hidden = !locked;
     };
     bar.onclick = (e) => {
       const b = e.target.closest("button");
@@ -6965,6 +6969,12 @@ ${parts2.map((p) => p.text).join("")}`;
         free = false;
       }
       if (focus === "fpso" && !free) box.querySelector("iframe")?.removeAttribute("src");
+      paint2();
+    };
+    box.onclick = (e) => {
+      const step = Number(e.target.closest("[data-z]")?.dataset.z);
+      if (!step) return;
+      zoom = Math.min(11, Math.max(4, zoom + step));
       paint2();
     };
     window.addEventListener("online", paint2);

@@ -11,7 +11,7 @@ const LAYERS = [
 ];
 
 // focus 'fpso' centres on the FPSO; 'route' fits the whole route.
-export function windyUrl(points, layer, focus = 'fpso') {
+export function windyUrl(points, layer, focus = 'fpso', zoom = 8) {
   const [overlay, , product] = LAYERS.find((l) => l[0] === layer) || LAYERS[0];
   const lats = points.map((p) => p.lat),
     lons = points.map((p) => p.lon);
@@ -22,7 +22,7 @@ export function windyUrl(points, layer, focus = 'fpso') {
   );
   const fit = span > 6 ? 5 : span > 3 ? 6 : span > 1.2 ? 7 : 8;
   const centre =
-    focus === 'route' ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom: 8 };
+    focus === 'route' ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom };
   const q = new URLSearchParams({
     lat: centre.lat.toFixed(4),
     lon: centre.lon.toFixed(4),
@@ -63,7 +63,8 @@ export function bindWindy(getPoints) {
     open = store.get('windyOpen', true);
   // The star is drawn over the middle of the frame, so the map is held still while it shows.
   let focus = 'fpso',
-    free = false;
+    free = false,
+    zoom = 8;
 
   const paint = () => {
     if (!box.isConnected) {
@@ -92,14 +93,15 @@ export function bindWindy(getPoints) {
     }
     let frame = box.querySelector('iframe');
     if (!frame) {
-      box.innerHTML = `<div class="wy-map"><iframe title="نقشه‌ی Windy"></iframe><div class="wy-star" aria-hidden="true"><i>★</i><b>${FPSO.n}</b></div></div><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>`;
+      box.innerHTML = `<div class="wy-map"><iframe title="نقشه‌ی Windy"></iframe><div class="wy-star" aria-hidden="true"><i>★</i><b>${FPSO.n}</b></div><div class="wy-zoom"><button type="button" data-z="1" aria-label="بزرگ‌نمایی">+</button><button type="button" data-z="-1" aria-label="کوچک‌نمایی">−</button></div></div><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>`;
       frame = box.querySelector('iframe');
     }
-    const url = windyUrl(getPoints(), layer, focus);
+    const url = windyUrl(getPoints(), layer, focus, zoom);
     if (frame.getAttribute('src') !== url) frame.setAttribute('src', url);
     const locked = focus === 'fpso' && !free;
     frame.classList.toggle('locked', locked);
     box.querySelector('.wy-star').hidden = !locked;
+    box.querySelector('.wy-zoom').hidden = !locked;
   };
 
   bar.onclick = (e) => {
@@ -124,6 +126,13 @@ export function bindWindy(getPoints) {
     }
     // Locking again reloads the frame, which puts the FPSO back under the star.
     if (focus === 'fpso' && !free) box.querySelector('iframe')?.removeAttribute('src');
+    paint();
+  };
+  // The locked frame takes no clicks, so these cover Windy's own zoom buttons.
+  box.onclick = (e) => {
+    const step = Number(e.target.closest('[data-z]')?.dataset.z);
+    if (!step) return;
+    zoom = Math.min(11, Math.max(4, zoom + step));
     paint();
   };
   window.addEventListener('online', paint);
