@@ -31,15 +31,24 @@ export function clock() {
   // صفحه تا وقتی قاب باز است خاموش نشود (اگر مرورگر اجازه بدهد)
   let lock;
   const awake = async () => {
-    try { lock = await navigator.wakeLock?.request('screen'); } catch { /* پشتیبانی نمی‌شود */ }
+    try {
+      lock = await navigator.wakeLock?.request('screen');
+    } catch {
+      /* پشتیبانی نمی‌شود */
+    }
     if (!root.isConnected) lock?.release();
   };
-  const onVisible = () => { if (document.visibilityState === 'visible') awake(); };
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') awake();
+  };
   document.addEventListener('visibilitychange', onVisible);
   paint();
   awake();
   const timer = setInterval(() => {
-    if (root.isConnected) { paint(); return; }
+    if (root.isConnected) {
+      paint();
+      return;
+    }
     clearInterval(timer);
     document.removeEventListener('visibilitychange', onVisible);
     lock?.release();

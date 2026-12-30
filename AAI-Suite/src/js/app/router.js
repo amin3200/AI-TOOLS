@@ -19,16 +19,59 @@ import { trail } from '../trail/view.js';
 import { weather } from '../weather/view.js';
 import { opwin } from '../window/view.js';
 
-const VIEWS={clock,youtube:youtubeAlt,apps:appsView,torrent:torrentView,home,weather,marine,window:opwin,trail,compare,backtest,ocr,litetext,table,post:postTool,postedit:postEditor};
-const NAMES={clock:'',apps:'دانلود برنامه',torrent:'تورنت ابری',youtube:'YouTube',home:'',weather:'Weather',marine:'Marine',trail:'Breadcrumbs',window:'Window',compare:'مقایسه',backtest:'ارزیابی',ocr:'OCR',table:'جدول',litetext:'متن‌سبک',post:'Post',postedit:'Post Editor'};
-$('#rep').onclick=rpOpen;
-const REPORT_KITS=new Set(['weather','marine','window','trail','compare','backtest','ocr']);
-function route(){
-  rpClose();setReporter(null);
-  const n=(location.hash||'#home').slice(1);const k=VIEWS[n]?n:'home';
-  $('#rep').hidden=!REPORT_KITS.has(k);$('#crumb').textContent=NAMES[k];groupNav(k);syncMobBar();VIEWS[k]();window.scrollTo(0,0);
+const VIEWS = {
+  clock,
+  youtube: youtubeAlt,
+  apps: appsView,
+  torrent: torrentView,
+  home,
+  weather,
+  marine,
+  window: opwin,
+  trail,
+  compare,
+  backtest,
+  ocr,
+  litetext,
+  table,
+  post: postTool,
+  postedit: postEditor,
+};
+const NAMES = {
+  clock: '',
+  apps: 'دانلود برنامه',
+  torrent: 'تورنت ابری',
+  youtube: 'YouTube',
+  home: '',
+  weather: 'Weather',
+  marine: 'Marine',
+  trail: 'Breadcrumbs',
+  window: 'Window',
+  compare: 'مقایسه',
+  backtest: 'ارزیابی',
+  ocr: 'OCR',
+  table: 'جدول',
+  litetext: 'متن‌سبک',
+  post: 'Post',
+  postedit: 'Post Editor',
+};
+$('#rep').onclick = rpOpen;
+const REPORT_KITS = new Set(['weather', 'marine', 'window', 'trail', 'compare', 'backtest', 'ocr']);
+function route() {
+  rpClose();
+  setReporter(null);
+  const n = (location.hash || '#home').slice(1);
+  const k = VIEWS[n] ? n : 'home';
+  $('#rep').hidden = !REPORT_KITS.has(k);
+  $('#crumb').textContent = NAMES[k];
+  groupNav(k);
+  syncMobBar();
+  VIEWS[k]();
+  window.scrollTo(0, 0);
 }
-$('#brand').onclick=()=>{location.hash='home'};
-window.addEventListener('hashchange',route);
+$('#brand').onclick = () => {
+  location.hash = 'home';
+};
+window.addEventListener('hashchange', route);
 mobResume();
 route();

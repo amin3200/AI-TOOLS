@@ -10,6 +10,7 @@ export const PLACES = [
   { n: 'بندر چارک', lat: 26.73389, lon: 54.27444 },
   { n: 'بندر نخیلو', lat: 26.89111, lon: 53.4875 },
   { n: 'بهرگان', lat: 29.82843, lon: 50.27006 },
-  { n: 'خارگ', lat: 29.245, lon: 50.31 }
+  { n: 'خارگ', lat: 29.245, lon: 50.31 },
 ];
-export const samePlace = (a, b) => Math.abs(a.lat - b.lat) < 0.005 && Math.abs(a.lon - b.lon) < 0.005;
+export const samePlace = (a, b) =>
+  Math.abs(a.lat - b.lat) < 0.005 && Math.abs(a.lon - b.lon) < 0.005;

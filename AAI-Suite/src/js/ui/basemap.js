@@ -5,5 +5,6 @@ export const baseTiles = (maxZoom) =>
     maxZoom,
     crossOrigin: true,
     referrerPolicy: 'strict-origin-when-cross-origin',
-    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    attribution:
+      '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   });

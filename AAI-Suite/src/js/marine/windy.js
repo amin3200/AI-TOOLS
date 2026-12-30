@@ -13,15 +13,35 @@ const LAYERS = [
 // focus 'fpso' centres on the FPSO; 'route' fits the whole route.
 export function windyUrl(points, layer, focus = 'fpso') {
   const [overlay, , product] = LAYERS.find((l) => l[0] === layer) || LAYERS[0];
-  const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
+  const lats = points.map((p) => p.lat),
+    lons = points.map((p) => p.lon);
   const mid = (a) => (Math.min(...a) + Math.max(...a)) / 2;
-  const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lons) - Math.min(...lons));
+  const span = Math.max(
+    Math.max(...lats) - Math.min(...lats),
+    Math.max(...lons) - Math.min(...lons),
+  );
   const fit = span > 6 ? 5 : span > 3 ? 6 : span > 1.2 ? 7 : 8;
-  const centre = focus === 'route' ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom: 8 };
+  const centre =
+    focus === 'route' ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom: 8 };
   const q = new URLSearchParams({
-    lat: centre.lat.toFixed(4), lon: centre.lon.toFixed(4), detailLat: FPSO.lat.toFixed(4), detailLon: FPSO.lon.toFixed(4),
-    zoom: centre.zoom, level: 'surface', overlay, product, menu: '', message: '', marker: 'true', calendar: 'now',
-    type: 'map', location: 'coordinates', detail: '', metricWind: 'kt', metricTemp: '°C', radarRange: '-1',
+    lat: centre.lat.toFixed(4),
+    lon: centre.lon.toFixed(4),
+    detailLat: FPSO.lat.toFixed(4),
+    detailLon: FPSO.lon.toFixed(4),
+    zoom: centre.zoom,
+    level: 'surface',
+    overlay,
+    product,
+    menu: '',
+    message: '',
+    marker: 'true',
+    calendar: 'now',
+    type: 'map',
+    location: 'coordinates',
+    detail: '',
+    metricWind: 'kt',
+    metricTemp: '°C',
+    radarRange: '-1',
   });
   return `https://embed.windy.com/embed2.html?${q}`;
 }
@@ -34,10 +54,16 @@ export const windyPanel = () => `<section class="windy">
 
 // getPoints returns the current route; call the result again after the route changes.
 export function bindWindy(getPoints) {
-  const box = $('#wy-b'), bar = $('#wy-c'), toggle = $('#wy-t'), views = $('#wy-f'), move = $('#wy-m');
-  let layer = store.get('windyLayer', 'wind'), open = store.get('windyOpen', true);
+  const box = $('#wy-b'),
+    bar = $('#wy-c'),
+    toggle = $('#wy-t'),
+    views = $('#wy-f'),
+    move = $('#wy-m');
+  let layer = store.get('windyLayer', 'wind'),
+    open = store.get('windyOpen', true);
   // The star is drawn over the middle of the frame, so the map is held still while it shows.
-  let focus = 'fpso', free = false;
+  let focus = 'fpso',
+    free = false;
 
   const paint = () => {
     if (!box.isConnected) {
@@ -51,11 +77,19 @@ export function bindWindy(getPoints) {
       b.setAttribute('aria-pressed', b.dataset.w === layer);
     });
     views.hidden = !open;
-    views.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === focus));
+    views
+      .querySelectorAll('[data-f]')
+      .forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === focus));
     move.hidden = focus !== 'fpso';
     move.textContent = free ? 'قفل روی FPSO' : 'جابه‌جایی و زمان‌بندی نقشه';
-    if (!open) { box.innerHTML = ''; return; }
-    if (!navigator.onLine) { box.innerHTML = '<div class="msg">نقشه‌ی Windy به اینترنت نیاز دارد.</div>'; return; }
+    if (!open) {
+      box.innerHTML = '';
+      return;
+    }
+    if (!navigator.onLine) {
+      box.innerHTML = '<div class="msg">نقشه‌ی Windy به اینترنت نیاز دارد.</div>';
+      return;
+    }
     let frame = box.querySelector('iframe');
     if (!frame) {
       box.innerHTML = `<div class="wy-map"><iframe title="نقشه‌ی Windy"></iframe><div class="wy-star" aria-hidden="true"><i>★</i><b>${FPSO.n}</b></div></div><p class="muted">فقط برای دیدن الگوی باد و موج (مدل ECMWF). اعداد مسیر از مدل‌های انتخابی پایین صفحه محاسبه می‌شود.</p>`;
@@ -71,15 +105,23 @@ export function bindWindy(getPoints) {
   bar.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b === toggle) { open = !open; store.set('windyOpen', open); }
-    else { layer = b.dataset.w; store.set('windyLayer', layer); }
+    if (b === toggle) {
+      open = !open;
+      store.set('windyOpen', open);
+    } else {
+      layer = b.dataset.w;
+      store.set('windyLayer', layer);
+    }
     paint();
   };
   views.onclick = (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b === move) free = !free;
-    else { focus = b.dataset.f; free = false; }
+    else {
+      focus = b.dataset.f;
+      free = false;
+    }
     // Locking again reloads the frame, which puts the FPSO back under the star.
     if (focus === 'fpso' && !free) box.querySelector('iframe')?.removeAttribute('src');
     paint();

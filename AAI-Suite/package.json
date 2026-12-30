@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "test": "node --test --test-concurrency=1 tests/unit.test.js tests/planner.test.js tests/app.test.js tests/safety.test.js tests/marine.test.js tests/offline.test.js",
     "verify": "npm run lint && npm run check && npm run build:site && npm test",
-    "build:site": "node build.mjs --site"
+    "build:site": "node build.mjs --site",
+    "format": "prettier --write \"src/js/**/*.js\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -24,6 +25,7 @@
     "leaflet": "1.9.4",
     "pdfjs-dist": "3.11.174",
     "playwright": "1.63.0",
+    "prettier": "3.6.2",
     "sahel-font": "3.4.0",
     "samim-font": "4.0.5",
     "shabnam-font": "5.0.0",

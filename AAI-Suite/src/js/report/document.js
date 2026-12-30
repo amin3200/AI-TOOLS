@@ -4,28 +4,68 @@ import { legendHtml } from './chart.js';
 import { KIT_COL, ltr, p2, whenTxt } from './format.js';
 
 /* ---------- بلوک‌ها ---------- */
-const RB={
-  kpis(b){const n=b.items.length,c=b.cols||(n<=4?n:n%4===0?4:n%3===0?3:4);
-    return `<div class="kp" style="--c:${c}">${b.items.map(i=>`<div class="k ${i.tone||''}"><small>${i.l}</small><b>${i.v}</b>${i.s?`<em>${i.s}</em>`:''}</div>`).join('')}</div>`},
-  h(b){return `<h2>${b.t}</h2>${b.s?`<p class="sub">${b.s}</p>`:''}`},
-  h3(b){return `<h3>${b.t}</h3>`},
-  p(b){return `<p class="${b.c||''}">${b.t}</p>`},
-  bullets(b){return `<ul class="bl">${b.items.map(x=>`<li>${x}</li>`).join('')}</ul>`},
-  callout(b){return `<div class="co ${b.tone||'info'}">${b.title?`<b>${b.title}</b> `:''}${b.t||''}</div>`},
-  html(b){return b.h},
-  fig(b){return `<figure>${b.title?`<div class="ft">${b.title}</div>`:''}${b.svg}${b.legend?legendHtml(b.legend):''}${b.cap?`<figcaption>${b.cap}</figcaption>`:''}</figure>`},
-  pb(){return '<div class="pb"></div>'},
-  pre(b){return `<div class="pr ${b.dir==='ltr'?'ltr':''}">${esc(b.t)}</div>`},
-  notes(b){return b.items.length?`<div class="nts">${b.items.map(n=>`<div class="nt"><small>${n.when}</small><p>${esc(n.text)}</p></div>`).join('')}</div>`:''},
-  table(b){
-    const th=b.head.map(h=>{const o=typeof h==='string'?{t:h}:h;return `<th class="${o.c||''}"${o.cs?` colspan="${o.cs}"`:''}${o.w?` style="width:${o.w}"`:''}>${o.t}${o.s?`<small>${o.s}</small>`:''}</th>`}).join('');
-    const rows=b.rows.map(r=>{const row=Array.isArray(r)?{c:r}:r;
-      return `<tr class="${row.cls||''}">${row.c.map((c,i)=>{const o=(c!==null&&typeof c==='object')?c:{h:c},tag=i===0&&b.rowHead!==false?'th':'td';
-        return `<${tag} class="${o.c||''}${i===0?' l':''}"${o.cs?` colspan="${o.cs}"`:''}${o.s?` style="${o.s}"`:''}>${o.h==null||o.h===''?(o.keep?'':'—'):o.h}</${tag}>`}).join('')}</tr>`}).join('');
-    return `<div class="tw">${b.cap?`<div class="ft">${b.cap}</div>`:''}<table class="t ${b.cls||''}"><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${b.note?`<p class="tn">${b.note}</p>`:''}`}
+const RB = {
+  kpis(b) {
+    const n = b.items.length,
+      c = b.cols || (n <= 4 ? n : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);
+    return `<div class="kp" style="--c:${c}">${b.items.map((i) => `<div class="k ${i.tone || ''}"><small>${i.l}</small><b>${i.v}</b>${i.s ? `<em>${i.s}</em>` : ''}</div>`).join('')}</div>`;
+  },
+  h(b) {
+    return `<h2>${b.t}</h2>${b.s ? `<p class="sub">${b.s}</p>` : ''}`;
+  },
+  h3(b) {
+    return `<h3>${b.t}</h3>`;
+  },
+  p(b) {
+    return `<p class="${b.c || ''}">${b.t}</p>`;
+  },
+  bullets(b) {
+    return `<ul class="bl">${b.items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  },
+  callout(b) {
+    return `<div class="co ${b.tone || 'info'}">${b.title ? `<b>${b.title}</b> ` : ''}${b.t || ''}</div>`;
+  },
+  html(b) {
+    return b.h;
+  },
+  fig(b) {
+    return `<figure>${b.title ? `<div class="ft">${b.title}</div>` : ''}${b.svg}${b.legend ? legendHtml(b.legend) : ''}${b.cap ? `<figcaption>${b.cap}</figcaption>` : ''}</figure>`;
+  },
+  pb() {
+    return '<div class="pb"></div>';
+  },
+  pre(b) {
+    return `<div class="pr ${b.dir === 'ltr' ? 'ltr' : ''}">${esc(b.t)}</div>`;
+  },
+  notes(b) {
+    return b.items.length
+      ? `<div class="nts">${b.items.map((n) => `<div class="nt"><small>${n.when}</small><p>${esc(n.text)}</p></div>`).join('')}</div>`
+      : '';
+  },
+  table(b) {
+    const th = b.head
+      .map((h) => {
+        const o = typeof h === 'string' ? { t: h } : h;
+        return `<th class="${o.c || ''}"${o.cs ? ` colspan="${o.cs}"` : ''}${o.w ? ` style="width:${o.w}"` : ''}>${o.t}${o.s ? `<small>${o.s}</small>` : ''}</th>`;
+      })
+      .join('');
+    const rows = b.rows
+      .map((r) => {
+        const row = Array.isArray(r) ? { c: r } : r;
+        return `<tr class="${row.cls || ''}">${row.c
+          .map((c, i) => {
+            const o = c !== null && typeof c === 'object' ? c : { h: c },
+              tag = i === 0 && b.rowHead !== false ? 'th' : 'td';
+            return `<${tag} class="${o.c || ''}${i === 0 ? ' l' : ''}"${o.cs ? ` colspan="${o.cs}"` : ''}${o.s ? ` style="${o.s}"` : ''}>${o.h == null || o.h === '' ? (o.keep ? '' : '—') : o.h}</${tag}>`;
+          })
+          .join('')}</tr>`;
+      })
+      .join('');
+    return `<div class="tw">${b.cap ? `<div class="ft">${b.cap}</div>` : ''}<table class="t ${b.cls || ''}"><thead><tr>${th}</tr></thead><tbody>${rows}</tbody></table></div>${b.note ? `<p class="tn">${b.note}</p>` : ''}`;
+  },
 };
-const LOGO=`<svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><defs><linearGradient id="rpbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#00c8e6"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#rpbg)"/><g transform="translate(18 4) scale(.64)"><g stroke="#ffc83c" stroke-width="5" stroke-linecap="round"><path d="M33 8v8M33 62v8M6 35h8M52 35h8M14 16l6 6M46 48l6 6M14 54l6-6M46 22l6-6"/></g><circle cx="33" cy="35" r="15" fill="#ffc83c"/><rect x="22" y="48" width="70" height="28" rx="14" fill="#f0f5fc"/><circle cx="46" cy="46" r="15" fill="#f0f5fc"/><circle cx="66" cy="40" r="21" fill="#f0f5fc"/></g><text x="50" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="21" fill="#fff">AAI</text></svg>`;
-export const RP_CSS=`
+const LOGO = `<svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true"><defs><linearGradient id="rpbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c4dff"/><stop offset="1" stop-color="#00c8e6"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#rpbg)"/><g transform="translate(18 4) scale(.64)"><g stroke="#ffc83c" stroke-width="5" stroke-linecap="round"><path d="M33 8v8M33 62v8M6 35h8M52 35h8M14 16l6 6M46 48l6 6M14 54l6-6M46 22l6-6"/></g><circle cx="33" cy="35" r="15" fill="#ffc83c"/><rect x="22" y="48" width="70" height="28" rx="14" fill="#f0f5fc"/><circle cx="46" cy="46" r="15" fill="#f0f5fc"/><circle cx="66" cy="40" r="21" fill="#f0f5fc"/></g><text x="50" y="93" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="21" fill="#fff">AAI</text></svg>`;
+export const RP_CSS = `
 :root{--rpf:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -101,28 +141,50 @@ html,body{background:#fff!important;height:auto!important;overflow:visible!impor
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 h2{margin-top:18px}
 }`;
-const RP_FIT=`(function(){var f=document.getElementById('fit');if(!f)return;var pr=false;function go(){if(pr)return;var w=document.documentElement.clientWidth,s=Math.min(1,(w-12)/794);f.style.transform='scale('+s+')';f.style.marginLeft=Math.max(6,(w-794*s)/2)+'px';f.style.marginTop='10px';document.body.style.height=(f.offsetHeight*s+24)+'px'}addEventListener('resize',go);addEventListener('load',go);addEventListener('beforeprint',function(){pr=true;f.style.transform='none';f.style.marginLeft='0';f.style.marginTop='0';document.body.style.height='auto'});addEventListener('afterprint',function(){pr=false;go()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);go();setTimeout(go,300)})();`;
-function rpArticle(m,id,when){
-  const meta=(m.meta||[]).filter(x=>x&&x[1]!=null&&x[1]!=='');
-  while(meta.length%3)meta.push(['','']);
-  const blocks=m.blocks.filter(Boolean).map(b=>RB[b.type](b)).join('\n');
-  return `<article class="rp" dir="rtl" lang="fa" style="--kit:${KIT_COL[m.kit]||'#1a73e8'}">
+const RP_FIT = `(function(){var f=document.getElementById('fit');if(!f)return;var pr=false;function go(){if(pr)return;var w=document.documentElement.clientWidth,s=Math.min(1,(w-12)/794);f.style.transform='scale('+s+')';f.style.marginLeft=Math.max(6,(w-794*s)/2)+'px';f.style.marginTop='10px';document.body.style.height=(f.offsetHeight*s+24)+'px'}addEventListener('resize',go);addEventListener('load',go);addEventListener('beforeprint',function(){pr=true;f.style.transform='none';f.style.marginLeft='0';f.style.marginTop='0';document.body.style.height='auto'});addEventListener('afterprint',function(){pr=false;go()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);go();setTimeout(go,300)})();`;
+function rpArticle(m, id, when) {
+  const meta = (m.meta || []).filter((x) => x && x[1] != null && x[1] !== '');
+  while (meta.length % 3) meta.push(['', '']);
+  const blocks = m.blocks
+    .filter(Boolean)
+    .map((b) => RB[b.type](b))
+    .join('\n');
+  return `<article class="rp" dir="rtl" lang="fa" style="--kit:${KIT_COL[m.kit] || '#1a73e8'}">
 <header class="rp-top">${LOGO}<div class="rp-bn"><b>AAI Suite</b><small>by Amin AI</small></div><div class="rp-kit">${esc(m.kitName)}</div></header>
-<div class="rp-title"><h1>${m.title}</h1>${m.sub?`<p>${m.sub}</p>`:''}</div>
-<div class="rp-meta">${meta.map(x=>`<div>${x[0]?`<small>${x[0]}</small><span>${x[1]}</span>`:''}</div>`).join('')}</div>
+<div class="rp-title"><h1>${m.title}</h1>${m.sub ? `<p>${m.sub}</p>` : ''}</div>
+<div class="rp-meta">${meta.map((x) => `<div>${x[0] ? `<small>${x[0]}</small><span>${x[1]}</span>` : ''}</div>`).join('')}</div>
 ${blocks}
-${m.disclaimer?`<div class="dsc">${m.disclaimer}</div>`:''}
-<footer class="rp-foot"><span>${m.foot||'AAI Suite • Amin AI'}</span><span>تهیه‌شده: ${whenTxt(when)} • شناسه‌ی گزارش ${ltr(id)}</span></footer>
+${m.disclaimer ? `<div class="dsc">${m.disclaimer}</div>` : ''}
+<footer class="rp-foot"><span>${m.foot || 'AAI Suite • Amin AI'}</span><span>تهیه‌شده: ${whenTxt(when)} • شناسه‌ی گزارش ${ltr(id)}</span></footer>
 </article>`;
 }
-export function rpDocHtml(m,id,when,title,fontId){
-  const font=fontById(fontId);
-  return `<!doctype html><html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="AAI Suite"><title>${esc(title)}</title><style>${fontFace(font)}${RP_CSS}:root{--rpf:'${font.family}',Tahoma,sans-serif}</style></head><body><div id="fit">${rpArticle(m,id,when)}</div><script>${RP_FIT}</script></body></html>`;
+export function rpDocHtml(m, id, when, title, fontId) {
+  const font = fontById(fontId);
+  return `<!doctype html><html lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="generator" content="AAI Suite"><title>${esc(title)}</title><style>${fontFace(font)}${RP_CSS}:root{--rpf:'${font.family}',Tahoma,sans-serif}</style></head><body><div id="fit">${rpArticle(m, id, when)}</div><script>${RP_FIT}</script></body></html>`;
 }
-export function rpId(m,when){let h=0;const s=m.kit+m.title+when;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;const d=new Date(when);return 'AAI-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+h.toString(36).toUpperCase().slice(0,4)}
-export function rpText(m){
-  if(m.text&&m.text.length)return m.text.join('\n');
-  const out=[m.kitName+' — '+String(m.title).replace(/<[^>]+>/g,'')];
-  m.blocks.filter(Boolean).forEach(b=>{if(b.type==='kpis')b.items.forEach(i=>out.push(String(i.l).replace(/<[^>]+>/g,'')+': '+String(i.v).replace(/<[^>]+>/g,'')));if(b.type==='callout')out.push(String(b.t).replace(/<[^>]+>/g,''))});
+export function rpId(m, when) {
+  let h = 0;
+  const s = m.kit + m.title + when;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  const d = new Date(when);
+  return (
+    'AAI-' +
+    String(d.getFullYear()).slice(2) +
+    p2(d.getMonth() + 1) +
+    p2(d.getDate()) +
+    '-' +
+    h.toString(36).toUpperCase().slice(0, 4)
+  );
+}
+export function rpText(m) {
+  if (m.text && m.text.length) return m.text.join('\n');
+  const out = [m.kitName + ' — ' + String(m.title).replace(/<[^>]+>/g, '')];
+  m.blocks.filter(Boolean).forEach((b) => {
+    if (b.type === 'kpis')
+      b.items.forEach((i) =>
+        out.push(String(i.l).replace(/<[^>]+>/g, '') + ': ' + String(i.v).replace(/<[^>]+>/g, '')),
+      );
+    if (b.type === 'callout') out.push(String(b.t).replace(/<[^>]+>/g, ''));
+  });
   return out.join('\n');
 }

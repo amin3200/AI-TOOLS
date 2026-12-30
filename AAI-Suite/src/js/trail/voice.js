@@ -9,12 +9,16 @@ export const setVoice = (on) => {
   if (!on) synth()?.cancel();
 };
 
-const persianVoice = () => synth()?.getVoices().find((v) => /^fa\b/i.test(v.lang));
+const persianVoice = () =>
+  synth()
+    ?.getVoices()
+    .find((v) => /^fa\b/i.test(v.lang));
 
 // Text for the settings line: the voice list can load late, so "unknown" counts as usable.
 export function voiceProblem() {
   if (!synth()) return 'این مرورگر هشدار صوتی ندارد؛ فقط بوق و لرزش.';
-  if (synth().getVoices().length && !persianVoice()) return 'صدای فارسی روی این دستگاه نصب نیست؛ فقط بوق و لرزش.';
+  if (synth().getVoices().length && !persianVoice())
+    return 'صدای فارسی روی این دستگاه نصب نیست؛ فقط بوق و لرزش.';
   return '';
 }
 
