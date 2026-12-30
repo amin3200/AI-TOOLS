@@ -50,10 +50,23 @@ class MainActivity : Activity() {
         label("هر دو را خالی بگذارید تا کل ویدیو دانلود شود. قالب: ثانیه، دقیقه:ثانیه یا ساعت:دقیقه:ثانیه.",14f)
         label("پوشهٔ ذخیره: Downloads/AminYtD",14f)
         val start = button("شروع دانلود")
+        val update = button("آپدیت yt-dlp")
         val progress = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { progressTintList = ColorStateList.valueOf(green); panel.addView(this,LinearLayout.LayoutParams(-1,dp(8))) }
         val status = label("آمادهٔ دانلود").apply { gravity = Gravity.CENTER; setTextColor(green); setBackgroundColor(Color.rgb(229,246,235)) }
         button("Stay Hungry. Stay Foolish. — Steve Jobs").setOnClickListener {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.youtube.com/watch?v=UF8uR6Z6KLc"))) }
+        }
+        update.setOnClickListener {
+            start.isEnabled = false; update.isEnabled = false; status.text = "در حال بررسی به‌روزرسانی yt-dlp…"
+            val ctx = applicationContext
+            Thread {
+                val message = try {
+                    YoutubeDL.init(ctx)
+                    val result = YoutubeDL.getInstance().updateYoutubeDL(ctx, YoutubeDL.UpdateChannel.STABLE)
+                    if (result == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE) "yt-dlp به‌روز است." else "yt-dlp به‌روز شد."
+                } catch (e: Exception) { "به‌روزرسانی ناموفق بود: ${e.message ?: "خطای نامشخص"}" }
+                runOnUiThread { status.text = message; start.isEnabled = true; update.isEnabled = true }
+            }.start()
         }
         start.setOnClickListener {
             val url = videoUrl(link.text.toString())
@@ -69,7 +82,7 @@ class MainActivity : Activity() {
                 }
                 "*$a-${b?.toString() ?: "inf"}"
             }
-            start.isEnabled = false; progress.progress = 0; status.text = "در حال آماده‌سازی…"
+            start.isEnabled = false; update.isEnabled = false; progress.progress = 0; status.text = "در حال آماده‌سازی…"
             val audio = mode.selectedItemPosition == 1
             val cap = intArrayOf(0,2160,1440,1080,720,480,360)[quality.selectedItemPosition.coerceAtLeast(0)]
             val dir = File(cacheDir,"download-" + UUID.randomUUID())
@@ -108,7 +121,7 @@ class MainActivity : Activity() {
                         status.text = "دانلود ناموفق بود."
                         if (!isFinishing && !isDestroyed) android.app.AlertDialog.Builder(this).setTitle("خطای دانلود").setMessage(e.message ?: "خطای نامشخص").setPositiveButton("باشه",null).show()
                     }
-                } finally { dir.deleteRecursively(); runOnUiThread { start.isEnabled = true } }
+                } finally { dir.deleteRecursively(); runOnUiThread { start.isEnabled = true; update.isEnabled = true } }
             }.start()
         }
     }
