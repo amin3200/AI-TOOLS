@@ -55,6 +55,10 @@ export function compare(actual, planned) {
       movingDist += d;
     }
   }
+  // Longest silence between two fixes: shows where a recorder stopped for a while.
+  let gap = 0;
+  for (let i = 1; i < actual.length; i++)
+    if (actual[i].t && actual[i - 1].t) gap = Math.max(gap, (actual[i].t - actual[i - 1].t) / 36e5);
   const first = actual[0],
     last = actual[actual.length - 1];
   return {
@@ -64,5 +68,6 @@ export function compare(actual, planned) {
     speed: moving ? movingDist / moving : null,
     maxOff,
     maxAt,
+    gap,
   };
 }
