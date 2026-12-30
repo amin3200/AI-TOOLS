@@ -27,6 +27,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Host') not in HOSTS: return self.send_error(403)
         if self.path=='/': return self.reply((home/'AAI Suite Updated.html').read_bytes(),'text/html; charset=utf-8')
         if self.path=='/api/ready': return self.reply('AAI-YT')
+        if self.path=='/charts/fpso-area-map.png': return self.reply((home/'charts'/'fpso-area-map.png').read_bytes(),'image/png')
         file=files.get(self.path[6:]) if self.path.startswith('/file/') else None
         if not file: return self.send_error(404)
         with file.open('rb') as src:

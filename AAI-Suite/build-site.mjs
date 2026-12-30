@@ -19,6 +19,7 @@ const core = [
   ...[['shabnam-font', ['Shabnam', 'Shabnam-Bold']], ['sahel-font', ['Sahel', 'Sahel-Bold', 'Sahel-Black']], ['samim-font', ['Samim', 'Samim-Bold']]]
     .flatMap(([pkg, names]) => names.map((n) => [nm(`${pkg}/dist/${n}.woff2`), `vendor/font/${n}.woff2`])),
   [new URL('src/pwa/font.css', root), 'vendor/font/font.css'],
+  [new URL('charts/fpso-area-map.png', root), 'charts/fpso-area-map.png'],
   [new URL('src/pwa/pwa.js', root), 'pwa.js'],
   [new URL('src/pwa/manifest.webmanifest', root), 'manifest.webmanifest'],
   ...['icon-192.png', 'icon-512.png', 'icon-maskable.png']
