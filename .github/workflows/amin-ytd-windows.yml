@@ -1,0 +1,44 @@
+name: Build AminYtD Windows EXE
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['AminYtD/Windows/**', '.github/workflows/amin-ytd-windows.yml']
+  push:
+    branches: [main]
+    paths: ['AminYtD/Windows/**', '.github/workflows/amin-ytd-windows.yml']
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Download yt-dlp, Deno and FFmpeg
+        shell: pwsh
+        working-directory: AminYtD/Windows
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          gh release download -R yt-dlp/yt-dlp -p yt-dlp.exe
+          gh release download -R denoland/deno -p deno-x86_64-pc-windows-msvc.zip
+          Expand-Archive deno-x86_64-pc-windows-msvc.zip -DestinationPath .
+          gh release download latest -R yt-dlp/FFmpeg-Builds -p ffmpeg-master-latest-win64-gpl.zip
+          Expand-Archive ffmpeg-master-latest-win64-gpl.zip -DestinationPath ffmpeg
+          Copy-Item ffmpeg/*/bin/ffmpeg.exe, ffmpeg/*/bin/ffprobe.exe .
+      - name: Build
+        shell: powershell
+        working-directory: AminYtD/Windows
+        run: ./build_AminYtD_GUI.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AminYtD-Windows-EXE
+          path: AminYtD/Windows/AminYtD.exe
+          if-no-files-found: error
+      - name: Publish the EXE on the release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          gh release view aminytd >/dev/null 2>&1 || gh release create aminytd --title AminYtD --notes "AminYtD downloads" --target "$GITHUB_SHA" --latest=false || gh release view aminytd >/dev/null
+          gh release upload aminytd AminYtD/Windows/AminYtD.exe --clobber

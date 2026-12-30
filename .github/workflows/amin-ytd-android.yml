@@ -1,6 +1,13 @@
 name: Build AminYtD Android APK
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['AminYtD/Android/**', '.github/workflows/amin-ytd-android.yml']
+  push:
+    branches: [main]
+    paths: ['AminYtD/Android/**', '.github/workflows/amin-ytd-android.yml']
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -15,6 +22,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Restore the fixed signing key (if the secret exists)
+        env:
+          KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            mkdir -p "$HOME/.android"
+            echo "$KEYSTORE" | base64 -d > "$HOME/.android/debug.keystore"
+          fi
       - run: gradle --no-daemon assembleDebug
         working-directory: AminYtD/Android
       - uses: actions/upload-artifact@v4
@@ -22,3 +37,11 @@ jobs:
           name: AminYtD-Android-APK
           path: AminYtD/Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish the APK on the release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp AminYtD/Android/app/build/outputs/apk/debug/app-debug.apk AminYtD.apk
+          gh release view aminytd >/dev/null 2>&1 || gh release create aminytd --title AminYtD --notes "AminYtD downloads" --target "$GITHUB_SHA" --latest=false || gh release view aminytd >/dev/null
+          gh release upload aminytd AminYtD.apk --clobber
