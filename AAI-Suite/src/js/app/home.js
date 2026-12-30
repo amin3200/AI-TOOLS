@@ -1,3 +1,4 @@
+import { calendarCard } from '../calendar/view.js';
 import { $ } from '../core/dom.js';
 import { TILE_SVG } from '../ui/tile-icons.js';
 import { bindLiveTile, bindTileSettings, tileCfg, tileSettings } from './live-tile.js';
@@ -52,6 +53,17 @@ const GROUPS = [
       ['torrent', 'تورنت ابری'],
     ],
   },
+  {
+    key: 'tool',
+    name: 'ابزارهای روزمره',
+    desc: 'کم‌حجم‌کردن عکس، ساخت و ادغام PDF، تبدیل واحد و QR',
+    tools: [
+      ['photo', 'عکس'],
+      ['pdf', 'PDF'],
+      ['units', 'تبدیل واحد'],
+      ['qr', 'QR'],
+    ],
+  },
 ];
 /* صفحه‌های فرعی زیر زبانه‌ی ابزار اصلی */
 const SUBVIEW = { backtest: 'compare', postedit: 'post' };
@@ -99,7 +111,7 @@ export function home(keepOpen) {
   $('#view').innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${GROUPS.map((g) => catCard(g, tileCfg().mode === 2)).join('')}</div>
+    <div class="cats">${calendarCard()}${GROUPS.map((g) => catCard(g, tileCfg().mode === 2)).join('')}</div>
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>

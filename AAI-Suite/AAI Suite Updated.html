@@ -492,6 +492,84 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
 .daily-guide-foot{display:flex;justify-content:space-between;align-items:center}
 .daily-guide [data-guide="next"]{padding:4px 18px;border-radius:99px;background:#fff;color:#141414;font-weight:700}
 </style>
+<style>.cal-tile{grid-column:1/-1;position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:18px;padding:18px;border-radius:22px;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));min-height:150px}
+.cal-tile[data-theme="minimal"],.cal-tile[data-theme="paper"]{color:#1d1b26}
+.cal-sheet{display:flex;flex-direction:column;align-items:center;min-width:108px;overflow:hidden;border-radius:18px;background:#fff;color:#1d1b26;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:rotate(-3deg)}
+.cal-sheet i{font-style:normal;font-weight:700;font-size:13px;width:100%;text-align:center;padding:3px 0}
+.cal-sheet i:first-child{background:#e63946;color:#fff}
+.cal-sheet b{font-size:52px;font-weight:800;line-height:1.25}
+.cal-tile-text{display:flex;flex-direction:column;line-height:1.8;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cal-tile[data-theme="minimal"] .cal-tile-text,.cal-tile[data-theme="paper"] .cal-tile-text{text-shadow:none}
+.cal-tile-text strong{font-size:22px}
+.cal-tile-text small[dir="ltr"]{text-align:right}
+.cal-deco{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.cal-deco i{position:absolute;font-style:normal;font-size:28px;opacity:.55;animation:cal-float 5s ease-in-out infinite alternate}
+@keyframes cal-float{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-16px) rotate(12deg)}}
+@media (prefers-reduced-motion:reduce){.cal-deco i{animation:none}}
+.cal{position:relative;isolation:isolate;margin:8px -4px;padding:14px 10px;border-radius:26px;background:linear-gradient(160deg,var(--c1),var(--c2))}
+.cal-head{display:flex;flex-direction:column;align-items:center;margin-bottom:10px;padding:10px;border-radius:18px;background:var(--tcard);color:var(--tink)}
+.cal-head strong{font-size:19px}
+.cal-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px}
+.cal button,.cal input,.cal select{font-family:inherit}
+.cal-tabs button{padding:5px 13px;border:2px solid var(--tcard);border-radius:99px;background:var(--tcard);color:var(--tink);font-weight:600;font-size:13px;cursor:pointer}
+.cal-tabs button[aria-selected="true"]{background:var(--ac);border-color:var(--tcard);color:var(--tcard)}
+.cal-card{padding:12px;border-radius:20px;background:var(--tcard);color:var(--tink)}
+.cal h3{margin:14px 0 6px;font-size:16px}
+.cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cal-nav strong{flex:1;text-align:center;font-size:18px}
+.cal-nav button,.cal-row>button,.cal-backup button,.cal-backup label,.cal-chips button{padding:4px 13px;border:1px solid var(--ac);border-radius:99px;background:none;color:inherit;cursor:pointer}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-wd{text-align:center;font-size:12px;font-weight:700;opacity:.7}
+.cal-day{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px 2px;border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);border-radius:12px;background:none;color:inherit;cursor:pointer;min-width:0}
+.cal-day b{grid-column:1/-1;font-size:17px;line-height:1.5}
+.cal-day small{font-size:9.5px;opacity:.65;line-height:1.4}
+.cal-day em{position:absolute;top:-6px;inset-inline-end:-3px;font-style:normal;font-size:13px}
+.cal-day.off b,.cal-off{color:#e5383b}
+.cal-day.now{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+.cal-day[aria-pressed="true"]{border:2px solid var(--ac)}
+.cal-info,.cal-result{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:10px;padding:10px;border-radius:14px;border:1px dashed var(--ac);text-align:center}
+.cal-big{font-weight:700;font-size:16px}
+.cal-result b{color:var(--ac);font-size:19px}
+.cal-result details small{display:block}
+.cal-hint{font-size:12px;opacity:.75;text-align:center}
+.cal-form{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.cal-form label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600}
+.cal-form input,.cal-form select{height:38px;min-width:0;padding:0 8px;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);border-radius:10px;background:var(--tcard);color:var(--tink)}
+.cal-date{display:grid;grid-template-columns:1fr 2fr 1.3fr;gap:6px}
+.cal-go{height:40px;border:0;border-radius:99px;background:var(--ac);color:var(--tcard);font-weight:700;cursor:pointer}
+.cal-row{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid color-mix(in srgb,var(--ac) 25%,transparent)}
+.cal-row div{display:flex;flex-direction:column}
+.cal-row div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.cal-row small{opacity:.7}
+.cal-backup,.cal-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.cal-themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.cal-themes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border:3px solid transparent;border-radius:16px;background:linear-gradient(140deg,var(--c1),var(--c2));color:#fff;font-weight:700;font-size:12.5px;text-shadow:0 1px 3px rgba(0,0,0,.55);cursor:pointer}
+.cal-themes button span{font-size:26px}
+.cal-themes button[aria-pressed="true"]{border-color:var(--tink)}
+.cal[data-theme="large"]{font-size:19px}
+.cal[data-theme="large"] .cal-day b{font-size:23px}
+.cal[data-theme="large"] .cal-day small{font-size:12px}
+.tl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tl-chips button{padding:5px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card);cursor:pointer}
+.tl-chips button[aria-pressed="true"]{background:var(--chipbg);border-color:var(--chipline);color:var(--chipink);font-weight:700}
+.tl-form{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.tl-form label:not(.btn,.tl-check){display:flex;flex-direction:column;gap:3px}
+.tl-in{width:100%;min-width:0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+label.btn{display:inline-block;text-align:center;cursor:pointer}
+.tl-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tl-row>.tl-in{flex:1;width:auto}
+.tl-list>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.tl-list span{min-width:0;overflow-wrap:anywhere}
+.tl-list small{display:block;color:var(--muted)}
+.tl-msg{color:var(--muted);min-height:1.7em}
+.tl-out{text-align:center}
+.tl-out canvas{width:min(280px,100%);image-rendering:pixelated;border-radius:8px;display:block;margin:0 auto 10px}
+.tl-out pre{white-space:pre-wrap;overflow-wrap:anywhere;text-align:start;padding:10px;border:1px solid var(--line);border-radius:12px}
+#qvideo{width:100%;border-radius:14px;margin-top:10px}
+.cat-tool{--c1:#6a4c93;--c2:#322659;grid-column:1/-1}
+.cal-tile .cal-deco i{opacity:.3}
+.cal-themes button{background-origin:border-box}
+</style>
 <script>
 (() => {
   // src/js/core/dom.js
@@ -894,8 +972,8 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
       c = null;
     }
     const arr = (j) => Array.isArray(j) ? j : [j];
-    const M = nrm(arr(m.j), m.mod), W2 = nrm(arr(w.j), w.mod), C = c ? arr(c) : null;
-    if (M.length !== S.length || W2.length !== S.length) throw new Error("پاسخ ناقص از سرور");
+    const M = nrm(arr(m.j), m.mod), W3 = nrm(arr(w.j), w.mod), C = c ? arr(c) : null;
+    if (M.length !== S.length || W3.length !== S.length) throw new Error("پاسخ ناقص از سرور");
     const tz = (a) => Date.parse(a[0].hourly.time[0] + ":00Z");
     const snap2 = S.map(
       (s, k) => M[k].latitude == null ? null : hav(s, { lat: M[k].latitude, lon: M[k].longitude }) * KT
@@ -904,10 +982,10 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
       ...B,
       at: Date.now(),
       m: M,
-      w: W2,
+      w: W3,
       c: C,
       tm0: tz(M),
-      tw0: tz(W2),
+      tw0: tz(W3),
       tc0: C ? tz(C) : 0,
       snap: snap2,
       fbm: m.fb,
@@ -956,7 +1034,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     return mx <= 3 ? 0.5 : mx <= 6 ? 1 : mx <= 15 ? 2 : mx <= 40 ? 10 : mx <= 100 ? 20 : 50;
   }
   function chartSvg(rows, total, series, lim, label, wps) {
-    const W2 = 340, H4 = 140, L2 = 30, R2 = 8, T = 10, B = 24, x = (n) => L2 + (W2 - L2 - R2) * (total ? n / total : 0);
+    const W3 = 340, H4 = 140, L3 = 30, R2 = 8, T = 10, B = 24, x = (n) => L3 + (W3 - L3 - R2) * (total ? n / total : 0);
     let mx = lim[1] * 1.2;
     series.forEach(
       (s) => rows.forEach((r) => {
@@ -964,18 +1042,18 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
       })
     );
     const y = (v) => T + (H4 - T - B) * (1 - v / mx);
-    let g = `<rect x="${L2}" y="${y(mx)}" width="${W2 - L2 - R2}" height="${y(lim[1]) - y(mx)}" fill="#d93025" opacity=".1"/><rect x="${L2}" y="${y(lim[1])}" width="${W2 - L2 - R2}" height="${y(lim[0]) - y(lim[1])}" fill="#e37400" opacity=".12"/>`;
+    let g = `<rect x="${L3}" y="${y(mx)}" width="${W3 - L3 - R2}" height="${y(lim[1]) - y(mx)}" fill="#d93025" opacity=".1"/><rect x="${L3}" y="${y(lim[1])}" width="${W3 - L3 - R2}" height="${y(lim[0]) - y(lim[1])}" fill="#e37400" opacity=".12"/>`;
     const st = niceStep(mx);
     for (let v = 0; v <= mx; v += st)
-      g += `<line x1="${L2}" x2="${W2 - R2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L2 - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="var(--muted)">${fa(+v.toFixed(1))}</text>`;
+      g += `<line x1="${L3}" x2="${W3 - R2}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width=".6"/><text x="${L3 - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="var(--muted)">${fa(+v.toFixed(1))}</text>`;
     const xs = [5, 10, 20, 25, 50, 100, 200].find((s) => total / s <= 6) || 200;
     for (let n = 0; n <= total + 0.01; n += xs)
       g += `<text x="${x(n)}" y="${H4 - 8}" text-anchor="middle" font-size="9" fill="var(--muted)">${fa(Math.round(n))}</text>`;
-    g += `<text x="${W2 - R2}" y="${H4 - 0}" text-anchor="end" font-size="8" fill="var(--faint)">nm</text>`;
+    g += `<text x="${W3 - R2}" y="${H4 - 0}" text-anchor="end" font-size="8" fill="var(--faint)">nm</text>`;
     wps.forEach((w) => {
       g += `<line x1="${x(w.nm)}" x2="${x(w.nm)}" y1="${T}" y2="${H4 - B}" stroke="var(--faint)" stroke-width=".7" stroke-dasharray="2 3"/><text x="${x(w.nm)}" y="${T - 2}" text-anchor="middle" font-size="8" fill="var(--muted)">${esc(w.l)}</text>`;
     });
-    g += `<line x1="${L2}" x2="${W2 - R2}" y1="${y(lim[1])}" y2="${y(lim[1])}" stroke="#d93025" stroke-width="1" stroke-dasharray="4 3"/><line x1="${L2}" x2="${W2 - R2}" y1="${y(lim[0])}" y2="${y(lim[0])}" stroke="#e37400" stroke-width="1" stroke-dasharray="4 3"/>`;
+    g += `<line x1="${L3}" x2="${W3 - R2}" y1="${y(lim[1])}" y2="${y(lim[1])}" stroke="#d93025" stroke-width="1" stroke-dasharray="4 3"/><line x1="${L3}" x2="${W3 - R2}" y1="${y(lim[0])}" y2="${y(lim[0])}" stroke="#e37400" stroke-width="1" stroke-dasharray="4 3"/>`;
     series.forEach((s) => {
       let d = "", pen = false;
       rows.forEach((r) => {
@@ -988,7 +1066,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
       });
       g += `<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" ${s.dash ? 'stroke-dasharray="5 3"' : ""} stroke-linejoin="round"/>`;
     });
-    return `<svg class="mchart" viewBox="0 0 ${W2} ${H4}" role="img" aria-label="${label}" direction="ltr">${g}</svg>`;
+    return `<svg class="mchart" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="${label}" direction="ltr">${g}</svg>`;
   }
 
   // src/js/trail/alerts.js
@@ -1210,15 +1288,15 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
       lost = gone;
     }, 5e3);
   }
-  function folProj(F, x, y, from, to) {
+  function folProj(F, x, y, from2, to) {
     let best = { d: 1e12, i: 0, t: 0, s: 0, side: 0 };
-    for (let i = Math.max(0, from); i < Math.min(F.xy.length - 1, to); i++) {
-      const [ax, ay] = F.xy[i], [bx, by] = F.xy[i + 1], vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy;
-      let t = L2 ? ((x - ax) * vx + (y - ay) * vy) / L2 : 0;
+    for (let i = Math.max(0, from2); i < Math.min(F.xy.length - 1, to); i++) {
+      const [ax, ay] = F.xy[i], [bx, by] = F.xy[i + 1], vx = bx - ax, vy = by - ay, L22 = vx * vx + vy * vy;
+      let t = L22 ? ((x - ax) * vx + (y - ay) * vy) / L22 : 0;
       t = Math.max(0, Math.min(1, t));
       const d = Math.hypot(x - (ax + t * vx), y - (ay + t * vy));
       if (d < best.d)
-        best = { d, i, t, s: F.cum[i] + t * Math.sqrt(L2), side: vx * (y - ay) - vy * (x - ax) };
+        best = { d, i, t, s: F.cum[i] + t * Math.sqrt(L22), side: vx * (y - ay) - vy * (x - ax) };
     }
     return best;
   }
@@ -1226,7 +1304,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     s = Math.max(0, Math.min(F.total, s));
     let i = 0;
     while (i < F.cum.length - 2 && F.cum[i + 1] < s) i++;
-    const L2 = F.cum[i + 1] - F.cum[i] || 1, t = (s - F.cum[i]) / L2;
+    const L3 = F.cum[i + 1] - F.cum[i] || 1, t = (s - F.cum[i]) / L3;
     return [
       F.xy[i][0] + t * (F.xy[i + 1][0] - F.xy[i][0]),
       F.xy[i][1] + t * (F.xy[i + 1][1] - F.xy[i][1])
@@ -1366,12 +1444,12 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     let d = (b - a + 540) % 360 - 180;
     return (a + d * k + 360) % 360;
   }
-  function recStart(kind, name) {
+  function recStart(kind2, name) {
     const t = Date.now();
     TR.rec = {
       id: "t" + t,
       name: name || "مسیر " + fDT.format(t),
-      kind,
+      kind: kind2,
       t0: t,
       pts: [],
       marks: [],
@@ -1503,12 +1581,12 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
   var FRESH_MS = 5e3;
   var timer = 0;
   var mobButton = () => '<button type="button" class="btn mobbtn" data-mob>🛟 MOB — نفر در آب</button>';
-  function bindMobButton(root, show) {
+  function bindMobButton(root, show2) {
     const b = root.querySelector("[data-mob]");
     if (b)
       b.onclick = () => {
         mobStart();
-        show();
+        show2();
       };
   }
   function syncMobBar() {
@@ -1587,7 +1665,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     <p class="mwarn" id="mob-w" role="status"></p>
     <div class="mtools"><button class="btn" id="mob-v"></button><button class="btn" id="mob-s">ارسال مختصات</button><button class="btn stop" id="mob-x">پایان MOB</button></div>
     <div class="note">جایگزین دکمه‌ی MOB دستگاه ناوبری، اعلام VHF/DSC و دستورالعمل اضطراری شناور نیست. صفحه باید روشن و برنامه باز بماند.</div></div>`;
-    const paint = () => {
+    const paint2 = () => {
       if (!$("#mob-d") || !TR.mob) {
         TR.ui = null;
         return;
@@ -1609,7 +1687,7 @@ input.bad{border-color:var(--bad);background:var(--dev2)}
     };
     $("#mob-v").onclick = () => {
       setVoice(!voiceOn());
-      paint();
+      paint2();
     };
     $("#mob-s").onclick = async () => {
       const m = TR.mob;
@@ -1631,12 +1709,1152 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       TR.ui = null;
       done();
     };
-    TR.ui = paint;
-    paint();
+    TR.ui = paint2;
+    paint2();
     const iv = setInterval(() => {
       if (!$("#mob-d")) clearInterval(iv);
-      else paint();
+      else paint2();
     }, 1e3);
+  }
+
+  // src/js/calendar/dates.js
+  var MONTHS = [
+    "فروردین",
+    "اردیبهشت",
+    "خرداد",
+    "تیر",
+    "مرداد",
+    "شهریور",
+    "مهر",
+    "آبان",
+    "آذر",
+    "دی",
+    "بهمن",
+    "اسفند"
+  ];
+  var G_MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ];
+  var H_MONTHS = [
+    "محرم",
+    "صفر",
+    "ربیع‌الاول",
+    "ربیع‌الثانی",
+    "جمادی‌الاول",
+    "جمادی‌الثانی",
+    "رجب",
+    "شعبان",
+    "رمضان",
+    "شوال",
+    "ذی‌القعده",
+    "ذی‌الحجه"
+  ];
+  var WEEKDAYS = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+  var parts = (calendar2) => {
+    const f = new Intl.DateTimeFormat(`en-US-u-ca-${calendar2}-nu-latn`, {
+      timeZone: "UTC",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric"
+    });
+    const cache = /* @__PURE__ */ new Map();
+    return (day) => {
+      let v = cache.get(day);
+      if (!v) {
+        const p = {};
+        for (const { type, value } of f.formatToParts(day * 864e5)) p[type] = parseInt(value, 10);
+        v = { y: p.year, m: p.month, d: p.day };
+        cache.set(day, v);
+      }
+      return v;
+    };
+  };
+  var jalali = parts("persian");
+  var umalqura = parts("islamic-umalqura");
+  var gregDay = (y, m, d) => Math.round(Date.UTC(y, m - 1, d) / 864e5);
+  function greg(day) {
+    const t = new Date(day * 864e5);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  var today = () => {
+    const n = /* @__PURE__ */ new Date();
+    return gregDay(n.getFullYear(), n.getMonth() + 1, n.getDate());
+  };
+  var weekday = (day) => ((day + 5) % 7 + 7) % 7;
+  function jalaliDay(y, m, d) {
+    if (!(y >= 1200 && y <= 1600 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+    const guess = gregDay(y + 621, 3, 21) + (m <= 7 ? (m - 1) * 31 : 186 + (m - 7) * 30) + d - 1;
+    for (let k = -4; k <= 4; k++) {
+      const p = jalali(guess + k);
+      if (p.y === y && p.m === m && p.d === d) return guess + k;
+    }
+    return null;
+  }
+  var jalaliLength = (y, m) => m <= 6 ? 31 : m <= 11 ? 30 : jalaliDay(y, 12, 30) == null ? 29 : 30;
+  function span(from2, to) {
+    const a = jalali(from2), b = jalali(to);
+    let months = (b.y - a.y) * 12 + (b.m - a.m);
+    const anchor = (n) => {
+      const i = a.y * 12 + a.m - 1 + n, y = Math.floor(i / 12), m = i % 12 + 1;
+      return jalaliDay(y, m, Math.min(a.d, jalaliLength(y, m)));
+    };
+    if (anchor(months) > to) months--;
+    return { years: Math.floor(months / 12), months: months % 12, days: to - anchor(months) };
+  }
+
+  // src/js/calendar/holidays.js
+  var TABLE = {
+    1405: [
+      [1, 1, "نوروز و عید فطر", 10, 1],
+      [1, 2, "نوروز و تعطیل عید فطر", 10, 2],
+      [1, 3, "نوروز"],
+      [1, 4, "نوروز"],
+      [1, 12, "روز جمهوری اسلامی"],
+      [1, 13, "روز طبیعت"],
+      [1, 25, "شهادت امام جعفر صادق (ع)", 10, 25],
+      [3, 6, "عید قربان", 12, 10],
+      [3, 14, "رحلت امام خمینی و عید غدیر", 12, 18],
+      [3, 15, "قیام ۱۵ خرداد"],
+      [4, 3, "تاسوعا", 1, 9],
+      [4, 4, "عاشورا", 1, 10],
+      [5, 13, "اربعین", 2, 20],
+      [5, 21, "رحلت پیامبر (ص) و شهادت امام حسن (ع)", 2, 28],
+      [5, 22, "شهادت امام رضا (ع)", 2, 29],
+      [5, 30, "شهادت امام حسن عسکری (ع)", 3, 8],
+      [6, 8, "میلاد پیامبر (ص) و امام صادق (ع)", 3, 17],
+      [8, 22, "شهادت حضرت فاطمه (س)", 6, 3],
+      [10, 2, "ولادت امام علی (ع) و روز پدر", 7, 13],
+      [10, 16, "مبعث", 7, 27],
+      [11, 4, "نیمه‌ی شعبان", 8, 15],
+      [11, 22, "پیروزی انقلاب اسلامی"],
+      [12, 9, "شهادت امام علی (ع)", 9, 21],
+      [12, 19, "عید فطر", 10, 1],
+      [12, 20, "تعطیل عید فطر", 10, 2],
+      [12, 29, "ملی شدن صنعت نفت"]
+    ],
+    1406: [
+      [1, 1, "نوروز"],
+      [1, 2, "نوروز"],
+      [1, 3, "نوروز"],
+      [1, 4, "نوروز"],
+      [1, 12, "روز جمهوری اسلامی"],
+      [1, 13, "روز طبیعت"],
+      [1, 14, "شهادت امام جعفر صادق (ع)", 10, 25],
+      [2, 27, "عید قربان", 12, 10],
+      [3, 4, "عید غدیر", 12, 18],
+      [3, 14, "رحلت امام خمینی"],
+      [3, 15, "قیام ۱۵ خرداد"],
+      [3, 24, "تاسوعا", 1, 9],
+      [3, 25, "عاشورا", 1, 10],
+      [5, 3, "اربعین", 2, 20],
+      [5, 11, "رحلت پیامبر (ص) و شهادت امام حسن (ع)", 2, 28],
+      [5, 12, "شهادت امام رضا (ع)", 2, 29],
+      [5, 20, "شهادت امام حسن عسکری (ع)", 3, 8],
+      [5, 29, "میلاد پیامبر (ص) و امام صادق (ع)", 3, 17],
+      [8, 12, "شهادت حضرت فاطمه (س)", 6, 3],
+      [9, 21, "ولادت امام علی (ع) و روز پدر", 7, 13],
+      [10, 5, "مبعث", 7, 27],
+      [10, 23, "نیمه‌ی شعبان", 8, 15],
+      [11, 22, "پیروزی انقلاب اسلامی"],
+      [11, 28, "شهادت امام علی (ع)", 9, 21],
+      [12, 8, "عید فطر", 10, 1],
+      [12, 9, "تعطیل عید فطر", 10, 2],
+      [12, 29, "ملی شدن صنعت نفت"]
+    ]
+  };
+  var isOfficialYear = (jy) => jy in TABLE;
+  var anchors;
+  function shiftAt(day) {
+    anchors ||= Object.entries(TABLE).flatMap(
+      ([y, rows]) => rows.flatMap(([m, d, , hm2, hd]) => {
+        if (!hm2) return [];
+        const at = jalaliDay(Number(y), m, d);
+        const shift = [0, -1, 1, -2, 2].find((s) => {
+          const h = umalqura(at + s);
+          return h.m === hm2 && h.d === hd;
+        });
+        return shift === void 0 ? [] : [[at, shift]];
+      })
+    );
+    let best = anchors[0];
+    for (const a of anchors) if (Math.abs(a[0] - day) < Math.abs(best[0] - day)) best = a;
+    return best[1];
+  }
+  var hijri = (day) => umalqura(day + shiftAt(day));
+  var FIXED = [
+    [1, 1],
+    [1, 2],
+    [1, 3],
+    [1, 4],
+    [1, 12],
+    [1, 13],
+    [3, 14],
+    [3, 15],
+    [11, 22],
+    [12, 29]
+  ];
+  var FIXED_NAMES = [
+    "نوروز",
+    "نوروز",
+    "نوروز",
+    "نوروز",
+    "روز جمهوری اسلامی",
+    "روز طبیعت",
+    "رحلت امام خمینی",
+    "قیام ۱۵ خرداد",
+    "پیروزی انقلاب اسلامی",
+    "ملی شدن صنعت نفت"
+  ];
+  var LUNAR = {
+    "1-9": "تاسوعا",
+    "1-10": "عاشورا",
+    "2-20": "اربعین",
+    "2-28": "رحلت پیامبر (ص) و شهادت امام حسن (ع)",
+    "3-8": "شهادت امام حسن عسکری (ع)",
+    "3-17": "میلاد پیامبر (ص)",
+    "6-3": "شهادت حضرت فاطمه (س)",
+    "7-13": "ولادت امام علی (ع)",
+    "7-27": "مبعث",
+    "8-15": "نیمه‌ی شعبان",
+    "9-21": "شهادت امام علی (ع)",
+    "10-1": "عید فطر",
+    "10-2": "تعطیل عید فطر",
+    "10-25": "شهادت امام صادق (ع)",
+    "12-10": "عید قربان",
+    "12-18": "عید غدیر"
+  };
+  function holiday(day) {
+    const { y, m, d } = jalali(day);
+    if (TABLE[y])
+      return TABLE[y].filter((r) => r[0] === m && r[1] === d).map((r) => r[2]).join("، ");
+    const names = [];
+    const i = FIXED.findIndex(([fm, fd]) => fm === m && fd === d);
+    if (i >= 0) names.push(FIXED_NAMES[i]);
+    const h = hijri(day);
+    if (LUNAR[`${h.m}-${h.d}`]) names.push(LUNAR[`${h.m}-${h.d}`]);
+    if (h.m === 2 && hijri(day + 1).m === 3) names.push("شهادت امام رضا (ع)");
+    return names.join("، ");
+  }
+
+  // src/js/calendar/count.js
+  var MAX_RANGE = 366 * 50;
+  function workdays(a, b, extra = []) {
+    const from2 = Math.min(a, b), to = Math.max(a, b), added = new Set(extra);
+    const out = {
+      total: to - from2 + 1,
+      noFri: 0,
+      noThuFri: 0,
+      fridays: 0,
+      thursdays: 0,
+      holidays: []
+    };
+    for (let day = from2; day <= to; day++) {
+      const w = weekday(day), name = holiday(day) || (added.has(day) ? "تعطیل افزوده" : "");
+      if (name) out.holidays.push({ day, name });
+      if (w === 6) out.fridays++;
+      if (w === 5) out.thursdays++;
+      if (!name && w !== 6) out.noFri++;
+      if (!name && w < 5) out.noThuFri++;
+    }
+    return out;
+  }
+  function nextAnnual(m, d, from2) {
+    const at = (y2) => jalaliDay(y2, m, Math.min(d, jalaliLength(y2, m)));
+    const { y } = jalali(from2);
+    return at(y) >= from2 ? at(y) : at(y + 1);
+  }
+
+  // src/js/calendar/themes.js
+  var L2 = "#ffffff";
+  var D = "#1d1b26";
+  var N = "#171a2b";
+  var W = "#f4f2ff";
+  var THEMES = [
+    ["unicorn", "تک‌شاخ", "کودک", "#ff9ad5", "#8f7bff", "#d63384", D, L2, "🦄🌈⭐"],
+    ["dino", "دایناسور", "کودک", "#4caf50", "#b7d94c", "#2e7d32", D, "#fbfff2", "🦕🌿🥚"],
+    ["space", "فضانورد", "کودک", "#1b1f5e", "#5b2a86", "#ffb703", W, N, "🚀🪐✨"],
+    ["sea", "زیر دریا", "کودک", "#00a6c8", "#1f4e9a", "#0277bd", D, "#f0fbff", "🐠🐙🫧"],
+    ["jungle", "دوستان جنگل", "کودک", "#f4a261", "#2a9d8f", "#b85c00", D, "#fffaf2", "🦁🐒🌴"],
+    ["candy", "آبنبات", "کودک", "#ff6f91", "#ffc75f", "#c2185b", D, "#fff8fb", "🍭🍬🧁"],
+    ["tale", "قصر قصه", "کودک", "#b76cfd", "#ff8fb1", "#7b2cbf", D, "#fdf7ff", "🏰👑🪄"],
+    ["neon", "نئون گیمر", "نوجوان", "#12002f", "#ff007a", "#00f5d4", W, "#160f2b", "🎮👾⚡"],
+    ["galaxy", "کهکشان", "نوجوان", "#0b0c2a", "#3a0ca3", "#f72585", W, N, "🌌☄️🌙"],
+    ["music", "ریتم", "نوجوان", "#7209b7", "#f77f00", "#7209b7", D, L2, "🎧🎵🎸"],
+    ["sport", "ورزشگاه", "نوجوان", "#007f5f", "#80b918", "#007f5f", D, "#fbfff5", "⚽🏀🏆"],
+    ["street", "خیابان", "نوجوان", "#232526", "#6c757d", "#ffd60a", W, "#2b2d31", "🛹🎨🔥"],
+    ["sunset", "غروب", "جوان", "#ff7b54", "#6a0572", "#c1440e", D, "#fffaf7", "🌅🕊️✨"],
+    ["coffee", "کافه", "جوان", "#6f4e37", "#c8a27a", "#6f4e37", D, "#fdf8f2", "☕📖🥐"],
+    ["blossom", "شکوفه", "جوان", "#ffb3c6", "#fb6f92", "#c9184a", D, "#fff7f9", "🌸🦋🌷"],
+    ["travel", "سفر", "جوان", "#2193b0", "#6dd5ed", "#0b6e8a", D, L2, "✈️🧳🗺️"],
+    ["minimal", "مینیمال", "بزرگسال", "#e9ecef", "#adb5bd", "#212529", D, L2, "◦•◦"],
+    ["night", "شب آرام", "بزرگسال", "#14213d", "#000000", "#fca311", W, "#1b2436", "🌙⭐🕯️"],
+    ["desert", "کویر", "بزرگسال", "#e09f3e", "#9e2a2b", "#9e2a2b", D, "#fff9ee", "🐫🌵☀️"],
+    ["yalda", "یلدا", "بزرگسال", "#800f2f", "#2b0a12", "#d00000", D, "#fff5f5", "🍉🕯️📜"],
+    ["garden", "باغ ایرانی", "بزرگسال", "#2d6a4f", "#95d5b2", "#1b4332", D, "#f7fdf9", "🌹🌿⛲"],
+    ["tile", "کاشی فیروزه‌ای", "بزرگسال", "#0096a6", "#023e73", "#006d77", D, "#f2fdff", "🔷🕌🔹"],
+    ["paper", "دفتر قدیمی", "سالمند", "#d9c6a0", "#8d6e4a", "#6b4226", D, "#fbf3e0", "📜🖋️🍂"],
+    ["large", "درشت‌خوان", "سالمند", "#000000", "#1a1a1a", "#ffd400", "#ffffff", "#000000", ""]
+  ].map(([id, name, age2, c1, c2, accent, ink, card, deco]) => ({
+    id,
+    name,
+    age: age2,
+    c1,
+    c2,
+    accent,
+    ink,
+    card,
+    deco
+  }));
+  var theme = () => THEMES.find((t) => t.id === store.get("cal-theme")) || THEMES[0];
+  var setTheme = (id) => store.set("cal-theme", id);
+  var themeStyle = (t = theme()) => `--c1:${t.c1};--c2:${t.c2};--ac:${t.accent};--tink:${t.ink};--tcard:${t.card}`;
+  var decor = (t = theme()) => {
+    const marks = Array.from(new Intl.Segmenter().segment(t.deco), (s) => s.segment);
+    if (!marks.length) return "";
+    return `<div class="cal-deco" aria-hidden="true">${Array.from(
+      { length: 9 },
+      (_, i) => `<i style="left:${(i * 37 + 7) % 92}%;top:${(i * 53 + 5) % 80}%;animation-delay:-${i * 0.7}s">${marks[i % marks.length]}</i>`
+    ).join("")}</div>`;
+  };
+
+  // src/js/calendar/view.js
+  var TABS = [
+    ["month", "تقویم"],
+    ["birth", "تولدها"],
+    ["convert", "تبدیل"],
+    ["diff", "فاصله و سن"],
+    ["count", "شمارش معکوس"],
+    ["theme", "تم"]
+  ];
+  var tab = "month";
+  var shown = null;
+  var picked = null;
+  var list = (key2) => {
+    const v = store.get(key2, []);
+    return Array.isArray(v) ? v : [];
+  };
+  var jText = (day) => {
+    const p = jalali(day);
+    return `${fa(p.d)} ${MONTHS[p.m - 1]} ${fa(p.y)}`;
+  };
+  var gText = (day) => {
+    const p = greg(day);
+    return `${p.d} ${G_MONTHS[p.m - 1]} ${p.y}`;
+  };
+  var hText = (day) => {
+    const p = hijri(day);
+    return `${fa(p.d)} ${H_MONTHS[p.m - 1]} ${fa(p.y)}`;
+  };
+  var opts = (names, sel) => names.map((n, i) => `<option value="${i + 1}"${i + 1 === sel ? " selected" : ""}>${n}</option>`).join("");
+  var NAMES = { j: MONTHS, g: G_MONTHS, h: H_MONTHS };
+  var read = { j: jalali, g: greg, h: hijri };
+  function dateFields(id, day = today(), kind2 = "j") {
+    const p = read[kind2](day);
+    return `<span class="cal-date" data-date="${id}" data-kind="${kind2}">
+    <input type="number" inputmode="numeric" data-d="d" value="${p.d}" min="1" max="31" aria-label="روز">
+    <select data-d="m" aria-label="ماه">${opts(NAMES[kind2], p.m)}</select>
+    <input type="number" inputmode="numeric" data-d="y" value="${p.y}" aria-label="سال"></span>`;
+  }
+  function toDay(kind2, y, m, d) {
+    if (kind2 === "j") return jalaliDay(y, m, d);
+    if (kind2 === "g") {
+      const day = gregDay(y, m, d), p = greg(day);
+      return y >= 1800 && y <= 2200 && p.m === m && p.d === d ? day : null;
+    }
+    if (!(y >= 1250 && y <= 1600)) return null;
+    const guess = Math.round(gregDay(622, 7, 19) + (y - 1) * 354.367 + (m - 1) * 29.53 + d - 1);
+    for (let k = -8; k <= 8; k++) {
+      const h = hijri(guess + k);
+      if (h.y === y && h.m === m && h.d === d) return guess + k;
+    }
+    return null;
+  }
+  function readDate(id) {
+    const box = $(`[data-date="${id}"]`), v = (k) => Number(box.querySelector(`[data-d="${k}"]`).value);
+    return toDay(box.dataset.kind, v("y"), v("m"), v("d"));
+  }
+  var fold = (n) => `<b>${fa(n)}</b>`;
+  var spanText = (a, b) => {
+    const s = span(Math.min(a, b), Math.max(a, b));
+    return `${fa(s.years)} سال و ${fa(s.months)} ماه و ${fa(s.days)} روز`;
+  };
+  function monthPanel() {
+    const now = today();
+    shown ||= { y: jalali(now).y, m: jalali(now).m };
+    const { y, m } = shown, first = jalaliDay(y, m, 1), births = list("birthdays"), events = list("countdowns");
+    picked ??= now;
+    const cells = Array.from({ length: jalaliLength(y, m) }, (_, i) => {
+      const day = first + i, off = holiday(day) || weekday(day) === 6, cake = births.some((b) => nextAnnual(b.m, b.d, day) === day), flag = events.some((e) => e.day === day);
+      return `<button type="button" data-day="${day}" class="cal-day${off ? " off" : ""}${day === now ? " now" : ""}" aria-pressed="${day === picked}">
+      <b>${fa(i + 1)}</b><small dir="ltr">${greg(day).d}</small><small>${fa(hijri(day).d)}</small>${cake ? "<em>🎂</em>" : flag ? "<em>📌</em>" : ""}</button>`;
+    });
+    const notes = [
+      holiday(picked) && `<span class="cal-off">تعطیل: ${holiday(picked)}</span>`,
+      ...births.filter((b) => nextAnnual(b.m, b.d, picked) === picked).map((b) => `<span>🎂 تولد ${esc(b.name)}</span>`),
+      ...events.filter((e) => e.day === picked).map((e) => `<span>📌 ${esc(e.name)}</span>`)
+    ].filter(Boolean);
+    return `<div class="cal-nav"><button type="button" data-move="-1" aria-label="ماه قبل">›</button><strong>${MONTHS[m - 1]} ${fa(y)}</strong><button type="button" data-move="1" aria-label="ماه بعد">‹</button><button type="button" data-move="0">امروز</button></div>
+    <div class="cal-grid">${WEEKDAYS.map((w) => `<span class="cal-wd">${w === "سه‌شنبه" ? "سه" : w === "پنجشنبه" ? "پنج" : w.replace("شنبه", "") || "ش"}</span>`).join("")}${"<span></span>".repeat(weekday(first))}${cells.join("")}</div>
+    <div class="cal-info"><strong>${WEEKDAYS[weekday(picked)]} ${jText(picked)}</strong><small dir="ltr">${gText(picked)}</small><small>${hText(picked)}</small>${notes.join("")}</div>
+    ${isOfficialYear(y) ? "" : '<p class="cal-hint">تعطیلات این سال برآورد محاسباتی است و مناسبت‌های قمری ممکن است یک روز اختلاف داشته باشند.</p>'}`;
+  }
+  function birthPanel() {
+    const now = today();
+    const rows = list("birthdays").map((b) => ({ ...b, next: nextAnnual(b.m, b.d, now) })).sort((a, b) => a.next - b.next);
+    return `<form id="bform" class="cal-form"><label>نام<input name="who" maxlength="40" required></label>
+    <label>تاریخ تولد (شمسی)${dateFields("birth", jalaliDay(1380, 1, 1))}</label>
+    <button class="cal-go">ذخیره</button><output></output></form>
+    ${rows.map((b) => {
+      const left = b.next - now, age2 = jalali(b.next).y - b.y;
+      return `<div class="cal-row"><div><strong>${esc(b.name)}</strong><small>${fa(b.d)} ${MONTHS[b.m - 1]} ${fa(b.y)}</small></div>
+        <div><b>${left ? `${fa(left)} روز مانده` : "🎉 امروز"}</b><small>${fa(age2)} سالگی</small></div>
+        <button type="button" data-del="birthdays" data-id="${b.id}" aria-label="حذف">×</button></div>`;
+    }).join("") || '<p class="cal-hint">هنوز تولدی ثبت نشده است.</p>'}
+    <div class="cal-backup"><button type="button" id="bexport">پشتیبان‌گیری</button><label>بازیابی<input type="file" id="bimport" accept="application/json,.json" hidden></label></div>
+    <p class="cal-hint">داده‌ها فقط روی همین دستگاه می‌ماند؛ برای انتقال یا پاک‌شدن مرورگر، فایل پشتیبان بگیرید.</p>`;
+  }
+  var kind = "j";
+  var convertPanel = () => `<div class="cal-form"><label>تقویم ورودی<select id="ckind">${[
+    ["j", "شمسی"],
+    ["g", "میلادی"],
+    ["h", "قمری"]
+  ].map(([v, n]) => `<option value="${v}"${v === kind ? " selected" : ""}>${n}</option>`).join(
+    ""
+  )}</select></label><label>تاریخ${dateFields("conv", today(), kind)}</label></div><div class="cal-result" id="cout" aria-live="polite"></div>`;
+  function convert() {
+    const day = readDate("conv");
+    $("#cout").innerHTML = day == null ? "این تاریخ وجود ندارد." : `<strong>${WEEKDAYS[weekday(day)]}</strong><span>شمسی: ${jText(day)}</span><span>میلادی: <bdi dir="ltr">${gText(day)}</bdi></span><span>قمری: ${hText(day)}</span>${holiday(day) ? `<span class="cal-off">تعطیل: ${holiday(day)}</span>` : ""}`;
+  }
+  var diffPanel = () => `<div class="cal-form"><label>از${dateFields("from")}</label><label>تا${dateFields("to", today() + 30)}</label></div>
+  <div class="cal-result" id="dout" aria-live="polite"></div>
+  <div class="cal-form"><label>تعطیل افزوده (اعلامی، استانی یا شرکتی)${dateFields("extra")}</label><button type="button" class="cal-go" id="addoff">افزودن</button></div>
+  <div class="cal-chips">${list("offdays").sort((a, b) => a.day - b.day).map(
+    (o) => `<button type="button" data-del="offdays" data-id="${o.id}">${jText(o.day)} ×</button>`
+  ).join("")}</div>
+  <h3>محاسبه‌ی سن</h3><div class="cal-form"><label>تاریخ تولد${dateFields("age", jalaliDay(1370, 1, 1))}</label></div><div class="cal-result" id="aout" aria-live="polite"></div>`;
+  function diff() {
+    const a = readDate("from"), b = readDate("to"), out = $("#dout");
+    if (a == null || b == null) out.textContent = "تاریخ نامعتبر است.";
+    else if (Math.abs(b - a) > MAX_RANGE) out.textContent = "بازه بیش از ۵۰ سال است.";
+    else {
+      const r = workdays(
+        a,
+        b,
+        list("offdays").map((o) => o.day)
+      );
+      const years = [.../* @__PURE__ */ new Set([jalali(Math.min(a, b)).y, jalali(Math.max(a, b)).y])];
+      out.innerHTML = `<span>اختلاف: ${fold(Math.abs(b - a))} روز (${spanText(a, b)})</span>
+      <span>روز تقویمی با احتساب ابتدا و انتها: ${fold(r.total)}</span>
+      <span class="cal-big">روز کاری بدون جمعه و تعطیلات رسمی: ${fold(r.noFri)}</span>
+      <span class="cal-big">روز کاری بدون پنجشنبه، جمعه و تعطیلات رسمی: ${fold(r.noThuFri)}</span>
+      <small>جمعه: ${fa(r.fridays)} · پنجشنبه: ${fa(r.thursdays)} · تعطیل رسمی و افزوده: ${fa(r.holidays.length)}</small>
+      ${r.holidays.length ? `<details><summary>فهرست تعطیلات بازه</summary>${r.holidays.map((h) => `<small>${jText(h.day)} (${WEEKDAYS[weekday(h.day)]}) — ${h.name}</small>`).join("")}</details>` : ""}
+      ${years.every(isOfficialYear) ? "" : "<small>بخشی از بازه خارج از ۱۴۰۵ و ۱۴۰۶ است؛ تعطیلات آن برآوردی است.</small>"}`;
+    }
+  }
+  function age() {
+    const born = readDate("age"), now = today(), out = $("#aout");
+    if (born == null || born > now) {
+      out.textContent = "تاریخ تولد نامعتبر است.";
+      return;
+    }
+    const p = jalali(born), next = nextAnnual(p.m, p.d, now);
+    out.innerHTML = `<span class="cal-big">${spanText(born, now)}</span><span>${fold(now - born)} روز زندگی · ${WEEKDAYS[weekday(born)]} به دنیا آمده</span><span>${next === now ? "🎉 تولدت مبارک" : `تا تولد بعدی ${fold(next - now)} روز`}</span>`;
+  }
+  function countPanel() {
+    const now = today();
+    return `<form id="eform" class="cal-form"><label>مناسبت<input name="what" maxlength="50" required></label><label>تاریخ${dateFields("event", now + 7)}</label><button class="cal-go">ذخیره</button><output></output></form>
+    ${list("countdowns").sort((a, b) => a.day - b.day).map(
+      (e) => `<div class="cal-row"><div><strong>${esc(e.name)}</strong><small>${jText(e.day)}</small></div><div><b>${e.day > now ? `${fa(e.day - now)} روز مانده` : e.day < now ? `${fa(now - e.day)} روز گذشته` : "🎯 امروز"}</b></div><button type="button" data-del="countdowns" data-id="${e.id}" aria-label="حذف">×</button></div>`
+    ).join("") || '<p class="cal-hint">مناسبتی ثبت نشده است.</p>'}`;
+  }
+  var themePanel = () => [...new Set(THEMES.map((t) => t.age))].map(
+    (group2) => `<h3>${group2}</h3><div class="cal-themes">${THEMES.filter((t) => t.age === group2).map(
+      (t) => `<button type="button" data-theme-id="${t.id}" style="${themeStyle(t)}" aria-pressed="${t.id === theme().id}"><span>${Array.from(new Intl.Segmenter().segment(t.deco))[0]?.segment || "Aa"}</span>${t.name}</button>`
+    ).join("")}</div>`
+  ).join("");
+  var PANELS = {
+    month: monthPanel,
+    birth: birthPanel,
+    convert: convertPanel,
+    diff: diffPanel,
+    count: countPanel,
+    theme: themePanel
+  };
+  function paint() {
+    const root = $("#cal");
+    root.style.cssText = themeStyle();
+    root.dataset.theme = theme().id;
+    root.innerHTML = `${decor()}<div class="cal-head"><strong>${WEEKDAYS[weekday(today())]} ${jText(today())}</strong><small dir="ltr">${gText(today())}</small><small>${hText(today())}</small></div>
+    <div class="cal-tabs" role="tablist">${TABS.map(([k, n]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join("")}</div>
+    <div class="cal-card">${PANELS[tab]()}</div>`;
+    if (tab === "convert") convert();
+    if (tab === "diff") {
+      diff();
+      age();
+    }
+  }
+  var add = (key2, item2) => store.set(key2, [
+    ...list(key2),
+    { id: crypto.randomUUID?.() || String(Math.random()).slice(2), ...item2 }
+  ]);
+  var validId = (s) => typeof s === "string" && /^[\w-]{1,40}$/.test(s);
+  function mergeBackup(text) {
+    const data = JSON.parse(text);
+    const clean3 = {
+      birthdays: (b) => typeof b.name === "string" && jalaliDay(b.y, b.m, b.d) != null && {
+        id: b.id,
+        name: b.name.slice(0, 40),
+        y: b.y,
+        m: b.m,
+        d: b.d
+      },
+      countdowns: (e) => typeof e.name === "string" && Number.isInteger(e.day) && { id: e.id, name: e.name.slice(0, 50), day: e.day },
+      offdays: (o) => Number.isInteger(o.day) && { id: o.id, day: o.day }
+    };
+    for (const [key2, check] of Object.entries(clean3)) {
+      const have = list(key2), ids = new Set(have.map((x) => x.id));
+      const fresh = (Array.isArray(data[key2]) ? data[key2] : []).map((x) => x && validId(x.id) && !ids.has(x.id) && check(x)).filter(Boolean);
+      store.set(key2, [...have, ...fresh]);
+    }
+  }
+  function backup() {
+    const data = {
+      birthdays: list("birthdays"),
+      countdowns: list("countdowns"),
+      offdays: list("offdays")
+    };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+    a.download = "aai-calendar.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+  }
+  function calendar() {
+    $("#view").innerHTML = '<h1>تقویم</h1><div id="cal" class="cal"></div>';
+    const root = $("#cal");
+    root.onclick = (e) => {
+      const t = e.target.closest("button");
+      if (!t) return;
+      const d = t.dataset;
+      if (d.tab) tab = d.tab;
+      else if (d.day) picked = Number(d.day);
+      else if (d.move !== void 0) {
+        if (d.move === "0") {
+          shown = null;
+          picked = today();
+        } else {
+          const i = shown.y * 12 + shown.m - 1 + Number(d.move), y = Math.floor(i / 12);
+          if (y < 1300 || y > 1500) return;
+          shown = { y, m: i % 12 + 1 };
+          picked = jalaliDay(y, shown.m, 1);
+        }
+      } else if (d.themeId) setTheme(d.themeId);
+      else if (d.del)
+        store.set(
+          d.del,
+          list(d.del).filter((x) => x.id !== d.id)
+        );
+      else if (t.id === "addoff") {
+        const day = readDate("extra");
+        if (day == null) return;
+        add("offdays", { day });
+      } else if (t.id === "bexport") return backup();
+      else return;
+      paint();
+    };
+    root.onsubmit = (e) => {
+      e.preventDefault();
+      const form = e.target, birth = form.id === "bform", day = readDate(birth ? "birth" : "event"), name = form.elements[birth ? "who" : "what"].value.trim();
+      if (day == null || !name) {
+        form.querySelector("output").textContent = "نام و تاریخ معتبر وارد کنید.";
+        return;
+      }
+      if (birth) add("birthdays", { name, ...jalali(day) });
+      else add("countdowns", { name, day });
+      paint();
+    };
+    root.oninput = (e) => {
+      if (e.target.id === "ckind") {
+        kind = e.target.value;
+        return paint();
+      }
+      const id = e.target.closest("[data-date]")?.dataset.date;
+      if (id === "conv") convert();
+      if (id === "from" || id === "to") diff();
+      if (id === "age") age();
+    };
+    root.onchange = (e) => {
+      if (e.target.id !== "bimport" || !e.target.files[0]) return;
+      e.target.files[0].text().then(mergeBackup).then(paint, () => alert("فایل پشتیبان معتبر نیست."));
+    };
+    paint();
+  }
+  function calendarCard() {
+    const now = today(), p = jalali(now);
+    const births = list("birthdays").map((b) => ({ name: b.name, left: nextAnnual(b.m, b.d, now) - now })).sort((a, b) => a.left - b.left);
+    const soon = births[0] && births[0].left <= 30 ? `🎂 ${esc(births[0].name)}: ${births[0].left ? `${fa(births[0].left)} روز دیگر` : "امروز"}` : "";
+    return `<a class="cal-tile" href="#calendar" style="${themeStyle()}" data-theme="${theme().id}">${decor()}
+    <span class="cal-sheet"><i>${MONTHS[p.m - 1]}</i><b>${fa(p.d)}</b><i>${WEEKDAYS[weekday(now)]}</i></span>
+    <span class="cal-tile-text"><strong>تقویم</strong><small dir="ltr">${gText(now)}</small><small>${hText(now)}</small><small>${holiday(now) || soon || "تولدها، تبدیل تاریخ، روز کاری"}</small></span></a>`;
+  }
+
+  // src/js/core/assets.js
+  var ASSETS = {
+    leafletCss: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
+    leafletJs: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
+    tesseractJs: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+    tesseractOptions: {},
+    pdfJs: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
+    pdfWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
+    pdfLibJs: "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js",
+    qrJs: "https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js",
+    jsqrJs: "https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",
+    fontDir: null,
+    // the offline site points this at its bundled report fonts
+    ...globalThis.AAI_ASSETS
+  };
+
+  // src/js/tools/common.js
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+  }
+  var size = (bytes) => bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
+  var baseName = (name) => name.replace(/\.[^.]+$/, "");
+
+  // src/js/tools/pages.js
+  function parseRanges(text, count) {
+    const clean3 = String(text).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[،؛;]/g, ",").replace(/\s/g, "");
+    const groups = [];
+    for (const part of clean3.split(",").filter(Boolean)) {
+      const m = /^(\d+)(?:-(\d+))?$/.exec(part);
+      if (!m) return null;
+      const a = Number(m[1]), b = Number(m[2] || m[1]);
+      if (a < 1 || b < a || b > count) return null;
+      groups.push(Array.from({ length: b - a + 1 }, (_, i) => a + i));
+    }
+    return groups.length ? groups : null;
+  }
+
+  // src/js/tools/photo.js
+  async function render(file, { max: max2, quality, type }) {
+    const bitmap = await createImageBitmap(file);
+    const k = max2 ? Math.min(1, max2 / Math.max(bitmap.width, bitmap.height)) : 1;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * k));
+    canvas.height = Math.max(1, Math.round(bitmap.height * k));
+    const ctx = canvas.getContext("2d");
+    if (type === "image/jpeg") {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise((res) => canvas.toBlob(res, type, quality));
+    if (!blob) throw new Error("encode");
+    return { blob, width: canvas.width, height: canvas.height };
+  }
+  function photo() {
+    $("#view").innerHTML = `<h1>کم‌حجم‌کردن عکس</h1>
+    <p class="lead">تغییر اندازه و فشرده‌سازی؛ هیچ فایلی از دستگاه بیرون نمی‌رود.</p>
+    <div class="tl-form">
+      <label>بزرگ‌ترین ضلع<select class="tl-in" id="pmax"><option value="0">اندازه‌ی اصلی</option><option value="2560">۲۵۶۰ پیکسل</option><option value="1920" selected>۱۹۲۰ پیکسل</option><option value="1280">۱۲۸۰ پیکسل</option><option value="800">۸۰۰ پیکسل</option></select></label>
+      <label>قالب<select class="tl-in" id="ptype"><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option><option value="image/png">PNG (بدون افت کیفیت)</option></select></label>
+      <label>کیفیت<input type="range" id="pq" min="30" max="95" value="75"></label>
+      <label class="btn primary">انتخاب عکس‌ها<input type="file" id="pfile" accept="image/*" multiple hidden></label>
+    </div>
+    <div id="pout" class="tl-list" aria-live="polite"></div>`;
+    let files = [], run2 = 0;
+    const paint2 = async () => {
+      const mine = ++run2, out = $("#pout");
+      if (!out) return;
+      out.textContent = files.length ? "در حال پردازش…" : "";
+      const opt = {
+        max: Number($("#pmax").value),
+        type: $("#ptype").value,
+        quality: Number($("#pq").value) / 100
+      };
+      const rows = [];
+      for (const file of files) {
+        try {
+          const r = await render(file, opt);
+          const ext = r.blob.type.split("/")[1].replace("jpeg", "jpg");
+          rows.push({ ...r, name: `${baseName(file.name)}-small.${ext}`, before: file.size });
+        } catch {
+          rows.push({ name: file.name, error: true });
+        }
+        if (mine !== run2 || !out.isConnected) return;
+      }
+      out.innerHTML = rows.map(
+        (r, i) => r.error ? `<div><span dir="auto">${esc(r.name)}</span><b>خوانده نشد</b></div>` : `<div><span dir="auto">${esc(r.name)}<small dir="ltr">${r.width}×${r.height} · ${size(r.before)} → ${size(r.blob.size)}</small></span><button type="button" class="btn" data-i="${i}">ذخیره</button></div>`
+      ).join("");
+      out.onclick = (e) => {
+        const r = rows[e.target.dataset.i];
+        if (r) download(r.blob, r.name);
+      };
+    };
+    $("#pfile").onchange = (e) => {
+      files = [...e.target.files];
+      paint2();
+    };
+    $("#pmax").onchange = $("#ptype").onchange = $("#pq").onchange = paint2;
+  }
+
+  // src/js/tools/pdf.js
+  var MODES = {
+    images: { label: "عکس به PDF", accept: "image/*", multiple: true, go: "ساخت PDF" },
+    merge: { label: "ادغام PDF", accept: "application/pdf,.pdf", multiple: true, go: "ادغام" },
+    split: { label: "جداسازی PDF", accept: "application/pdf,.pdf", multiple: false, go: "جداسازی" }
+  };
+  var save = async (doc, name) => download(new Blob([await doc.save()], { type: "application/pdf" }), name);
+  function pdfTool() {
+    $("#view").innerHTML = `<h1>ابزار PDF</h1>
+    <p class="lead">همه‌ی پردازش‌ها روی همین دستگاه انجام می‌شود.</p>
+    <div class="tl-chips" id="dmodes">${Object.entries(MODES).map(([k, m]) => `<button type="button" data-m="${k}">${m.label}</button>`).join("")}</div>
+    <div class="tl-form" id="dform"></div>
+    <div id="dlist" class="tl-list"></div>
+    <p id="dmsg" class="tl-msg" role="status"></p>`;
+    let mode = "images", files = [], pages = 0;
+    const msg = (t) => $("#dmsg") && ($("#dmsg").textContent = t);
+    const paintList = () => {
+      $("#dlist").innerHTML = files.map(
+        (f, i) => `<div><span dir="auto">${esc(f.name)}<small dir="ltr">${size(f.size)}</small></span><span class="tl-row"><button type="button" class="btn" data-up="${i}" aria-label="بالاتر"${i ? "" : " disabled"}>↑</button><button type="button" class="btn" data-rm="${i}" aria-label="حذف">×</button></span></div>`
+      ).join("");
+    };
+    const setMode = (m) => {
+      mode = m;
+      files = [];
+      pages = 0;
+      const cfg = MODES[m];
+      $("#dmodes").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+      $("#dform").innerHTML = `<label class="btn">انتخاب فایل<input type="file" id="dfile" accept="${cfg.accept}"${cfg.multiple ? " multiple" : ""} hidden></label>
+      ${m === "images" ? '<label>اندازه‌ی صفحه<select class="tl-in" id="dpage"><option value="a4">A4</option><option value="fit">هم‌اندازه‌ی عکس</option></select></label>' : ""}
+      ${m === "split" ? '<label>صفحه‌ها (هر بخش یک فایل)<input class="tl-in" id="dranges" dir="ltr" placeholder="1-3, 4, 7-9"></label><label class="tl-check"><input type="checkbox" id="deach"> هر صفحه یک فایل</label>' : ""}
+      <button type="button" class="btn primary" id="dgo">${cfg.go}</button>`;
+      paintList();
+      msg("");
+      $("#dfile").onchange = async (e) => {
+        const chosen = [...e.target.files];
+        e.target.value = "";
+        files = cfg.multiple ? [...files, ...chosen] : chosen;
+        paintList();
+        msg("");
+        if (mode !== "split" || !files[0]) return;
+        try {
+          const doc = await open(files[0]);
+          pages = doc.getPageCount();
+          msg(`${fa(pages)} صفحه`);
+        } catch (err) {
+          pages = 0;
+          msg(reason(err));
+        }
+      };
+      $("#dgo").onclick = run2;
+    };
+    const open = async (file) => {
+      await loadScript(ASSETS.pdfLibJs);
+      return globalThis.PDFLib.PDFDocument.load(await file.arrayBuffer());
+    };
+    const reason = (err) => /encrypt/i.test(String(err?.message)) ? "فایل رمزدار است؛ اول رمز آن را بردارید." : "فایل خوانده نشد یا ابزار PDF بارگذاری نشد.";
+    const run2 = async () => {
+      if (!files.length) return msg("اول فایل انتخاب کنید.");
+      if (mode === "merge" && files.length < 2) return msg("برای ادغام دست‌کم دو فایل لازم است.");
+      const button = $("#dgo");
+      button.disabled = true;
+      msg("در حال پردازش…");
+      try {
+        await loadScript(ASSETS.pdfLibJs);
+        const { PDFDocument } = globalThis.PDFLib;
+        if (mode === "images") {
+          const out = await PDFDocument.create();
+          const a4 = $("#dpage").value === "a4";
+          for (const file of files) {
+            const r = await render(file, { max: 2480, quality: 0.85, type: "image/jpeg" });
+            const img = await out.embedJpg(await r.blob.arrayBuffer());
+            const wide = a4 && img.width > img.height;
+            const [pw, ph] = !a4 ? [img.width * 0.75, img.height * 0.75] : wide ? [841.89, 595.28] : [595.28, 841.89];
+            const margin = a4 ? 24 : 0;
+            const k = Math.min((pw - 2 * margin) / img.width, (ph - 2 * margin) / img.height);
+            out.addPage([pw, ph]).drawImage(img, {
+              x: (pw - img.width * k) / 2,
+              y: (ph - img.height * k) / 2,
+              width: img.width * k,
+              height: img.height * k
+            });
+          }
+          await save(out, "images.pdf");
+        } else if (mode === "merge") {
+          const out = await PDFDocument.create();
+          for (const file of files) {
+            const doc = await open(file);
+            (await out.copyPages(doc, doc.getPageIndices())).forEach((p) => out.addPage(p));
+          }
+          await save(out, "merged.pdf");
+        } else {
+          const doc = await open(files[0]);
+          const count = doc.getPageCount();
+          const groups = $("#deach").checked ? Array.from({ length: count }, (_, i) => [i + 1]) : parseRanges($("#dranges").value, count);
+          if (!groups) return msg(`بازه‌ی صفحه نادرست است (۱ تا ${fa(count)}).`);
+          if (groups.length > 100) return msg("بیش از ۱۰۰ فایل خروجی می‌شود؛ بازه‌ها را محدود کنید.");
+          for (const g of groups) {
+            const out = await PDFDocument.create();
+            (await out.copyPages(
+              doc,
+              g.map((p) => p - 1)
+            )).forEach((p) => out.addPage(p));
+            await save(
+              out,
+              `${baseName(files[0].name)}-${g.length > 1 ? `${g[0]}-${g.at(-1)}` : g[0]}.pdf`
+            );
+          }
+        }
+        msg("آماده شد ✓");
+      } catch (err) {
+        msg(reason(err));
+      } finally {
+        button.disabled = false;
+      }
+    };
+    $("#dmodes").onclick = (e) => e.target.dataset.m && setMode(e.target.dataset.m);
+    $("#dlist").onclick = (e) => {
+      const { up, rm } = e.target.dataset;
+      if (up) [files[up - 1], files[up]] = [files[up], files[up - 1]];
+      else if (rm) files.splice(Number(rm), 1);
+      else return;
+      paintList();
+    };
+    setMode("images");
+  }
+
+  // src/js/tools/qr-text.js
+  var wifiEsc = (s) => String(s).replace(/[\\;,:"]/g, "\\$&");
+  var wifiText = ({ ssid, pass, type, hidden }) => `WIFI:T:${type};S:${wifiEsc(ssid)};${type === "nopass" ? "" : `P:${wifiEsc(pass)};`}${hidden ? "H:true;" : ""};`;
+  var cardEsc = (s) => String(s).replace(/[\\;,]/g, "\\$&").replace(/\r?\n/g, "\\n");
+  var cardText = ({ name, org, title, phone, email, url }) => [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `N:${cardEsc(name)};;;;`,
+    `FN:${cardEsc(name)}`,
+    org && `ORG:${cardEsc(org)}`,
+    title && `TITLE:${cardEsc(title)}`,
+    phone && `TEL;TYPE=CELL:${cardEsc(phone)}`,
+    email && `EMAIL:${cardEsc(email)}`,
+    url && `URL:${cardEsc(url)}`,
+    "END:VCARD"
+  ].filter(Boolean).join("\r\n");
+
+  // src/js/tools/qr.js
+  var field = (name, label, type = "text") => `<label>${label}<input class="tl-in" name="${name}" type="${type}" dir="auto"></label>`;
+  var FORMS = {
+    text: '<label>لینک یا متن<textarea class="tl-in" name="text" rows="3" dir="auto"></textarea></label>',
+    wifi: `${field("ssid", "نام شبکه")}${field("pass", "گذرواژه")}<label>امنیت<select class="tl-in" name="type"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">باز</option></select></label><label class="tl-check"><input type="checkbox" name="hidden"> شبکه‌ی مخفی</label>`,
+    card: `${field("name", "نام")}${field("org", "سازمان")}${field("title", "سمت")}${field("phone", "تلفن", "tel")}${field("email", "ایمیل", "email")}${field("url", "وب‌سایت", "url")}`
+  };
+  var stop = () => {
+  };
+  function qr() {
+    stop();
+    $("#view").innerHTML = `<h1>QR</h1>
+    <div class="tl-chips" id="qtabs"><button type="button" data-t="text" aria-pressed="true">لینک و متن</button><button type="button" data-t="wifi" aria-pressed="false">وای‌فای</button><button type="button" data-t="card" aria-pressed="false">کارت ویزیت</button></div>
+    <form id="qform" class="tl-form">${FORMS.text}<button class="btn primary">ساخت QR</button></form>
+    <p id="qmsg" class="tl-msg" role="status"></p>
+    <div id="qout" class="tl-out" hidden><canvas id="qcanvas"></canvas><button type="button" class="btn" id="qsave">ذخیره‌ی PNG</button></div>
+    <h2 class="sec">خواندن QR</h2>
+    <div class="tl-row"><button type="button" class="btn" id="qcam">دوربین</button><label class="btn">انتخاب عکس<input type="file" id="qfile" accept="image/*" hidden></label></div>
+    <video id="qvideo" playsinline muted hidden></video>
+    <div id="qread" class="tl-out" aria-live="polite"></div>`;
+    let kind2 = "text";
+    const msg = (t) => $("#qmsg").textContent = t;
+    $("#qtabs").onclick = (e) => {
+      const t = e.target.dataset.t;
+      if (!t) return;
+      kind2 = t;
+      $("#qtabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+      $("#qform").innerHTML = `${FORMS[t]}<button class="btn primary">ساخت QR</button>`;
+      $("#qout").hidden = true;
+      msg("");
+    };
+    $("#qform").onsubmit = async (e) => {
+      e.preventDefault();
+      const v = Object.fromEntries(new FormData(e.target));
+      const need = { text: v.text, wifi: v.ssid, card: v.name }[kind2];
+      if (!need?.trim()) return msg("فیلد اصلی خالی است.");
+      const text = kind2 === "wifi" ? wifiText(v) : kind2 === "card" ? cardText(v) : v.text;
+      try {
+        await loadScript(ASSETS.qrJs);
+        const make = globalThis.qrcode;
+        make.stringToBytes = make.stringToBytesFuncs["UTF-8"];
+        const code = make(0, "M");
+        code.addData(text);
+        code.make();
+        const n = code.getModuleCount(), cell = Math.max(4, Math.floor(720 / (n + 8))), canvas = $("#qcanvas"), ctx = canvas.getContext("2d");
+        canvas.width = canvas.height = (n + 8) * cell;
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#000";
+        for (let r = 0; r < n; r++)
+          for (let c = 0; c < n; c++)
+            if (code.isDark(r, c)) ctx.fillRect((c + 4) * cell, (r + 4) * cell, cell, cell);
+        $("#qout").hidden = false;
+        msg("");
+      } catch (err) {
+        $("#qout").hidden = true;
+        msg(
+          /overflow/i.test(String(err)) ? "متن برای QR بیش از حد طولانی است." : "ساخت QR ناموفق بود. اتصال اینترنت را بررسی کنید."
+        );
+      }
+    };
+    $("#qsave").onclick = () => $("#qcanvas").toBlob((b) => download(b, "qr.png"));
+    const found = (text) => {
+      const link2 = /^https?:\/\//i.test(text) ? `<a class="btn" href="${esc(text)}" target="_blank" rel="noopener noreferrer">باز کردن لینک</a>` : "";
+      $("#qread").innerHTML = `<pre dir="auto">${esc(text)}</pre><div class="tl-row"><button type="button" class="btn" id="qcopy">کپی</button>${link2}</div>`;
+      $("#qcopy").onclick = () => navigator.clipboard?.writeText(text);
+    };
+    const work = document.createElement("canvas");
+    const scan = (source, w, h) => {
+      const k = Math.min(1, 1200 / Math.max(w, h));
+      work.width = Math.round(w * k);
+      work.height = Math.round(h * k);
+      const ctx = work.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, work.width, work.height);
+      ctx.drawImage(source, 0, 0, work.width, work.height);
+      const img = ctx.getImageData(0, 0, work.width, work.height);
+      return globalThis.jsQR(img.data, img.width, img.height);
+    };
+    $("#qfile").onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (!file) return;
+      try {
+        await loadScript(ASSETS.jsqrJs);
+        const bitmap = await createImageBitmap(file);
+        const hit = scan(bitmap, bitmap.width, bitmap.height);
+        if (hit) found(hit.data);
+        else $("#qread").textContent = "QR در تصویر پیدا نشد.";
+      } catch {
+        $("#qread").textContent = "خواندن تصویر ناموفق بود.";
+      }
+    };
+    $("#qcam").onclick = async () => {
+      const video = $("#qvideo");
+      if (!video.hidden) return stop();
+      let stream;
+      try {
+        await loadScript(ASSETS.jsqrJs);
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      } catch {
+        $("#qread").textContent = "دوربین در دسترس نیست یا اجازه داده نشد.";
+        return;
+      }
+      video.srcObject = stream;
+      video.hidden = false;
+      $("#qcam").textContent = "توقف دوربین";
+      let timer2 = 0;
+      stop = () => {
+        clearInterval(timer2);
+        stream.getTracks().forEach((t) => t.stop());
+        video.hidden = true;
+        if ($("#qcam")) $("#qcam").textContent = "دوربین";
+        window.removeEventListener("hashchange", stop);
+        stop = () => {
+        };
+      };
+      window.addEventListener("hashchange", stop);
+      if (!video.isConnected) return stop();
+      await video.play().catch(() => {
+      });
+      timer2 = setInterval(() => {
+        if (!video.isConnected) return stop();
+        const hit = video.videoWidth && scan(video, video.videoWidth, video.videoHeight);
+        if (hit) {
+          found(hit.data);
+          stop();
+        }
+      }, 250);
+    };
+  }
+
+  // src/js/tools/unit-data.js
+  var GROUPS = [
+    [
+      "length",
+      "طول",
+      [
+        ["m", "متر", 1],
+        ["km", "کیلومتر", 1e3],
+        ["cm", "سانتی‌متر", 0.01],
+        ["mm", "میلی‌متر", 1e-3],
+        ["µm", "میکرومتر", 1e-6],
+        ["in", "اینچ", 0.0254],
+        ["ft", "فوت", 0.3048],
+        ["yd", "یارد", 0.9144],
+        ["mi", "مایل", 1609.344],
+        ["NM", "مایل دریایی", 1852]
+      ]
+    ],
+    [
+      "mass",
+      "وزن",
+      [
+        ["kg", "کیلوگرم", 1],
+        ["g", "گرم", 1e-3],
+        ["t", "تن متریک", 1e3],
+        ["lb", "پوند", 0.45359237],
+        ["oz", "اونس", 0.028349523125],
+        ["st", "شورت تن", 907.18474],
+        ["LT", "لانگ تن", 1016.0469088],
+        ["mesghal", "مثقال", 46083e-7],
+        ["sir", "سیر", 0.075]
+      ]
+    ],
+    [
+      "pressure",
+      "فشار",
+      [
+        ["bar", "بار", 1e5],
+        ["psi", "پوند بر اینچ مربع", 6894.757293168],
+        ["kPa", "کیلوپاسکال", 1e3],
+        ["MPa", "مگاپاسکال", 1e6],
+        ["Pa", "پاسکال", 1],
+        ["atm", "اتمسفر", 101325],
+        ["kg/cm²", "کیلوگرم بر سانتی‌متر مربع", 98066.5],
+        ["mmHg", "میلی‌متر جیوه", 133.322387415]
+      ]
+    ],
+    [
+      "temp",
+      "دما",
+      [
+        ["°C", "سلسیوس"],
+        ["°F", "فارنهایت"],
+        ["K", "کلوین"]
+      ]
+    ],
+    [
+      "volume",
+      "حجم",
+      [
+        ["L", "لیتر", 1],
+        ["mL", "میلی‌لیتر", 1e-3],
+        ["m³", "متر مکعب", 1e3],
+        ["gal", "گالن آمریکایی", 3.785411784],
+        ["imp gal", "گالن انگلیسی", 4.54609],
+        ["bbl", "بشکه‌ی نفت", 158.987294928],
+        ["ft³", "فوت مکعب", 28.316846592],
+        ["cup", "پیمانه", 0.24]
+      ]
+    ],
+    [
+      "area",
+      "مساحت",
+      [
+        ["m²", "متر مربع", 1],
+        ["cm²", "سانتی‌متر مربع", 1e-4],
+        ["km²", "کیلومتر مربع", 1e6],
+        ["ha", "هکتار", 1e4],
+        ["ft²", "فوت مربع", 0.09290304],
+        ["in²", "اینچ مربع", 64516e-8],
+        ["acre", "ایکر", 4046.8564224]
+      ]
+    ],
+    [
+      "speed",
+      "سرعت",
+      [
+        ["km/h", "کیلومتر بر ساعت", 1 / 3.6],
+        ["m/s", "متر بر ثانیه", 1],
+        ["knot", "گره دریایی", 1852 / 3600],
+        ["mph", "مایل بر ساعت", 0.44704]
+      ]
+    ],
+    [
+      "torque",
+      "گشتاور",
+      [
+        ["N·m", "نیوتن متر", 1],
+        ["lbf·ft", "پوند فوت", 1.3558179483],
+        ["kgf·m", "کیلوگرم‌نیرو متر", 9.80665]
+      ]
+    ]
+  ];
+  var TO_C = { "°C": (v) => v, "°F": (v) => (v - 32) * 5 / 9, K: (v) => v - 273.15 };
+  var FROM_C = { "°C": (v) => v, "°F": (v) => v * 9 / 5 + 32, K: (v) => v + 273.15 };
+  function convertUnit(group2, value, from2, to) {
+    if (group2 === "temp") return FROM_C[to](TO_C[from2](value));
+    const units2 = GROUPS.find((g) => g[0] === group2)[2];
+    const factor = (s) => units2.find((u) => u[0] === s)[2];
+    return value * factor(from2) / factor(to);
+  }
+
+  // src/js/tools/units.js
+  var show = (v) => Number.isFinite(v) ? v.toLocaleString("en-US", { maximumSignificantDigits: 8 }) : "—";
+  var group = "length";
+  var from = "m";
+  function units() {
+    $("#view").innerHTML = `<h1>تبدیل واحد</h1>
+    <input type="search" id="usearch" class="tl-in" placeholder="جست‌وجوی یکا: psi، بشکه، گره…" aria-label="جست‌وجوی یکا">
+    <div class="tl-chips" id="ufound"></div>
+    <div class="tl-chips" id="ugroups"></div>
+    <div class="tl-row"><input id="uval" class="tl-in" inputmode="decimal" value="1" dir="ltr" aria-label="مقدار"><select id="ufrom" class="tl-in" aria-label="یکای ورودی"></select></div>
+    <div id="uout" class="tl-list" aria-live="polite"></div>`;
+    const results = () => {
+      const raw = $("#uval").value.replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٫]/g, ".").replace(/[,٬]/g, "");
+      const v = raw.trim() === "" ? NaN : Number(raw);
+      $("#uout").innerHTML = GROUPS.find((g) => g[0] === group)[2].filter((u) => u[0] !== from).map(
+        ([sym, name]) => `<div><span>${name}</span><b dir="ltr">${show(convertUnit(group, v, from, sym))} ${esc(sym)}</b></div>`
+      ).join("");
+    };
+    const paint2 = () => {
+      $("#ugroups").innerHTML = GROUPS.map(
+        ([k, n]) => `<button type="button" data-g="${k}" aria-pressed="${k === group}">${n}</button>`
+      ).join("");
+      $("#ufrom").innerHTML = GROUPS.find((g) => g[0] === group)[2].map(
+        ([s, n]) => `<option value="${esc(s)}"${s === from ? " selected" : ""}>${n} (${esc(s)})</option>`
+      ).join("");
+      results();
+    };
+    const pick = (g, u) => {
+      group = g;
+      from = u || GROUPS.find((x) => x[0] === g)[2][0][0];
+      paint2();
+    };
+    $("#ugroups").onclick = (e) => e.target.dataset.g && pick(e.target.dataset.g);
+    $("#ufound").onclick = (e) => {
+      if (!e.target.dataset.u) return;
+      $("#usearch").value = "";
+      $("#ufound").innerHTML = "";
+      pick(e.target.dataset.in, e.target.dataset.u);
+    };
+    $("#usearch").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      $("#ufound").innerHTML = !q ? "" : GROUPS.flatMap(
+        ([g, , list2]) => list2.filter((u) => `${u[0]} ${u[1]}`.toLowerCase().includes(q)).map(
+          (u) => `<button type="button" data-in="${g}" data-u="${esc(u[0])}">${u[1]} (${esc(u[0])})</button>`
+        )
+      ).slice(0, 8).join("") || "<span>یکایی پیدا نشد.</span>";
+    };
+    $("#uval").oninput = results;
+    $("#ufrom").onchange = (e) => {
+      from = e.target.value;
+      results();
+    };
+    paint2();
   }
 
   // src/js/app/book.json
@@ -2003,7 +3221,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       target?.classList.remove("daily-target");
       box = target = null;
     };
-    const show = (i) => {
+    const show2 = (i) => {
       close();
       const [selector, title, text] = STEPS[i];
       const last = i === STEPS.length - 1;
@@ -2020,7 +3238,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       box.onclick = (e) => {
         const action = e.target.dataset.guide;
         if (!action) return;
-        if (action === "next" && !last) return show(i + 1);
+        if (action === "next" && !last) return show2(i + 1);
         if (action !== "close") store.set(KEY2, true);
         closed = true;
         close();
@@ -2036,22 +3254,9 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       box.style.setProperty("--arrow", `${Math.max(14, Math.min(mid - left, w - 14))}px`);
       if (i) box.scrollIntoView({ block: "nearest" });
     };
-    card.querySelector("#dailyhelp").onclick = () => box ? close() : show(0);
-    if (!closed && !store.get(KEY2, false)) show(0);
+    card.querySelector("#dailyhelp").onclick = () => box ? close() : show2(0);
+    if (!closed && !store.get(KEY2, false)) show2(0);
   }
-
-  // src/js/core/assets.js
-  var ASSETS = {
-    leafletCss: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
-    leafletJs: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
-    tesseractJs: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
-    tesseractOptions: {},
-    pdfJs: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
-    pdfWorker: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
-    fontDir: null,
-    // the offline site points this at its bundled report fonts
-    ...globalThis.AAI_ASSETS
-  };
 
   // src/js/core/fonts.js
   var AR = "U+0600-06FF,U+0750-077F,U+200C-200F,U+2010-2011,U+FB50-FDFF,U+FE70-FEFF";
@@ -2155,7 +3360,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     el.style.setProperty("--qfont", family());
     el.style.setProperty("--qsize", `${p.size}px`);
   }
-  var options = (list, selected) => list.map(
+  var options = (list2, selected) => list2.map(
     ([v, label]) => `<option value="${v}"${String(v) === String(selected) ? " selected" : ""}>${label}</option>`
   ).join("");
   function settingsPanel() {
@@ -2194,7 +3399,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   }
 
   // src/js/app/share.js
-  var W = 1080;
+  var W2 = 1080;
   var H = 1920;
   function wrap(ctx, text, width) {
     const lines = [];
@@ -2217,17 +3422,17 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       );
     } catch {
     }
-    const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+    const canvas = Object.assign(document.createElement("canvas"), { width: W2, height: H });
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = style.bg;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, 0, W2, H);
     ctx.direction = "rtl";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const write = (text, y2, size, weight = 400) => {
+    const write = (text, y2, size2, weight = 400) => {
       ctx.fillStyle = "#141414";
-      ctx.font = `${weight} ${size}px ${FONT}`;
-      ctx.fillText(text, W / 2, y2);
+      ctx.font = `${weight} ${size2}px ${FONT}`;
+      ctx.fillText(text, W2 / 2, y2);
     };
     write("تأملات", 300, 72, 800);
     if (stamp) {
@@ -2241,7 +3446,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     for (const line of lines) {
       const width = ctx.measureText(line).width + 48;
       ctx.fillStyle = style.hl;
-      ctx.fillRect((W - width) / 2, y - 52, width, 104);
+      ctx.fillRect((W2 - width) / 2, y - 52, width, 104);
       write(line, y, 58);
       y += step;
     }
@@ -2252,7 +3457,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       ctx.direction = "ltr";
       const rows = wrap(ctx, passage.en, 920), room = Math.floor((1500 - y) / 54);
       if (rows.length > room) rows.splice(room - 1, rows.length, `${rows[room - 1]}…`);
-      rows.forEach((row, i) => ctx.fillText(row, W / 2, y + 20 + i * 54));
+      rows.forEach((row, i) => ctx.fillText(row, W2 / 2, y + 20 + i * 54));
       ctx.direction = "rtl";
     }
     write(`مارکوس اورلیوس، ${passage.ref}`, 1570, 40);
@@ -2261,7 +3466,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       (resolve, reject) => canvas.toBlob((b) => b ? resolve(b) : reject(new Error("image")), "image/png")
     );
   }
-  function save(blob) {
+  function save2(blob) {
     const url = URL.createObjectURL(blob);
     Object.assign(document.createElement("a"), { href: url, download: "taamolat.png" }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1e4);
@@ -2277,7 +3482,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         if (e.name === "AbortError") return;
       }
     }
-    save(blob);
+    save2(blob);
   }
 
   // src/js/app/daily.js
@@ -2323,16 +3528,16 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const find = (s) => card.querySelector(s);
     const quote = find("blockquote"), mode = $("#dailymode"), gear = $("#dailygear"), panel = find(".daily-settings");
     const flip = find(".daily-flip"), english = find(".daily-en"), menu = find(".daily-menu");
-    let shown;
-    const paint = () => {
+    let shown2;
+    const paint2 = () => {
       const now = /* @__PURE__ */ new Date();
       find(".daily-date strong").textContent = `${WEEKDAY.format(now)}، ${SHAMSI.format(now)}`;
       find(".daily-date small").textContent = MILADI.format(now);
       mode.textContent = prefs().live ? "لایو" : "ثابت";
       mode.setAttribute("aria-pressed", String(prefs().live));
       const p = current();
-      if (p === shown) return;
-      shown = p;
+      if (p === shown2) return;
+      shown2 = p;
       quote.replaceChildren(Object.assign(document.createElement("span"), { textContent: p.text }));
       english.textContent = p.en;
       find("figcaption").textContent = `${FA2.format(book_default.indexOf(p) + 1)} از ${FA2.format(book_default.length)} · مارکوس اورلیوس، ${p.ref}`;
@@ -2352,7 +3557,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     mode.onclick = () => {
       setPref("live", !prefs().live);
       panel.hidden = true;
-      paint();
+      paint2();
     };
     gear.onclick = () => {
       panel.hidden = !panel.hidden;
@@ -2368,27 +3573,27 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         name === "live" ? v === "true" : ["every", "size"].includes(name) ? Number(v) : v
       );
       applyPrefs(card);
-      paint();
+      paint2();
     };
     panel.onclick = (e) => {
       if (!("reset" in e.target.dataset)) return;
       resetPrefs();
       panel.innerHTML = settingsPanel();
       applyPrefs(card);
-      paint();
+      paint2();
     };
     card.querySelectorAll("[data-step]").forEach((b) => {
       b.onclick = () => {
         offset += Number(b.dataset.step);
-        paint();
+        paint2();
       };
     });
     card.querySelectorAll("[data-send]").forEach((b) => {
       b.onclick = () => {
         const now = /* @__PURE__ */ new Date();
         menu.open = false;
-        sendStory(shown, b.dataset.send, {
-          number: `${FA2.format(book_default.indexOf(shown) + 1)} از ${FA2.format(book_default.length)}`,
+        sendStory(shown2, b.dataset.send, {
+          number: `${FA2.format(book_default.indexOf(shown2) + 1)} از ${FA2.format(book_default.length)}`,
           english: !english.hidden,
           stamp: b.dataset.stamp === "1" && [
             `${WEEKDAY.format(now)}، ${SHAMSI.format(now)}`,
@@ -2403,7 +3608,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       try {
         sessionStorage.setItem(
           "aai-post-seed",
-          JSON.stringify({ fa: shown.text, en: english.hidden ? "" : shown.en })
+          JSON.stringify({ fa: shown2.text, en: english.hidden ? "" : shown2.en })
         );
       } catch {
         return;
@@ -2411,12 +3616,12 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       location.hash = "#post";
     };
     applyPrefs(card);
-    paint();
+    paint2();
     bindGuide(card);
     const timer2 = setInterval(() => {
       if (!card.isConnected) clearInterval(timer2);
       else if (!card.matches(":hover, .open") && !card.querySelector(".daily-guide") && !menu.open && panel.hidden && english.hidden)
-        paint();
+        paint2();
     }, 5e3);
   }
 
@@ -2436,7 +3641,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       const el = root.querySelector(selector);
       if (el.textContent !== text) el.textContent = text;
     };
-    const paint = () => {
+    const paint2 = () => {
       const now = /* @__PURE__ */ new Date();
       const p = current();
       set("time", TIME.format(now));
@@ -2458,11 +3663,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       if (document.visibilityState === "visible") awake();
     };
     document.addEventListener("visibilitychange", onVisible);
-    paint();
+    paint2();
     awake();
     const timer2 = setInterval(() => {
       if (root.isConnected) {
-        paint();
+        paint2();
         return;
       }
       clearInterval(timer2);
@@ -2529,6 +3734,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
 
   // src/js/ui/tile-icons.js
   var TILE_SVG = {
+    photo: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#2a9d8f"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><rect x="22" y="26" width="56" height="48" rx="8"/><path d="M26 68l16-18 12 12 8-8 14 14"/><circle cx="62" cy="40" r="4"/></g></svg>`,
+    pdf: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#d93025"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 20h26l14 14v46H32zM58 20v14h14M42 52h20M42 66h20"/></g></svg>`,
+    units: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#1a73e8"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38h54l-12-12M78 62H24l12 12"/></g></svg>`,
+    qr: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#202124"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 24h18v18H24zM58 24h18v18H58zM24 58h18v18H24zM58 58h6v6h-6zM74 58v18H60"/></g></svg>`,
     youtube: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="18" width="90" height="64" rx="18" fill="#f00"/><path d="M41 34v32l27-16z" fill="white"/></svg>`,
     weather: `<svg viewBox="0 0 100 100" aria-hidden="true">${sunSvg(36, 36, 14)}${cloudSvg(20, 36, 72, CLOUD)}</svg>`,
     marine: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 66c10-9 20-9 30 0s20 9 30 0 15-6 20-3" fill="none" stroke="#1a73e8" stroke-width="6" stroke-linecap="round"/><path d="M10 82c10-9 20-9 30 0s20 9 30 0 15-6 20-3" fill="none" stroke="#4285f4" stroke-width="6" stroke-linecap="round" opacity=".55"/><path d="M26 54l8-26h32l8 26z" style="fill:var(--tile)"/><rect x="46" y="14" width="8" height="14" rx="2" fill="#d93025"/></svg>`,
@@ -2631,7 +3840,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     return out;
   }
   function planDepartures({ times, evaluate, lim, hours, now }) {
-    const list = times.filter((t) => t >= now - H2 / 2).map((t) => {
+    const list2 = times.filter((t) => t >= now - H2 / 2).map((t) => {
       const e = evaluate(t), rows = e.rows, miss = e.miss || rows.some((r) => r.ws == null);
       const loads = rows.map((r) => rowLoad(r, lim));
       return {
@@ -2647,9 +3856,9 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         mean: loads.reduce((a, v) => a + v, 0) / (loads.length || 1)
       };
     });
-    const full = list.filter((x) => !x.miss), sorted = [...full].sort(rank);
+    const full = list2.filter((x) => !x.miss), sorted = [...full].sort(rank);
     const dayKey = (t) => new Date(t).setHours(0, 0, 0, 0), days = [];
-    list.forEach((x) => {
+    list2.forEach((x) => {
       const k = dayKey(x.t);
       let d = days[days.length - 1];
       if (!d || d.k !== k) days.push(d = { k, all: [] });
@@ -2664,7 +3873,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     });
     const runs = [];
     let cur = null;
-    list.forEach((x) => {
+    list2.forEach((x) => {
       if (x.miss || x.lv !== 0) {
         cur = null;
         return;
@@ -2673,21 +3882,21 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       else runs.push(cur = { s: x.t, e: x.t });
     });
     return {
-      list,
+      list: list2,
       days,
       runs,
       best: sorted[0] || null,
       worst: sorted.length > 1 ? sorted[sorted.length - 1] : null,
-      missing: list.length - full.length
+      missing: list2.length - full.length
     };
   }
   function planRoute(pts, dest, back, origin) {
     const is = (p, q) => Math.abs(p.lat - q.lat) < 5e-3 && Math.abs(p.lon - q.lon) < 5e-3;
-    const first = pts[0], last = pts[pts.length - 1], from = origin || (is(last, dest) ? first : is(first, dest) ? last : first);
+    const first = pts[0], last = pts[pts.length - 1], from2 = origin || (is(last, dest) ? first : is(first, dest) ? last : first);
     let go;
-    if (is(first, from) && is(last, dest)) go = pts;
-    else if (is(first, dest) && is(last, from)) go = [...pts].reverse();
-    else go = [from, { ...dest }];
+    if (is(first, from2) && is(last, dest)) go = pts;
+    else if (is(first, dest) && is(last, from2)) go = [...pts].reverse();
+    else go = [from2, { ...dest }];
     return (back ? [...go].reverse() : go).map((p) => ({ n: p.n, lat: p.lat, lon: p.lon }));
   }
   function seaAspect(course, waveFrom) {
@@ -2759,11 +3968,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const lim = ctx.S.lim;
     let next = "";
     if (ctx.route) {
-      const from = `<bdi>${esc(cfg.origin.n)}</bdi>`;
+      const from2 = `<bdi>${esc(cfg.origin.n)}</bdi>`;
       if (!d.next)
-        next = `<p class="lv-note">در ${fa(HORIZON / 24)} روز آینده، از ${from} حرکتی داخل حدود پیدا نشد.</p>`;
+        next = `<p class="lv-note">در ${fa(HORIZON / 24)} روز آینده، از ${from2} حرکتی داخل حدود پیدا نشد.</p>`;
       else if (d.next.t >= Date.now() - H3 / 2)
-        next = `<button class="lv-next" id="lvnext">حرکت مناسب بعدی از ${from}: <b>${shortWhen(d.next.t)}</b></button>`;
+        next = `<button class="lv-next" id="lvnext">حرکت مناسب بعدی از ${from2}: <b>${shortWhen(d.next.t)}</b></button>`;
     }
     return `<div class="lv-head"><i style="background:${old || n.lv < 0 ? "#c9ced6" : LVC[n.lv]}"></i>${name} — ${old ? "داده‌ی قدیمی" : n.lv < 0 ? "داده‌ی ناقص" : LVN[n.lv]}</div>
     <div class="lv-vals">${val(n.hs, m1, lim.hs, "موج (m)")}${val(n.ws, m0, lim.ws, "باد (kn) " + dir8(n.ad))}${val(n.gu, m0, lim.gu, "تندباد (kn)")}</div>
@@ -2774,7 +3983,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const box = $("#livebox");
     if (!box) return;
     let busy = false, state = "";
-    const paint = () => {
+    const paint2 = () => {
       const ctx = context(), c = store.get("tilelive", null), d = c && c.key === ctx.key ? c : null;
       box.classList.toggle("old", !!d && Date.now() - d.at > STALE);
       box.innerHTML = view(d, ctx, state);
@@ -2791,7 +4000,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         clearInterval(timer2);
         return;
       }
-      const { ctx, d } = paint();
+      const { ctx, d } = paint2();
       if (busy || d && Date.now() - d.at < REFRESH) return;
       busy = true;
       try {
@@ -2801,19 +4010,19 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         state = "error";
       }
       busy = false;
-      if (box.isConnected) paint();
+      if (box.isConnected) paint2();
     };
     const timer2 = setInterval(tick, 6e4);
     tick();
   }
   function tileSettings() {
     const cfg = tileCfg(), places = allPlaces();
-    const opts = (cur) => places.map(
+    const opts2 = (cur) => places.map(
       (p, i) => `<option value="${i}"${samePlace(p, cur) ? " selected" : ""}>${esc(p.n)}</option>`
     ).join("") + (places.some((p) => samePlace(p, cur)) ? "" : `<option value="-1" selected>${esc(cur.n)}</option>`);
     return `<section class="tset" id="tset" hidden>
     <div class="chips" id="tmode"><button class="chip" data-m="1" aria-pressed="${cfg.mode !== 2}">تنظیم ۱: ساده</button><button class="chip" data-m="2" aria-pressed="${cfg.mode === 2}">تنظیم ۲: وضعیت زنده</button></div>
-    <div class="row mtools2"><label class="mf">مکان روی کاشی<select id="tplace">${opts(cfg.place)}</select></label><label class="mf">مبدأ حرکت<select id="torigin">${opts(cfg.origin)}</select></label></div>
+    <div class="row mtools2"><label class="mf">مکان روی کاشی<select id="tplace">${opts2(cfg.place)}</select></label><label class="mf">مبدأ حرکت<select id="torigin">${opts2(cfg.origin)}</select></label></div>
     <form class="row" id="tadd"><input type="text" id="tname" placeholder="نام مکان دلخواه" aria-label="نام مکان"><input type="text" id="tll" dir="ltr" placeholder="26.7256, 52.0726" aria-label="مختصات"><button class="btn" type="submit">افزودن و انتخاب</button></form>
   </section>`;
   }
@@ -2823,21 +4032,21 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       panel.hidden = !panel.hidden;
       $("#tgear").setAttribute("aria-expanded", !panel.hidden);
     };
-    const save2 = (patch) => {
+    const save3 = (patch) => {
       store.set("tilecfg", { ...tileCfg(), ...patch });
       redraw(true);
     };
     $("#tmode").onclick = (e) => {
       const b = e.target.closest("[data-m]");
-      if (b) save2({ mode: +b.dataset.m });
+      if (b) save3({ mode: +b.dataset.m });
     };
     $("#tplace").onchange = (e) => {
       const p = allPlaces()[+e.target.value];
-      if (p) save2({ place: p });
+      if (p) save3({ place: p });
     };
     $("#torigin").onchange = (e) => {
       const p = allPlaces()[+e.target.value];
-      if (p) save2({ origin: p });
+      if (p) save3({ origin: p });
     };
     $("#tadd").onsubmit = (e) => {
       e.preventDefault();
@@ -2848,7 +4057,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       }
       const f = (store.get("mfav", null) || [{ ...FPSO }]).filter((x) => x.n !== n), p = { n, lat: ll.lat, lon: ll.lon };
       store.set("mfav", [...f, p]);
-      save2({ place: p });
+      save3({ place: p });
     };
   }
 
@@ -2878,7 +4087,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const b = $("#install");
     if (b) b.hidden = false;
   });
-  var GROUPS = [
+  var GROUPS2 = [
     {
       key: "sea",
       name: "هوا و دریا",
@@ -2916,11 +4125,22 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         ["apps", "برنامه‌ها"],
         ["torrent", "تورنت ابری"]
       ]
+    },
+    {
+      key: "tool",
+      name: "ابزارهای روزمره",
+      desc: "کم‌حجم‌کردن عکس، ساخت و ادغام PDF، تبدیل واحد و QR",
+      tools: [
+        ["photo", "عکس"],
+        ["pdf", "PDF"],
+        ["units", "تبدیل واحد"],
+        ["qr", "QR"]
+      ]
     }
   ];
   var SUBVIEW = { backtest: "compare", postedit: "post" };
   function groupNav(k) {
-    const id = SUBVIEW[k] || k, g = GROUPS.find((g2) => g2.tools.some((t) => t[0] === id)), el = $("#gnav");
+    const id = SUBVIEW[k] || k, g = GROUPS2.find((g2) => g2.tools.some((t) => t[0] === id)), el = $("#gnav");
     el.hidden = !g || g.tools.length < 2;
     el.innerHTML = g ? g.tools.map((t) => `<a href="#${t[0]}"${t[0] === id ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("") : "";
   }
@@ -2951,7 +4171,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     $("#view").innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${GROUPS.map((g) => catCard(g, tileCfg().mode === 2)).join("")}</div>
+    <div class="cats">${calendarCard()}${GROUPS2.map((g) => catCard(g, tileCfg().mode === 2)).join("")}</div>
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>
@@ -2979,7 +4199,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   var _uid = 0;
   var nextUid = () => ++_uid;
   function svgChart(o) {
-    const W2 = o.w || 704, H4 = o.h || 230, L2 = o.L != null ? o.L : 50, R2 = o.R != null ? o.R : 18, T = o.T != null ? o.T : o.flags && o.flags.length ? 40 : 20, B = o.B != null ? o.B : 36;
+    const W3 = o.w || 704, H4 = o.h || 230, L3 = o.L != null ? o.L : 50, R2 = o.R != null ? o.R : 18, T = o.T != null ? o.T : o.flags && o.flags.length ? 40 : 20, B = o.B != null ? o.B : 36;
     const S = o.series || [];
     let lo = Infinity, hi = -Infinity;
     const feed = (v) => {
@@ -3031,22 +4251,22 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       xb = 1;
     }
     if (xb <= xa) xb = xa + 1;
-    const X = (v) => L2 + (W2 - L2 - R2) * (v - xa) / (xb - xa), Y = (v) => T + (H4 - T - B) * (1 - (v - lo) / (hi - lo));
+    const X = (v) => L3 + (W3 - L3 - R2) * (v - xa) / (xb - xa), Y = (v) => T + (H4 - T - B) * (1 - (v - lo) / (hi - lo));
     const yfmt = o.yFmt || ((v) => fa(+v.toFixed(2)));
     let g = "";
     (o.vbands || []).forEach((b) => {
-      const a = Math.max(X(b.x0), L2), z = Math.min(X(b.x1), W2 - R2);
+      const a = Math.max(X(b.x0), L3), z = Math.min(X(b.x1), W3 - R2);
       if (z > a)
         g += `<rect x="${a.toFixed(1)}" y="${T}" width="${(z - a).toFixed(1)}" height="${H4 - T - B}" fill="${b.color || "#000"}" opacity="${b.op != null ? b.op : 0.06}"/>`;
     });
     (o.bands || []).forEach((b) => {
       const t = Y(Math.min(hi, b.y1)), u = Y(Math.max(lo, b.y0));
       if (u > t)
-        g += `<rect x="${L2}" y="${t.toFixed(1)}" width="${W2 - L2 - R2}" height="${(u - t).toFixed(1)}" fill="${b.color}" opacity="${b.op != null ? b.op : 0.12}"/>`;
+        g += `<rect x="${L3}" y="${t.toFixed(1)}" width="${W3 - L3 - R2}" height="${(u - t).toFixed(1)}" fill="${b.color}" opacity="${b.op != null ? b.op : 0.12}"/>`;
     });
     nt.t.forEach((v) => {
       if (v < lo - 1e-9 || v > hi + 1e-9) return;
-      g += `<line x1="${L2}" x2="${W2 - R2}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="${Math.abs(v) < 1e-9 ? 1.1 : 0.6}"/><text x="${L2 - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${yfmt(v)}</text>`;
+      g += `<line x1="${L3}" x2="${W3 - R2}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="${Math.abs(v) < 1e-9 ? 1.1 : 0.6}"/><text x="${L3 - 7}" y="${(Y(v) + 3.5).toFixed(1)}" text-anchor="end">${yfmt(v)}</text>`;
     });
     let xt = o.xt;
     if (!xt) {
@@ -3059,10 +4279,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         g += `<line x1="${x}" x2="${x}" y1="${T}" y2="${H4 - B}" stroke="var(--line)" stroke-width=".5" stroke-dasharray="2 3"/>`;
       g += `<line x1="${x}" x2="${x}" y1="${H4 - B}" y2="${H4 - B + 4}" stroke="var(--faint)" stroke-width=".8"/>${lines2(x, H4 - B + 16, t.l)}`;
     });
-    g += `<line x1="${L2}" x2="${W2 - R2}" y1="${H4 - B}" y2="${H4 - B}" stroke="var(--faint)" stroke-width="1"/>`;
+    g += `<line x1="${L3}" x2="${W3 - R2}" y1="${H4 - B}" y2="${H4 - B}" stroke="var(--faint)" stroke-width="1"/>`;
     (o.hlines || []).forEach((h) => {
       if (h.y < lo || h.y > hi) return;
-      g += `<line x1="${L2}" x2="${W2 - R2}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color || "var(--faint)"}" stroke-width="1.2" ${h.dash === false ? "" : 'stroke-dasharray="5 4"'}/>${h.l ? `<text x="${W2 - R2 - 3}" y="${(Y(h.y) - 4).toFixed(1)}" text-anchor="end" fill="${h.color || "var(--muted)"}" font-size="10">${h.l}</text>` : ""}`;
+      g += `<line x1="${L3}" x2="${W3 - R2}" y1="${Y(h.y).toFixed(1)}" y2="${Y(h.y).toFixed(1)}" stroke="${h.color || "var(--faint)"}" stroke-width="1.2" ${h.dash === false ? "" : 'stroke-dasharray="5 4"'}/>${h.l ? `<text x="${W3 - R2 - 3}" y="${(Y(h.y) - 4).toFixed(1)}" text-anchor="end" fill="${h.color || "var(--muted)"}" font-size="10">${h.l}</text>` : ""}`;
     });
     (o.vlines || []).forEach((v) => {
       const x = X(v.x).toFixed(1);
@@ -3073,7 +4293,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     S.forEach((s) => {
       const col = s.color || "var(--accent)";
       if (s.bar) {
-        const nb = s.xs.length, bw = s.bw || Math.max(2, (W2 - L2 - R2) / Math.max(1, nb) * 0.6);
+        const nb = s.xs.length, bw = s.bw || Math.max(2, (W3 - L3 - R2) / Math.max(1, nb) * 0.6);
         s.xs.forEach((x, i) => {
           const v = s.ys[i];
           if (!nz(v) || v <= 0) return;
@@ -3088,7 +4308,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         return;
       }
       if (s.range) {
-        const bw = s.bw || Math.max(6, (W2 - L2 - R2) / Math.max(1, s.xs.length) * 0.46);
+        const bw = s.bw || Math.max(6, (W3 - L3 - R2) / Math.max(1, s.xs.length) * 0.46);
         s.xs.forEach((x, i) => {
           const a2 = s.hi[i], b = s.lo[i];
           if (!nz(a2) || !nz(b)) return;
@@ -3147,7 +4367,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         const put = (i, up) => {
           if (i < 0) return;
           const x = X(s.xs[i]), y = Y(s.ys[i]);
-          g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${col}" stroke="#fff" stroke-width="1.6"/><text x="${Math.max(L2 + 10, Math.min(W2 - R2 - 10, x)).toFixed(1)}" y="${(y + (up ? -9 : 15)).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${yfmt(s.ys[i])}</text>`;
+          g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${col}" stroke="#fff" stroke-width="1.6"/><text x="${Math.max(L3 + 10, Math.min(W3 - R2 - 10, x)).toFixed(1)}" y="${(y + (up ? -9 : 15)).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${col}">${yfmt(s.ys[i])}</text>`;
         };
         put(mx, true);
         if (mn !== mx) put(mn, false);
@@ -3163,8 +4383,8 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (o.yTitle)
       g += `<text x="4" y="${T - 8}" text-anchor="start" font-size="10.5">${o.yTitle}</text>`;
     if (o.xTitle)
-      g += `<text x="${W2 - R2}" y="${H4 - 3}" text-anchor="end" font-size="10.5">${o.xTitle}</text>`;
-    return `<svg class="ch" viewBox="0 0 ${W2} ${H4}" role="img" aria-label="${esc(o.label || "نمودار")}"><g font-size="11" fill="var(--muted)" font-family="inherit">${g}</g></svg>`;
+      g += `<text x="${W3 - R2}" y="${H4 - 3}" text-anchor="end" font-size="10.5">${o.xTitle}</text>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="${esc(o.label || "نمودار")}"><g font-size="11" fill="var(--muted)" font-family="inherit">${g}</g></svg>`;
   }
   var legendHtml = (a) => `<div class="lg2">${a.map((x) => `<span><i style="background:${x.c};${x.dash ? "background:repeating-linear-gradient(90deg," + x.c + " 0 6px,transparent 6px 9px)" : ""}${x.box ? ";height:10px;border-radius:2px" : ""}"></i>${x.t}</span>`).join("")}</div>`;
 
@@ -3249,9 +4469,9 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     if (rest >= 0.05) h += `<span class="dim">ساعت‌های بسیار کم‌بارش • ${mm1(rest)} mm</span>`;
     return `<div class="rsum">${h}</div>`;
   }
-  function stripHtml(list) {
-    if (!list.length) return "";
-    return `<div class="strip"><button class="sa prev" aria-label="قبلی">›</button><div class="srow">` + list.map((x) => {
+  function stripHtml(list2) {
+    if (!list2.length) return "";
+    return `<div class="strip"><button class="sa prev" aria-label="قبلی">›</button><div class="srow">` + list2.map((x) => {
       const wet = x.mm >= 0.1;
       return `<div class="si${wet ? " wet" : ""}"><span class="st">${x.hr === 0 ? "<em>" + fWd.format(noonOf(x.date)).replace("‌", "") + "</em>" : hh2(x.hr)}</span>${icon2(hourIcon(x))}<b class="sv">${x.tp == null ? "—" : tmp(x.tp)}</b><span class="sr">${wet ? DROP + mm1(x.mm) : ""}</span></div>`;
     }).join("") + `</div><button class="sa next" aria-label="بعدی">‹</button></div>`;
@@ -3260,9 +4480,9 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   // src/js/ui/notes.js
   var NOTES_KEY = "cnotes";
   var notesGet = (city) => store.get(NOTES_KEY, {})[ckey(city)] || [];
-  function notesSet(city, list) {
+  function notesSet(city, list2) {
     const a = store.get(NOTES_KEY, {});
-    if (list.length) a[ckey(city)] = list;
+    if (list2.length) a[ckey(city)] = list2;
     else delete a[ckey(city)];
     store.set(NOTES_KEY, a);
   }
@@ -3272,11 +4492,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     <p class="muted" style="margin:0 0 8px">مشاهده‌ها و نکته‌های خودتان درباره‌ی هوای این شهر؛ مثلاً «بارش ساعت ۱۶ دیروز را ECMWF درست گفته بود». یادداشت‌ها روی همین دستگاه می‌مانند و در گزارش هم می‌آیند.</p>
     <textarea id="ntx" rows="3" class="ntx" placeholder="یادداشت تازه..." aria-label="یادداشت تازه"></textarea>
     <div class="mtools"><button class="btn primary" id="nadd">افزودن یادداشت</button><span class="muted" id="ncnt"></span></div><div id="nlist"></div>`;
-    const list = $("#nlist", el);
+    const list2 = $("#nlist", el);
     const draw = () => {
       const a = notesGet(city);
       $("#ncnt", el).textContent = a.length ? fa(a.length) + " یادداشت ثبت شده" : "";
-      list.innerHTML = a.length ? a.slice().sort((x, y) => y.t - x.t).map(
+      list2.innerHTML = a.length ? a.slice().sort((x, y) => y.t - x.t).map(
         (n) => `<div class="nt-card" data-id="${n.id}"><small>${whenTxt(n.t)}${n.e ? " • ویرایش‌شده" : ""}</small><p>${esc(n.text)}</p><div class="mtools"><button class="btn" data-a="e">ویرایش</button><button class="btn stop" data-a="d">حذف</button></div></div>`
       ).join("") : '<div class="msg">هنوز یادداشتی برای این شهر ننوشته‌اید.</div>';
     };
@@ -3297,7 +4517,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       ta.value = "";
       draw();
     };
-    list.onclick = (e) => {
+    list2.onclick = (e) => {
       const b = e.target.closest("[data-a]");
       if (!b) return;
       const card = b.closest(".nt-card"), id = card.dataset.id, a = notesGet(city), n = a.find((x) => x.id === id);
@@ -3562,14 +4782,14 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         const r = await fetch(
           "https://geocoding-api.open-meteo.com/v1/search?count=6&language=fa&format=json&name=" + encodeURIComponent(q)
         );
-        const list = (await r.json()).results || [];
-        ul.innerHTML = list.length ? list.map(
+        const list2 = (await r.json()).results || [];
+        ul.innerHTML = list2.length ? list2.map(
           (c, i) => `<li><button data-i="${i}">${esc(c.name)}${c.admin1 ? "، " + esc(c.admin1) : ""}${c.country ? " — " + esc(c.country) : ""}</button></li>`
         ).join("") : "<li><button disabled>شهری پیدا نشد</button></li>";
         ul.onclick = (ev) => {
           const b = ev.target.closest("[data-i]");
           if (!b) return;
-          const c = list[+b.dataset.i];
+          const c = list2[+b.dataset.i];
           pick({ name: c.name, lat: c.latitude, lon: c.longitude });
         };
       } catch (err) {
@@ -3621,7 +4841,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       period = +b.dataset.p;
       store.set("bperiod", period);
       chips();
-      if (data) show();
+      if (data) show2();
     };
     $("#bt").onclick = (e) => {
       const b = e.target.closest("[data-t]");
@@ -3629,16 +4849,16 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       thr = +b.dataset.t;
       store.set("bthr", thr);
       chips();
-      if (data) show();
+      if (data) show2();
     };
     const HM = MODELS.slice(1);
     setReporter(() => data ? rpBacktest({ city, period, thr, data, stats, HM }) : null);
     function stats(m) {
       const t = data.truth, f = data.fc[m[0]];
       if (!f) return null;
-      const from = Math.max(0, t.time.length - period);
+      const from2 = Math.max(0, t.time.length - period);
       const s = { n: 0, ex: 0, en: 0, bx: 0, hit: 0, miss: 0, fa: 0, sf: 0, st: 0 };
-      for (let i = from; i < t.time.length; i++) {
+      for (let i = from2; i < t.time.length; i++) {
         const ax = t.x[i], an = t.n[i], ar = t.r[i], fx = f.x[i], fn = f.n[i], fr = f.r[i];
         if (ax == null || an == null || fx == null || fn == null) continue;
         s.n++;
@@ -3656,7 +4876,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       }
       return s.n ? s : null;
     }
-    function show() {
+    function show2() {
       const rows = HM.map((m) => ({ m, s: stats(m) }));
       const ok = rows.filter((r) => r.s);
       if (!ok.length) {
@@ -3732,10 +4952,10 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
               const d = (await r.json()).daily, ix = {};
               d.time.forEach((t, i) => ix[t] = i);
               const g = (k) => d[k + "_" + m[0]] || d[k] || [];
-              const X = g("temperature_2m_max"), N = g("temperature_2m_min"), R2 = g("precipitation_sum");
+              const X = g("temperature_2m_max"), N2 = g("temperature_2m_min"), R2 = g("precipitation_sum");
               data.fc[m[0]] = {
                 x: td.time.map((t) => ix[t] == null ? null : X[ix[t]]),
-                n: td.time.map((t) => ix[t] == null ? null : N[ix[t]]),
+                n: td.time.map((t) => ix[t] == null ? null : N2[ix[t]]),
                 r: td.time.map((t) => ix[t] == null ? null : R2[ix[t]])
               };
             } catch (e) {
@@ -3748,7 +4968,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         );
         if (my !== btSeq) return;
         $("#bs").hidden = true;
-        show();
+        show2();
       } catch (err) {
         if (my !== btSeq) return;
         $("#bs").className = "msg err";
@@ -4584,7 +5804,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       metric = b.dataset.m;
       store.set("cmetric", metric);
       chips();
-      render();
+      render2();
     };
     $("#cl").onclick = (e) => {
       const b = e.target.closest("[data-l]");
@@ -4623,7 +5843,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     async function fetchMissing() {
       const need = sel.filter((s) => !cache[s]);
       if (!need.length) {
-        render();
+        render2();
         return;
       }
       if (!dates.length) {
@@ -4638,11 +5858,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       res.forEach((r, i) => {
         if (r.status === "rejected") cache[need[i]] = { err: true };
       });
-      render();
+      render2();
       saveSnap();
       evaluate();
     }
-    function render() {
+    function render2() {
       if (my !== cmpSeq || !$("#ct")) return;
       if (!dates.length) {
         $("#ct").innerHTML = '<div class="msg err">دریافت داده ناموفق بود. اینترنت را بررسی کنید.</div>';
@@ -4692,11 +5912,11 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       if (!dates.length) {
         return;
       }
-      const today = dates[0], tg = [];
+      const today2 = dates[0], tg = [];
       snaps.forEach(
         (sn) => sn.dates.forEach((d, i) => {
-          const L2 = dayDiff(d, sn.issue);
-          if (d < today && L2 >= 1) tg.push({ d, L: L2, i, sn });
+          const L3 = dayDiff(d, sn.issue);
+          if (d < today2 && L3 >= 1) tg.push({ d, L: L3, i, sn });
         })
       );
       if (!tg.length) {
@@ -4937,7 +6157,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
             else if (ST_FA[m.status]) $("#ps").textContent = ST_FA[m.status];
           }
         });
-        const add = (title, text, conf) => {
+        const add2 = (title, text, conf) => {
           const box = document.createElement("div");
           box.className = "res";
           box.innerHTML = `<h3>${esc(title)}</h3><textarea dir="auto"></textarea><div class="acts"><button class="btn" data-a="c">کپی</button><button class="btn" data-a="d">دانلود txt</button></div>`;
@@ -4984,12 +6204,12 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
               await page.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
               const { data } = await worker.recognize(cv);
               cv.width = cv.height = 0;
-              add(`${f.name} — صفحه ${fa(p)}`, data.text, data.confidence);
+              add2(`${f.name} — صفحه ${fa(p)}`, data.text, data.confidence);
               done++;
             }
           } else {
             const { data } = await worker.recognize(f);
-            add(f.name, data.text, data.confidence);
+            add2(f.name, data.text, data.confidence);
             done++;
           }
         }
@@ -5029,7 +6249,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     });
   }
   function splitParts(pages, limit) {
-    const parts = [];
+    const parts2 = [];
     let cur = null;
     pages.forEach((text, i) => {
       const chunks = [""];
@@ -5045,14 +6265,14 @@ ${c}
 `, t = tokens(block);
         if (!cur || cur.tokens + t > limit) {
           cur = { from: i + 1, to: i + 1, text: "", tokens: 0 };
-          parts.push(cur);
+          parts2.push(cur);
         }
         cur.text += block;
         cur.tokens += t;
         cur.to = i + 1;
       }
     });
-    return parts;
+    return parts2;
   }
 
   // src/js/docs/litetext.js
@@ -5124,29 +6344,29 @@ ${c}
           return;
         }
         if (strip) pages = stripRepeats(pages);
-        const parts = splitParts(pages, max2), base = f.name.replace(/\.[^.]+$/, "");
+        const parts2 = splitParts(pages, max2), base = f.name.replace(/\.[^.]+$/, "");
         const kb = (n) => fa(Math.max(1, Math.round(n / 1024)));
         const whole = max2 === Infinity;
-        const docs = parts.map(
+        const docs = parts2.map(
           (p, i) => whole ? `# ${base}
 
 ${p.text}` : `# ${base}
-بخش ${i + 1} از ${parts.length} | صفحه‌های ${p.from} تا ${p.to}
+بخش ${i + 1} از ${parts2.length} | صفحه‌های ${p.from} تا ${p.to}
 
 ${p.text}`
         );
-        status.textContent = `${whole ? "کل کتاب" : `${fa(parts.length)} بخش`}، حدود ${fa(tokens(docs.join("")))} توکن. حجم از ${kb(f.size)} به ${kb(new Blob(docs).size)} کیلوبایت رسید.`;
+        status.textContent = `${whole ? "کل کتاب" : `${fa(parts2.length)} بخش`}، حدود ${fa(tokens(docs.join("")))} توکن. حجم از ${kb(f.size)} به ${kb(new Blob(docs).size)} کیلوبایت رسید.`;
         if (empty.length)
           out.innerHTML = `<div class="msg err">${fa(empty.length)} صفحه تقریباً بدون متن است (احتمالاً عکس یا اسکن): ${esc(fa(empty.slice(0, 30).join("، ")))}${empty.length > 30 ? " و ..." : ""}</div>`;
-        const files = parts.map((p, i) => ({
+        const files = parts2.map((p, i) => ({
           text: docs[i],
           name: whole ? `${base}.md` : `${base}_${i + 1}.md`,
           title: whole ? `کل کتاب در یک فایل (حدود ${fa(p.tokens)} توکن)` : `بخش ${fa(i + 1)}: صفحه‌های ${fa(p.from)} تا ${fa(p.to)} (حدود ${fa(p.tokens)} توکن)`
         }));
-        if (parts.length > 1) {
+        if (parts2.length > 1) {
           const all = `# ${base}
 
-${parts.map((p) => p.text).join("")}`;
+${parts2.map((p) => p.text).join("")}`;
           files.unshift({
             text: all,
             name: `${base}.md`,
@@ -5318,8 +6538,8 @@ ${parts.map((p) => p.text).join("")}`;
     }
   ];
   var ALT_CSS = `<style>.alts{margin-top:26px}.alts h2{font-size:20px;margin:0 0 4px}.alts .lead{color:var(--muted);margin:0 0 12px}.alt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--card);margin:8px 0}.alt .ai{width:52px;height:52px;flex:none}.alt .ab{flex:1;min-width:0}.alt strong{display:block}.alt p{margin:2px 0;color:var(--muted);font-size:14px;line-height:1.7}.alt .pl{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 9px;color:var(--muted);margin-inline-end:6px}.alt .ar{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.alt .ar a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:2px 12px;color:var(--ink)}.alt .ar a.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}.altnote{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.8}.pkg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}.pkg code{direction:ltr;unicode-bidi:isolate;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:2px 10px}</style>`;
-  function altCards(list, pkg) {
-    return list.map((a) => {
+  function altCards(list2, pkg) {
+    return list2.map((a) => {
       const deep = pkg && a.deep ? `<a class="pri" target="_blank" rel="noopener noreferrer" href="${a.deep(pkg)}">این برنامه در ${a.n}</a>` : "";
       return `<div class="alt"><span class="ai">${ALT_ICON[a.k]}</span><div class="ab"><strong>${a.n}</strong><span class="pl">${a.p}</span><p>${a.d}</p><div class="ar">${deep}<a target="_blank" rel="noopener noreferrer" href="${a.u}">صفحه‌ی دانلود</a></div></div></div>`;
     }).join("");
@@ -5334,7 +6554,7 @@ ${parts.map((p) => p.text).join("")}`;
   <div id="apkList">${altCards(APP_SRCS)}</div>
   <p class="altnote">برنامه‌ی رایگان را از منبعی بگیرید که می‌شناسید و بعد از نصب مجوزها را ببینید. این صفحه فقط مسیر را نشان می‌دهد و خودش فایلی دانلود نمی‌کند. برنامه ممکن است در همه‌ی منبع‌ها نباشد. دور زدن پرداخت برنامه‌های پولی توصیه نمی‌شود.</p>
   <p><a class="btn" href="#home">بازگشت به ابزارها</a></p></section>`;
-    const inp = $("#apkIn"), box = $("#pkgBox"), list = $("#apkList");
+    const inp = $("#apkIn"), box = $("#pkgBox"), list2 = $("#apkList");
     inp.oninput = () => {
       const v = inp.value.trim();
       let p = "";
@@ -5345,7 +6565,7 @@ ${parts.map((p) => p.text).join("")}`;
         if (/^[a-zA-Z][\w]*(\.[a-zA-Z_][\w]*)+$/.test(v)) p = v;
       }
       if (!/^[a-zA-Z][\w]*(\.[a-zA-Z_][\w]*)+$/.test(p)) p = "";
-      list.innerHTML = altCards(APP_SRCS, p);
+      list2.innerHTML = altCards(APP_SRCS, p);
       if (p) {
         box.hidden = false;
         box.innerHTML = `<span>بسته:</span><code>${esc(p)}</code><button class="btn" type="button" id="cpk">کپی</button><a class="btn" target="_blank" rel="noopener noreferrer" href="https://play.google.com/store/apps/details?id=${encodeURIComponent(p)}">Google Play</a>`;
@@ -5401,7 +6621,7 @@ ${parts.map((p) => p.text).join("")}`;
   <form><label>لینک ویدئو<input dir="ltr" required type="url" placeholder="https://youtu.be/…"></label><img hidden alt="پیش‌نمایش ویدئو">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label>خروجی<select id="ytType"><option value="video">ویدئو MP4</option><option value="audio">صدا MP3</option><option value="fa">زیرنویس فارسی</option><option value="en">زیرنویس انگلیسی</option></select></label><label id="ytLimit">حداکثر کیفیت<select dir="ltr">${[2160, 1440, 1080, 720, 480, 360].map((n) => `<option value="${n}" ${n === 1080 ? "selected" : ""}>${n}p</option>`).join("")}</select></label></div>
   <button class="btn">↓ آماده‌سازی دانلود</button><small role="status"></small><a hidden download>ذخیره فایل</a></form><p><a class="btn" href="#home">بازگشت به ابزارها</a></p></section>`;
-    const f = $("#yt form"), input = f.querySelector("input"), img = f.querySelector("img"), kind = $("#ytType"), limit = $("#ytLimit"), msg = f.querySelector("small"), save2 = f.querySelector("a");
+    const f = $("#yt form"), input = f.querySelector("input"), img = f.querySelector("img"), kind2 = $("#ytType"), limit = $("#ytLimit"), msg = f.querySelector("small"), save3 = f.querySelector("a");
     const hint = "برای دانلود، Start.cmd را در ویندوز اجرا کنید. برای استفاده از گوشی در همان Wi-Fi، آن را با گزینه‌ی ‎--lan‎ اجرا کنید: Start.cmd --lan";
     let ready = false, id = "";
     msg.textContent = hint;
@@ -5416,7 +6636,7 @@ ${parts.map((p) => p.text).join("")}`;
     input.oninput = () => {
       id = "";
       img.hidden = true;
-      save2.hidden = true;
+      save3.hidden = true;
       try {
         const u = new URL(input.value.trim()), host = u.hostname.replace(/^(www|m|music)\./, ""), p = u.pathname.split("/");
         const v = host === "youtu.be" ? p[1] : host === "youtube.com" ? p[1] === "watch" ? u.searchParams.get("v") : ["shorts", "embed", "live"].includes(p[1]) ? p[2] : "" : "";
@@ -5428,11 +6648,11 @@ ${parts.map((p) => p.text).join("")}`;
       } catch {
       }
     };
-    kind.onchange = () => {
-      limit.style.display = kind.value === "video" ? "grid" : "none";
-      save2.hidden = true;
+    kind2.onchange = () => {
+      limit.style.display = kind2.value === "video" ? "grid" : "none";
+      save3.hidden = true;
     };
-    limit.onchange = () => save2.hidden = true;
+    limit.onchange = () => save3.hidden = true;
     f.onsubmit = async (e) => {
       e.preventDefault();
       input.oninput();
@@ -5451,13 +6671,13 @@ ${parts.map((p) => p.text).join("")}`;
         const r = await fetch("/api/download", {
           method: "POST",
           headers: { "X-AAI": "1" },
-          body: JSON.stringify({ id, kind: kind.value, q: limit.querySelector("select").value })
+          body: JSON.stringify({ id, kind: kind2.value, q: limit.querySelector("select").value })
         });
         if (!r.ok) throw Error();
         const path = await r.text();
         if (!/^\/file\/[a-f0-9]{32}$/.test(path)) throw Error();
-        save2.href = path;
-        save2.hidden = false;
+        save3.href = path;
+        save3.hidden = false;
         msg.textContent = "فایل آماده است. برای ذخیره روی دستگاه بزنید:";
       } catch {
         msg.textContent = "دانلود نشد. اتصال، موجود بودن خروجی و پیام پنجره موتور را بررسی کنید.";
@@ -5522,11 +6742,11 @@ ${parts.map((p) => p.text).join("")}`;
     const [overlay, , product] = LAYERS.find((l) => l[0] === layer) || LAYERS[0];
     const lats = points.map((p) => p.lat), lons = points.map((p) => p.lon);
     const mid = (a) => (Math.min(...a) + Math.max(...a)) / 2;
-    const span = Math.max(
+    const span2 = Math.max(
       Math.max(...lats) - Math.min(...lats),
       Math.max(...lons) - Math.min(...lons)
     );
-    const fit = span > 6 ? 5 : span > 3 ? 6 : span > 1.2 ? 7 : 8;
+    const fit = span2 > 6 ? 5 : span2 > 3 ? 6 : span2 > 1.2 ? 7 : 8;
     const centre = focus === "route" ? { lat: mid(lats), lon: mid(lons), zoom: fit } : { ...FPSO, zoom: 8 };
     const q = new URLSearchParams({
       lat: centre.lat.toFixed(4),
@@ -5559,10 +6779,10 @@ ${parts.map((p) => p.text).join("")}`;
     const box = $("#wy-b"), bar = $("#wy-c"), toggle = $("#wy-t"), views = $("#wy-f"), move = $("#wy-m");
     let layer = store.get("windyLayer", "wind"), open = store.get("windyOpen", true);
     let focus = "fpso", free = false;
-    const paint = () => {
+    const paint2 = () => {
       if (!box.isConnected) {
-        window.removeEventListener("online", paint);
-        window.removeEventListener("offline", paint);
+        window.removeEventListener("online", paint2);
+        window.removeEventListener("offline", paint2);
         return;
       }
       toggle.textContent = open ? "بستن نقشه" : "نمایش نقشه‌ی Windy";
@@ -5603,7 +6823,7 @@ ${parts.map((p) => p.text).join("")}`;
         layer = b.dataset.w;
         store.set("windyLayer", layer);
       }
-      paint();
+      paint2();
     };
     views.onclick = (e) => {
       const b = e.target.closest("button");
@@ -5614,12 +6834,12 @@ ${parts.map((p) => p.text).join("")}`;
         free = false;
       }
       if (focus === "fpso" && !free) box.querySelector("iframe")?.removeAttribute("src");
-      paint();
+      paint2();
     };
-    window.addEventListener("online", paint);
-    window.addEventListener("offline", paint);
-    paint();
-    return paint;
+    window.addEventListener("online", paint2);
+    window.addEventListener("offline", paint2);
+    paint2();
+    return paint2;
   }
 
   // src/js/marine/gpx.js
@@ -5666,20 +6886,20 @@ ${parts.map((p) => p.text).join("")}`;
   function parseRouteGpx(text, fileName) {
     const d = new DOMParser().parseFromString(text, "application/xml");
     if (d.querySelector("parsererror")) throw new Error("فایل GPX معتبر نیست");
-    const read = (sel) => [...d.querySelectorAll(sel)].map((n) => ({
+    const read2 = (sel) => [...d.querySelectorAll(sel)].map((n) => ({
       n: clean((n.querySelector(":scope > name") || {}).textContent),
       lat: parseFloat(n.getAttribute("lat")),
       lon: parseFloat(n.getAttribute("lon"))
     })).filter((p) => Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180);
     const rte = d.querySelector("rte");
-    let pts = rte ? read("rte:first-of-type > rtept") : [], kind = "rte";
+    let pts = rte ? read2("rte:first-of-type > rtept") : [], kind2 = "rte";
     if (pts.length < 2) {
-      pts = read("trkpt");
-      kind = "trk";
+      pts = read2("trkpt");
+      kind2 = "trk";
     }
     if (pts.length < 2) {
-      pts = read("wpt");
-      kind = "wpt";
+      pts = read2("wpt");
+      kind2 = "wpt";
     }
     if (pts.length < 2) throw new Error("مسیری با دست‌کم دو نقطه در فایل پیدا نشد");
     const total = pts.length, cut = total > MAX_POINTS;
@@ -5692,7 +6912,7 @@ ${parts.map((p) => p.text).join("")}`;
     return {
       name: clean(own) || clean(String(fileName || "").replace(/\.gpx$/i, "")) || "مسیر واردشده",
       pts,
-      kind,
+      kind: kind2,
       total,
       cut
     };
@@ -5815,7 +7035,7 @@ ${parts.map((p) => p.text).join("")}`;
   // src/js/report/visuals.js
   var level = (v, l) => v == null ? -1 : v >= l[1] ? 2 : v >= l[0] ? 1 : 0;
   var color = (lv) => lv < 0 ? "#80868b" : LVC[lv];
-  var txt = (x, y, s, size, o) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" direction="rtl" ${o || 'fill="#1f2328"'}>${s}</text>`;
+  var txt = (x, y, s, size2, o) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size2}" direction="rtl" ${o || 'fill="#1f2328"'}>${s}</text>`;
   function dial(cx, cy, r, value, lim) {
     const top = Math.max(lim[1] * 1.4, (value || 0) * 1.1);
     const pt = (v, rad4) => {
@@ -5829,9 +7049,9 @@ ${parts.map((p) => p.text).join("")}`;
     return g;
   }
   function gaugesSvg(items) {
-    const W2 = 700, w = W2 / items.length;
+    const W3 = 700, w = W3 / items.length;
     const g = items.map((it, i) => {
-      const cx = W2 - w * (i + 0.5), lv = level(it.v, it.lim);
+      const cx = W3 - w * (i + 0.5), lv = level(it.v, it.lim);
       return dial(cx, 92, 68, it.v, it.lim) + txt(
         cx,
         122,
@@ -5840,7 +7060,7 @@ ${parts.map((p) => p.text).join("")}`;
         `font-weight="800" fill="${color(lv)}"`
       ) + txt(cx, 140, it.label, 12) + txt(cx, 156, "حد توقف " + fa(it.lim[1]) + " " + it.unit, 10.5, 'fill="#59636e"');
     }).join("");
-    return `<svg class="ch" viewBox="0 0 ${W2} 164" role="img" aria-label="بیشینه‌ها نسبت به حدود مجاز" direction="ltr">${g}</svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} 164" role="img" aria-label="بیشینه‌ها نسبت به حدود مجاز" direction="ltr">${g}</svg>`;
   }
   function water(x, y, w, h, hs, fill) {
     const amp = Math.min(14, (hs || 0) * 5), mid = y + h * 0.45, step = w / 4;
@@ -5849,16 +7069,16 @@ ${parts.map((p) => p.text).join("")}`;
       d += ` Q${x + step * (i + 0.5)} ${mid + (i % 2 ? amp : -amp) * 2} ${x + step * (i + 1)} ${mid}`;
     return `<path d="${d} L${x + w} ${y + h} L${x} ${y + h} Z" fill="${fill}" opacity=".28"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="2.2"/>`;
   }
-  var arrow = (x, y, from, c) => from == null ? "" : `<g transform="translate(${x} ${y}) rotate(${(from + 180) % 360})"><path d="M0 -15 L9 2 L3 2 L3 15 L-3 15 L-3 2 L-9 2 Z" fill="${c}"/></g>`;
+  var arrow = (x, y, from2, c) => from2 == null ? "" : `<g transform="translate(${x} ${y}) rotate(${(from2 + 180) % 360})"><path d="M0 -15 L9 2 L3 2 L3 15 L-3 15 L-3 2 L-9 2 Z" fill="${c}"/></g>`;
   function storyboardSvg(items) {
-    const W2 = 700, n = Math.max(items.length, 4), w = W2 / n, H4 = 216;
+    const W3 = 700, n = Math.max(items.length, 4), w = W3 / n, H4 = 216;
     const g = items.map((it, i) => {
-      const x = W2 - w * (i + 1) + 3, cw = w - 6, cx = x + cw / 2, c = color(it.lv);
+      const x = W3 - w * (i + 1) + 3, cw = w - 6, cx = x + cw / 2, c = color(it.lv);
       return `<rect x="${x}" y="1" width="${cw}" height="${H4 - 2}" rx="10" fill="#f6f8fa" stroke="#d0d7de"/><rect x="${x}" y="1" width="${cw}" height="7" rx="3" fill="${c}"/>` + txt(cx, 27, fHM.format(it.t), 15, 'font-weight="800" fill="#1f2328"') + txt(cx, 43, it.title, 10.5, 'fill="#59636e"') + arrow(cx, 68, it.ad, c) + txt(cx, 97, m0(it.ws) + " گره " + dir8(it.ad), 11.5, 'font-weight="700" fill="#1f2328"') + txt(cx, 112, "تندباد " + m0(it.gu), 10.5, 'fill="#59636e"') + water(x + 1, 118, cw - 2, 58, it.hs, c) + txt(cx, 192, m1(it.hs) + " متر", 14, `font-weight="800" fill="${c}"`) + txt(cx, 207, it.note || "", 10, 'fill="#59636e"');
     }).join("");
-    return `<svg class="ch" viewBox="0 0 ${W2} ${H4}" role="img" aria-label="شرایط در مراحل سفر" direction="ltr">${g}</svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="شرایط در مراحل سفر" direction="ltr">${g}</svg>`;
   }
-  var spread = (list, n) => list.length <= n ? list : Array.from({ length: n }, (_, i) => list[Math.round(i * (list.length - 1) / (n - 1))]);
+  var spread = (list2, n) => list2.length <= n ? list2 : Array.from({ length: n }, (_, i) => list2[Math.round(i * (list2.length - 1) / (n - 1))]);
 
   // src/js/report/planner.js
   var TONE = ["ok", "warn", "bad"];
@@ -5914,25 +7134,25 @@ ${parts.map((p) => p.text).join("")}`;
     ];
   }
   function gridSvg(days) {
-    const W2 = 700, L2 = 86, cw = (W2 - L2) / 24, rh = 18;
+    const W3 = 700, L3 = 86, cw = (W3 - L3) / 24, rh = 18;
     let g = "";
     days.forEach((d, i) => {
       const y = i * (rh + 3);
-      g += `<text x="${L2 - 8}" y="${y + 13}" text-anchor="middle" transform="translate(-34 0)" font-size="11" fill="#59636e" direction="rtl">${dayShort(new Date(d.k))}</text>`;
+      g += `<text x="${L3 - 8}" y="${y + 13}" text-anchor="middle" transform="translate(-34 0)" font-size="11" fill="#59636e" direction="rtl">${dayShort(new Date(d.k))}</text>`;
       d.all.forEach((x) => {
-        g += `<rect x="${(L2 + new Date(x.t).getHours() * cw).toFixed(1)}" y="${y}" width="${(cw - 1.5).toFixed(1)}" height="${rh}" rx="2" fill="${x.miss ? "#bdc1c6" : LVC[x.lv]}"/>`;
+        g += `<rect x="${(L3 + new Date(x.t).getHours() * cw).toFixed(1)}" y="${y}" width="${(cw - 1.5).toFixed(1)}" height="${rh}" rx="2" fill="${x.miss ? "#bdc1c6" : LVC[x.lv]}"/>`;
       });
     });
     const base = days.length * (rh + 3) + 11;
     [0, 6, 12, 18].forEach((h) => {
-      g += `<text x="${L2 + h * cw + cw / 2}" y="${base}" text-anchor="middle" font-size="10" fill="#59636e">${fa(h)}</text>`;
+      g += `<text x="${L3 + h * cw + cw / 2}" y="${base}" text-anchor="middle" font-size="10" fill="#59636e">${fa(h)}</text>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W2} ${base + 4}" direction="ltr" role="img" aria-label="نمای ساعتی">${g}</svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${base + 4}" direction="ltr" role="img" aria-label="نمای ساعتی">${g}</svg>`;
   }
   function rpPlanner(plan) {
-    const { res, pts, lim, speed, hrs, total, from, to, at, hourNote } = plan;
+    const { res, pts, lim, speed, hrs, total, from: from2, to, at, hourNote } = plan;
     if (!res.best) return null;
-    const a = pts[0], z = pts[pts.length - 1], range = `${dayName(new Date(from))} تا ${dayName(new Date(to))}`;
+    const a = pts[0], z = pts[pts.length - 1], range = `${dayName(new Date(from2))} تا ${dayName(new Date(to))}`;
     const B = [];
     B.push({
       type: "callout",
@@ -6449,7 +7669,7 @@ body.rpt-open{overflow:hidden}
   function plannerPanel() {
     const t0 = /* @__PURE__ */ new Date();
     t0.setHours(12, 0, 0, 0);
-    const opts = (sel) => Array.from({ length: AHEAD }, (_, i) => {
+    const opts2 = (sel) => Array.from({ length: AHEAD }, (_, i) => {
       const d = new Date(t0);
       d.setDate(d.getDate() + i);
       return `<option value="${i}"${i === sel ? " selected" : ""}>${dayName(d)}</option>`;
@@ -6460,7 +7680,7 @@ body.rpt-open{overflow:hidden}
     <p class="muted">بازه‌ی روزها را انتخاب کنید؛ تمام ساعت‌های حرکت با سرعت و حدود مجاز همین صفحه ارزیابی و رتبه‌بندی می‌شوند.</p>
     <div class="row mtools2"><label class="mf">مبدأ<select id="porigin"><option value="-1">مبدأ مسیر فعلی</option>${places(-1)}</select></label><label class="mf">مقصد<select id="pdest">${places(0)}</select></label></div>
     <div class="chips" id="pdir"><button class="chip" data-v="go" aria-pressed="true">رفت به مقصد</button><button class="chip" data-v="back" aria-pressed="false">برگشت از مقصد</button></div>
-    <div class="row mtools2"><label class="mf">از روز<select id="pfrom">${opts(0)}</select></label><label class="mf">تا روز<select id="pto">${opts(4)}</select></label></div>
+    <div class="row mtools2"><label class="mf">از روز<select id="pfrom">${opts2(0)}</select></label><label class="mf">تا روز<select id="pto">${opts2(4)}</select></label></div>
     <div class="chips" id="phr">${Object.entries(HOURS).map(
       ([k, v], i) => `<button class="chip" data-v="${k}" aria-pressed="${!i}">${v[2]}</button>`
     ).join("")}</div>
@@ -6471,10 +7691,10 @@ body.rpt-open{overflow:hidden}
   function bindPlanner({ S, open }) {
     let PLAN = null, seq = 0;
     const opt = { dir: "go", hr: "all" };
-    const list = allPlaces();
+    const list2 = allPlaces();
     const ends = () => ({
-      dest: list[+$("#pdest").value] || list[0],
-      origin: list[+$("#porigin").value]
+      dest: list2[+$("#pdest").value] || list2[0],
+      origin: list2[+$("#porigin").value]
     });
     const route2 = () => {
       const { dest, origin } = ends();
@@ -6525,7 +7745,7 @@ body.rpt-open{overflow:hidden}
         "غربالگری بر اساس پیش‌بینی مدل (Open-Meteo)؛ جایگزین پیش‌بینی رسمی و دستور ناخدا نیست."
       ].filter(Boolean).join("\n");
     }
-    function render() {
+    function render2() {
       const { res, pts, total, speed, hrs } = PLAN, box = $("#plr");
       const head = `<p class="pline"><b><bdi>${esc(pts[0].n)}</bdi> ← <bdi>${esc(pts[pts.length - 1].n)}</bdi></b> • ${fa(total.toFixed(1))} مایل • ${fa(speed)} گره • حدود ${fa(Math.round(hrs * 10) / 10)} ساعت</p>`;
       if (!res.best) {
@@ -6579,7 +7799,7 @@ body.rpt-open{overflow:hidden}
         d.setDate(d.getDate() + i);
         return d.getTime();
       };
-      const from = at(+$("#pfrom").value), to = at(+$("#pto").value), [h0, h1] = HOURS[opt.hr], key2 = keyOf(pts);
+      const from2 = at(+$("#pfrom").value), to = at(+$("#pto").value), [h0, h1] = HOURS[opt.hr], key2 = keyOf(pts);
       if (samePlace(pts[0], pts[pts.length - 1])) {
         PLAN = null;
         box.innerHTML = '<div class="msg" style="margin-top:12px">مبدأ و مقصد یکی است.</div>';
@@ -6593,7 +7813,7 @@ body.rpt-open{overflow:hidden}
         if (my !== seq || !box.isConnected) return;
         const hrs = G.total / speed;
         const res = planDepartures({
-          times: hoursIn(from, to, h0, h1),
+          times: hoursIn(from2, to, h0, h1),
           evaluate: (t) => evalRoute(G, speed, t, lim),
           lim,
           hours: hrs,
@@ -6603,7 +7823,7 @@ body.rpt-open{overflow:hidden}
           key: key2,
           pts,
           lim,
-          from,
+          from: from2,
           to,
           speed,
           hrs,
@@ -6612,7 +7832,7 @@ body.rpt-open{overflow:hidden}
           hourNote: HOURS[opt.hr][2],
           at: G.at
         };
-        render();
+        render2();
       } catch (err) {
         if (my === seq && box.isConnected)
           box.innerHTML = `<div class="msg err" style="margin-top:12px">دریافت پیش‌بینی ناموفق بود (${esc(err.message)}). اتصال اینترنت را بررسی و دوباره تلاش کنید.</div>`;
@@ -6624,7 +7844,7 @@ body.rpt-open{overflow:hidden}
     if (intent) {
       store.set("pintent", null);
       if (Date.now() - intent.at < 6e4) {
-        const at = (q) => list.findIndex((p) => samePlace(p, q));
+        const at = (q) => list2.findIndex((p) => samePlace(p, q));
         if (at(intent.dest) >= 0) $("#pdest").value = at(intent.dest);
         if (at(intent.origin) >= 0) $("#porigin").value = at(intent.origin);
         setTimeout(() => {
@@ -7058,7 +8278,7 @@ body.rpt-open{overflow:hidden}
   }
   async function winFetch(p, wm, wd, needCu) {
     const key2 = p.lat.toFixed(3) + "," + p.lon.toFixed(3) + "|" + wm + "|" + wd;
-    let D = wcache[key2];
+    let D2 = wcache[key2];
     const q = (o, mod) => new URLSearchParams({
       latitude: p.lat.toFixed(4),
       longitude: p.lon.toFixed(4),
@@ -7067,7 +8287,7 @@ body.rpt-open{overflow:hidden}
       ...o,
       ...mod && mod !== "best_match" ? { models: mod } : {}
     });
-    if (!D || Date.now() - D.at > 20 * 6e4) {
+    if (!D2 || Date.now() - D2.at > 20 * 6e4) {
       const get = async (url, mod, o) => {
         try {
           return { j: await fetch(url + q(o, mod)).then(mOk), mod };
@@ -7086,21 +8306,21 @@ body.rpt-open{overflow:hidden}
       ]);
       nrm([m.j], m.mod);
       nrm([w.j], w.mod);
-      D = wcache[key2] = { at: Date.now(), m: m.j, w: w.j, fbm: m.fb, fbw: w.fb, c: null, ct: false };
+      D2 = wcache[key2] = { at: Date.now(), m: m.j, w: w.j, fbm: m.fb, fbw: w.fb, c: null, ct: false };
     }
-    if (needCu && !D.ct) {
-      D.ct = true;
+    if (needCu && !D2.ct) {
+      D2.ct = true;
       try {
-        D.c = await fetch(MURL + q({ hourly: "ocean_current_velocity" })).then(mOk);
+        D2.c = await fetch(MURL + q({ hourly: "ocean_current_velocity" })).then(mOk);
       } catch (e) {
-        D.c = null;
+        D2.c = null;
       }
     }
-    return D;
+    return D2;
   }
-  function winRecs(D) {
-    const mh = D.m.hourly, mt = mh.time, vh = D.w.hourly, wi = new Map(vh.time.map((t, i) => [t, i]));
-    const ci = D.c ? new Map(D.c.hourly.time.map((t, i) => [t, i])) : null, ch = D.c && D.c.hourly.ocean_current_velocity;
+  function winRecs(D2) {
+    const mh = D2.m.hourly, mt = mh.time, vh = D2.w.hourly, wi = new Map(vh.time.map((t, i) => [t, i]));
+    const ci = D2.c ? new Map(D2.c.hourly.time.map((t, i) => [t, i])) : null, ch = D2.c && D2.c.hourly.ocean_current_velocity;
     const now0 = Math.floor(Date.now() / 36e5) * 36e5, out = [];
     const g = (a, k) => a && k != null && a[k] != null ? a[k] : null;
     for (let i = 0; i < mt.length && out.length < 168; i++) {
@@ -7219,15 +8439,15 @@ body.rpt-open{overflow:hidden}
   }
   var arrowAt = (x, y, ang, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})"><path d="M-4.5 -4.5 L3 0 L-4.5 4.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M-4.5 -4.5 L3 0 L-4.5 4.5" fill="none" stroke="${c || "#202124"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   function routeMapSvg(P2, rows, labf, etaTxt) {
-    const W2 = 704, H4 = Math.round(Math.min(520, Math.max(300, W2 * 0.62)));
+    const W3 = 704, H4 = Math.round(Math.min(520, Math.max(300, W3 * 0.62)));
     const all = P2.map((p) => [p.lat, p.lon]).concat(rows.map((r) => [r.lat, r.lon]));
-    const B = mapBase(all, W2, H4, { minM: 3e3, pad: { l: 56, r: 20, t: 18, b: 34 } });
+    const B = mapBase(all, W3, H4, { minM: 3e3, pad: { l: 56, r: 20, t: 18, b: 34 } });
     let g = B.bg, layer = "";
     const bb = {
       la0: B.inv(0, H4 - B.pad.b).lat,
       la1: B.inv(0, B.pad.t).lat,
       lo0: B.inv(B.pad.l, 0).lon,
-      lo1: B.inv(W2 - B.pad.r, 0).lon
+      lo1: B.inv(W3 - B.pad.r, 0).lon
     };
     const refs = MPORTS.map((p) => ({ n: p[0], lat: p[1], lon: p[2] })).concat(getFavs()).filter(
       (p) => p.lat >= bb.la0 && p.lat <= bb.la1 && p.lon >= bb.lo0 && p.lon <= bb.lo1 && !P2.some((q) => Math.hypot(B.X(q.lon) - B.X(p.lon), B.Y(q.lat) - B.Y(p.lat)) < 14)
@@ -7254,16 +8474,16 @@ body.rpt-open{overflow:hidden}
         layer += `<circle cx="${B.X(r.lon).toFixed(1)}" cy="${B.Y(r.lat).toFixed(1)}" r="2.8" fill="${col(r.lv)}" stroke="#fff" stroke-width="1"/>`;
     });
     P2.forEach((p, i) => {
-      const r = rows.find((x2) => x2.wp === i), x = B.X(p.lon), y = B.Y(p.lat), right = x < W2 * 0.62, tx = right ? x + 16 : x - 16, an = right ? "start" : "end";
+      const r = rows.find((x2) => x2.wp === i), x = B.X(p.lon), y = B.Y(p.lat), right = x < W3 * 0.62, tx = right ? x + 16 : x - 16, an = right ? "start" : "end";
       layer += `<g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="${col(r ? r.lv : -1)}" stroke="#fff" stroke-width="2.2"/><text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff" font-family="inherit">${labf(i)}</text>
       <text x="${tx.toFixed(1)}" y="${(y - 1).toFixed(1)}" text-anchor="${an}" font-size="11" font-weight="700" fill="var(--ink)" font-family="inherit" stroke="var(--mapbg,#f1f6fb)" stroke-width="3.5" paint-order="stroke">${esc(p.n)}</text>
       ${etaTxt[i] ? `<text x="${tx.toFixed(1)}" y="${(y + 11).toFixed(1)}" text-anchor="${an}" font-size="9.5" fill="var(--muted)" font-family="inherit" stroke="var(--mapbg,#f1f6fb)" stroke-width="3" paint-order="stroke">${etaTxt[i]}</text>` : ""}</g>`;
     });
     g += `<g ${B.clip}>${layer}</g>${B.frame}${mapExtras(B, "nm")}`;
-    return `<svg class="trmap" viewBox="0 0 ${W2} ${H4}" role="img" aria-label="نقشه‌ی مسیر دریایی">${g}</svg>`;
+    return `<svg class="trmap" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="نقشه‌ی مسیر دریایی">${g}</svg>`;
   }
   function levelStrip(rows, total, wps) {
-    const W2 = 704, H4 = 70, L2 = 14, R2 = 14, x = (n) => L2 + (W2 - L2 - R2) * (total ? n / total : 0);
+    const W3 = 704, H4 = 70, L3 = 14, R2 = 14, x = (n) => L3 + (W3 - L3 - R2) * (total ? n / total : 0);
     let g = "";
     for (let i = 1; i < rows.length; i++) {
       const a = rows[i - 1], b = rows[i], lv = Math.max(a.lv, b.lv);
@@ -7272,20 +8492,20 @@ body.rpt-open{overflow:hidden}
     wps.forEach((w) => {
       g += `<line x1="${x(w.nm).toFixed(1)}" x2="${x(w.nm).toFixed(1)}" y1="20" y2="52" stroke="#202124" stroke-width="1.4"/><text x="${x(w.nm).toFixed(1)}" y="14" text-anchor="middle" font-weight="700" font-size="11" fill="#202124">${w.l}</text><text x="${x(w.nm).toFixed(1)}" y="64" text-anchor="middle" font-size="10">${fa(Math.round(w.nm))}</text>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W2} ${H4}" role="img" aria-label="نوار وضعیت طول مسیر"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="نوار وضعیت طول مسیر"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
   }
   function winStripSvg(wins, start) {
-    const W2 = 704, H4 = 88, L2 = 8, R2 = 8, n = wins.length, cw = (W2 - L2 - R2) / n;
+    const W3 = 704, H4 = 88, L3 = 8, R2 = 8, n = wins.length, cw = (W3 - L3 - R2) / n;
     let g = "";
     wins.forEach((w, i) => {
-      const d = new Date(w.t), x = L2 + i * cw, sel = Math.abs(w.t - start) < 1.5 * 36e5;
+      const d = new Date(w.t), x = L3 + i * cw, sel = Math.abs(w.t - start) < 1.5 * 36e5;
       g += `<rect x="${x.toFixed(1)}" y="30" width="${(cw - 1.5).toFixed(1)}" height="34" rx="3" fill="${w.lv < 0 ? "#bdc1c6" : LVC[w.lv]}" ${sel ? 'stroke="#202124" stroke-width="2.4"' : ""}/>`;
       if (i % 2 === 0)
         g += `<text x="${(x + cw / 2).toFixed(1)}" y="78" text-anchor="middle" font-size="10">${fa(p2(d.getHours()))}</text>`;
       if (d.getHours() < 3 || i === 0)
         g += `<text x="${x.toFixed(1)}" y="20" text-anchor="start" font-size="10.5" font-weight="700" fill="var(--ink)">${new Intl.DateTimeFormat("fa-IR", { weekday: "short", day: "numeric", month: "short" }).format(w.t)}</text><line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="24" y2="68" stroke="var(--faint)" stroke-width=".6" stroke-dasharray="2 2"/>`;
     });
-    return `<svg class="ch" viewBox="0 0 ${W2} ${H4}" role="img" aria-label="زمان‌های حرکت"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
+    return `<svg class="ch" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="زمان‌های حرکت"><g font-family="inherit" fill="var(--muted)">${g}</g></svg>`;
   }
 
   // src/js/report/marine.js
@@ -7320,7 +8540,7 @@ body.rpt-open{overflow:hidden}
     const B = [];
     const VERDICT = ["داخل حدود مجاز", "نزدیک به حد — با احتیاط", "خارج از حدود مجاز"];
     const verdict = status < 0 ? "داده‌ی ناقص — ارزیابی قطعی نیست" : VERDICT[status];
-    const from = P2[0], to = P2[P2.length - 1];
+    const from2 = P2[0], to = P2[P2.length - 1];
     const legOf = (r) => {
       let i = 0;
       rows.forEach((x) => {
@@ -7735,7 +8955,7 @@ body.rpt-open{overflow:hidden}
     }
     const pos = (p) => p.lat.toFixed(4) + ", " + p.lon.toFixed(4);
     const tx = [
-      `AAI Marine — برنامه‌ی سفر ${from.n} ← ${to.n}`,
+      `AAI Marine — برنامه‌ی سفر ${from2.n} ← ${to.n}`,
       `نتیجه: ${verdict}`,
       `ETD: ${shortWhen(start)}`,
       `ETA: ${shortWhen(eta)}`,
@@ -7743,7 +8963,7 @@ body.rpt-open{overflow:hidden}
       `بیشینه: موج ${m1(ev.maxHs && ev.maxHs.hs)} m • باد ${m0(ev.maxWs && ev.maxWs.ws)} kn • تندباد ${m0(ev.maxGu && ev.maxGu.gu)} kn`,
       `حد توقف: موج ${fa(lim.hs[1])} m • باد ${fa(lim.ws[1])} kn • تندباد ${fa(lim.gu[1])} kn`,
       plan && plan.res.best ? `بهترین حرکت در بازه: ${shortWhen(plan.res.best.t)} (${LVN[plan.res.best.lv]})` : "",
-      `مبدأ: ${pos(from)}`,
+      `مبدأ: ${pos(from2)}`,
       `مقصد: ${pos(to)}`,
       `پیش‌بینی دریافت‌شده: ${shortWhen(G.at)} (Open-Meteo)`,
       "غربالگری بر اساس مدل؛ تصمیم حرکت با ناخدا و پیش‌بینی رسمی دریایی است."
@@ -8441,7 +9661,7 @@ Mindset</textarea>
     <label class="label" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="caps" style="width:auto"> انگلیسی با حروف بزرگ</label>
     <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="dl">ذخیره تصویر (PNG)</button><button class="btn" id="shuffle">طرح تصادفی جدید</button></p>
     <div class="label" id="msg"></div>`;
-    const g = (id) => document.getElementById(id), cv = g("c"), ctx = cv.getContext("2d"), W2 = 1080, H4 = 1350, M = 60;
+    const g = (id) => document.getElementById(id), cv = g("c"), ctx = cv.getContext("2d"), W3 = 1080, H4 = 1350, M = 60;
     const PAL = {
       sunset: ["#ff4d2e", "#ff8a2a", "#ffc233", "#c2185b"],
       ocean: ["#0077b6", "#00b4d8", "#90e0ef", "#023e8a"],
@@ -8526,34 +9746,34 @@ Mindset</textarea>
       ctx.fillStyle = col;
       ctx.beginPath();
       ctx.moveTo(0, top ? 0 : H4);
-      for (let x = 0; x <= W2; x += 10) ctx.lineTo(x, base + amp * Math.sin(x * fr + ph));
-      ctx.lineTo(W2, top ? 0 : H4);
+      for (let x = 0; x <= W3; x += 10) ctx.lineTo(x, base + amp * Math.sin(x * fr + ph));
+      ctx.lineTo(W3, top ? 0 : H4);
       ctx.closePath();
       ctx.fill();
       ctx.globalAlpha = 1;
     }
-    function motif(kind, p, r, yB, withLine) {
+    function motif(kind2, p, r, yB, withLine) {
       const bands = [
         [-30, 170],
         [1255, H4 + 30]
       ];
-      if (kind === "bubbles")
+      if (kind2 === "bubbles")
         bands.forEach((b) => {
           for (let i = 0; i < 15; i++)
-            bubble(r() * W2, b[0] + r() * (b[1] - b[0]), 14 + r() * r() * 55, p[i % 4]);
+            bubble(r() * W3, b[0] + r() * (b[1] - b[0]), 14 + r() * r() * 55, p[i % 4]);
         });
-      if (kind === "flowers")
+      if (kind2 === "flowers")
         bands.forEach((b) => {
           for (let i = 0; i < 8; i++)
             flower(
-              40 + r() * (W2 - 80),
+              40 + r() * (W3 - 80),
               b[0] + r() * (b[1] - b[0]),
               28 + r() * 40,
               p[i % 3],
               p[(i + 1) % 4] === "#e10600" ? p[0] : p[3]
             );
         });
-      if (kind === "waves")
+      if (kind2 === "waves")
         [
           [1, 0],
           [0, 0]
@@ -8563,10 +9783,10 @@ Mindset</textarea>
             wave2(t, p[k], base, 26, 6e-3 + k * 2e-3, r() * 6, 0.55);
           }
         });
-      if (kind === "confetti")
+      if (kind2 === "confetti")
         bands.forEach((b) => {
           for (let i = 0; i < 26; i++) {
-            const x = r() * W2, y = b[0] + r() * (b[1] - b[0]), s = 8 + r() * 14;
+            const x = r() * W3, y = b[0] + r() * (b[1] - b[0]), s = 8 + r() * 14;
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(r() * 6);
@@ -8580,9 +9800,9 @@ Mindset</textarea>
             ctx.restore();
           }
         });
-      if (kind === "lines") {
+      if (kind2 === "lines") {
         ctx.fillStyle = p[0];
-        if (!g("head").value.trim()) ctx.fillRect(M, 110, W2 - 2 * M, 8);
+        if (!g("head").value.trim()) ctx.fillRect(M, 110, W3 - 2 * M, 8);
         if (withLine !== null) ctx.fillRect(M, yB, withLine, 8);
       }
     }
@@ -8606,34 +9826,34 @@ Mindset</textarea>
       return w + sp * (t.length - 1);
     }
     function draw() {
-      const [bg, fg] = BG[g("theme").value], p = PAL[g("pal").value], kind = g("motif").value, lay = g("layout").value;
+      const [bg, fg] = BG[g("theme").value], p = PAL[g("pal").value], kind2 = g("motif").value, lay = g("layout").value;
       const [faFam, faW] = g("ffa").value.split(":"), enFam = g("fen").value, yB = 1215;
       ctx.globalAlpha = 1;
       if (bg.startsWith("g:")) {
-        const [a, b2] = bg.slice(2).split(","), gd = ctx.createLinearGradient(0, 0, W2, H4);
+        const [a, b2] = bg.slice(2).split(","), gd = ctx.createLinearGradient(0, 0, W3, H4);
         gd.addColorStop(0, a);
         gd.addColorStop(1, b2);
         ctx.fillStyle = gd;
       } else ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W2, H4);
+      ctx.fillRect(0, 0, W3, H4);
       ctx.shadowColor = "transparent";
       const r = rng(seed * 977 + 13);
-      const h = g("handle").value.trim(), lineMode = kind === "lines" && lay === "classic";
+      const h = g("handle").value.trim(), lineMode = kind2 === "lines" && lay === "classic";
       ctx.direction = "ltr";
       ctx.textBaseline = "alphabetic";
       ctx.font = "700 46px Vazirmatn, sans-serif";
       const hw = h ? ctx.measureText(h).width : 0;
-      motif(kind, p, r, yB, lineMode ? W2 - 2 * M - (h ? hw + 30 : 0) : null);
+      motif(kind2, p, r, yB, lineMode ? W3 - 2 * M - (h ? hw + 30 : 0) : null);
       ctx.fillStyle = fg;
       if (h) {
         ctx.textAlign = lineMode ? "right" : "center";
-        ctx.fillText(h, lineMode ? W2 - M : W2 / 2, yB + (lineMode ? 16 : 6));
+        ctx.fillText(h, lineMode ? W3 - M : W3 / 2, yB + (lineMode ? 16 : 6));
       }
       const fa2 = g("fa").value.split("\n").map((s) => s.trim()).filter(Boolean);
       const en = g("en").value.split("\n").map((s) => s.trim()).filter(Boolean).map((s) => g("caps").checked ? s.toUpperCase() : s);
-      const maxW = W2 - 2 * M - 40, top = lineMode || g("head").value.trim() ? 150 : 170, bot = lineMode ? yB : 1180;
-      const fit = (lines, font, size, mw, sp = 0) => {
-        let s = size;
+      const maxW = W3 - 2 * M - 40, top = lineMode || g("head").value.trim() ? 150 : 170, bot = lineMode ? yB : 1180;
+      const fit = (lines, font, size2, mw, sp = 0) => {
+        let s = size2;
         for (; s > 24; s -= 2) {
           ctx.font = font(s);
           if (Math.max(...lines.map((l) => trackedW(l, sp)), 0) <= mw) break;
@@ -8650,8 +9870,8 @@ Mindset</textarea>
         fa2.forEach((l, i) => {
           const b2 = y2 + la * (i + 1) - la * 0.28, w = ctx.measureText(l).width;
           ctx.fillStyle = fg;
-          ctx.fillText(l, W2 / 2, b2);
-          if (i === fa2.length - 1) dot(W2 / 2 - w / 2 - sa * 0.12, b2 - sa * 0.04, sa * 0.075, p[0]);
+          ctx.fillText(l, W3 / 2, b2);
+          if (i === fa2.length - 1) dot(W3 / 2 - w / 2 - sa * 0.12, b2 - sa * 0.04, sa * 0.075, p[0]);
         });
       };
       ctx.direction = "ltr";
@@ -8666,7 +9886,7 @@ Mindset</textarea>
           ctx.fillStyle = fg;
           ctx.fillText(ws.join(" "), M + w1, 128);
           ctx.fillStyle = p[0];
-          ctx.fillRect(M + wt + 28, 110, W2 - M - (M + wt + 28), 8);
+          ctx.fillRect(M + wt + 28, 110, W3 - M - (M + wt + 28), 8);
         }
         const eF = (s) => `${FW[enFam] || 500} ${s}px "${enFam}", serif`;
         const se = en.length ? fit(en, eF, 92, maxW) : 0, le = se * 1.2, gap = fa2.length && en.length ? 90 : 0;
@@ -8680,8 +9900,8 @@ Mindset</textarea>
         en.forEach((l, i) => {
           const b2 = y2 + le * (i + 1) - le * 0.25, w = ctx.measureText(l).width;
           ctx.fillStyle = fg;
-          ctx.fillText(l, W2 / 2, b2);
-          if (i === en.length - 1) dot(W2 / 2 + w / 2 + se * 0.1, b2 - se * 0.05, se * 0.05, p[0]);
+          ctx.fillText(l, W3 / 2, b2);
+          if (i === en.length - 1) dot(W3 / 2 + w / 2 + se * 0.1, b2 - se * 0.05, se * 0.05, p[0]);
         });
         return;
       }
@@ -8697,7 +9917,7 @@ Mindset</textarea>
         b = y + hT;
         ctx.font = fTop(sT);
         ctx.fillStyle = fg;
-        tracked(T.top, W2 / 2, b, 14);
+        tracked(T.top, W3 / 2, b, 14);
         y = b + gp;
       }
       if (T.mid) {
@@ -8705,22 +9925,22 @@ Mindset</textarea>
         ctx.font = fMid(sM);
         ctx.fillStyle = fg;
         const w = trackedW(T.mid, 6), cy = b - hM / 2, bh = hM * 0.62;
-        tracked(T.mid, W2 / 2, b, 6);
+        tracked(T.mid, W3 / 2, b, 6);
         ctx.fillStyle = p[0];
-        ctx.fillRect(M, cy - bh / 2, W2 / 2 - w / 2 - 30 - M, bh);
-        ctx.fillRect(W2 / 2 + w / 2 + 30, cy - bh / 2, W2 / 2 - w / 2 - 30 - M, bh);
+        ctx.fillRect(M, cy - bh / 2, W3 / 2 - w / 2 - 30 - M, bh);
+        ctx.fillRect(W3 / 2 + w / 2 + 30, cy - bh / 2, W3 / 2 - w / 2 - 30 - M, bh);
         y = b + gp;
       }
       b = y + hB;
       ctx.font = fBig(sB);
-      const bw = trackedW(T.big, 4), gr = ctx.createLinearGradient(W2 / 2 - bw / 2, 0, W2 / 2 + bw / 2, 0);
+      const bw = trackedW(T.big, 4), gr = ctx.createLinearGradient(W3 / 2 - bw / 2, 0, W3 / 2 + bw / 2, 0);
       gr.addColorStop(0, p[0]);
       gr.addColorStop(1, p[1] === p[0] ? p[0] : p[1]);
       ctx.shadowColor = "rgba(0,0,0,.22)";
       ctx.shadowBlur = 26;
       ctx.shadowOffsetY = 12;
       ctx.fillStyle = gr;
-      tracked(T.big, W2 / 2, b, 4);
+      tracked(T.big, W3 / 2, b, 4);
       ctx.shadowColor = "transparent";
       if (fa2.length) persian(b + 90 - la * 0);
     }
@@ -8988,7 +10208,7 @@ Mindset</textarea>
 
   // src/js/post/editor.js
   function editorPacks() {
-    const W2 = 1080, H4 = 1350, GR = "#22e07a", RD = "#ff3b30", WH = "#ffffff", DM = "#8a8a8a";
+    const W3 = 1080, H4 = 1350, GR = "#22e07a", RD = "#ff3b30", WH = "#ffffff", DM = "#8a8a8a";
     const C = (cx, cy, r) => `M${cx + r} ${cy}a${r} ${r} 0 1 0 ${-2 * r} 0a${r} ${r} 0 1 0 ${2 * r} 0`;
     const IC = {
       leaf: "M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19L14 10",
@@ -9124,25 +10344,25 @@ Mindset</textarea>
     const gramp = (c, t) => c.mode === "custom" ? mix(c.a, c.b, t) : MONO[c.mode] ? MONO[c.mode] : c.mode === "swap" ? mix(GR, RD, t) : mix(RD, GR, t);
     const gclean = (s) => s.replace(/^[\s,;،؛:\-–—]+|[\s,;،؛:\-–—.!؟?]+$/g, "");
     const wrap2 = (t, n) => {
-      const w = t.trim().split(/\s+/), L2 = [];
+      const w = t.trim().split(/\s+/), L3 = [];
       let c = "";
       w.forEach((x) => {
         if ((c + " " + x).trim().length > n && c) {
-          L2.push(c);
+          L3.push(c);
           c = x;
         } else c = (c + " " + x).trim();
       });
-      if (c) L2.push(c);
-      return L2.join("\n");
+      if (c) L3.push(c);
+      return L3.join("\n");
     };
     const gfs = (n) => n < 25 ? 60 : n < 50 ? 50 : n < 90 ? 42 : 34;
     function gparts(t) {
       let m;
       if ((m = t.match(/^(?:if|when)\s+(.+?)[,،]\s*(?:then\s+)?([\s\S]+)$/i)) || (m = t.match(/^(?:اگر|وقتی)\s+(.+?)[،,]\s*([\s\S]+)$/)))
         return { k: "ifthen", p: [gclean(m[1]), gclean(m[2])] };
-      const L2 = t.split(/\n+/).map(gclean).filter(Boolean);
-      if (L2.length === 2) return { k: "contrast", p: L2 };
-      if (L2.length === 1) {
+      const L3 = t.split(/\n+/).map(gclean).filter(Boolean);
+      if (L3.length === 2) return { k: "contrast", p: L3 };
+      if (L3.length === 1) {
         if ((m = t.match(
           /^(?:not\s+)?(.+?)[,;]?\s+(?:but|yet|however|vs\.?|versus|instead of|rather than)\s+([\s\S]+)$/i
         )) || (m = t.match(/^(.+?)[،,؛]?\s+(?:اما|ولی|بلکه|درحالیکه|در حالی که)\s+([\s\S]+)$/)))
@@ -9153,8 +10373,8 @@ Mindset</textarea>
       return null;
     }
     function gitems(t) {
-      const L2 = t.split(/\n+/).map(gclean).filter(Boolean);
-      if (L2.length >= 3) return { a: L2, arrow: false };
+      const L3 = t.split(/\n+/).map(gclean).filter(Boolean);
+      if (L3.length >= 3) return { a: L3, arrow: false };
       const A = t.split(/\s*(?:→|->|=>|>)\s*|\s+(?:then|بعد)\s+/i).map(gclean).filter(Boolean);
       if (A.length >= 3) return { a: A, arrow: true };
       const C2 = t.split(/\s*[,،]\s*/).map(gclean).filter(Boolean);
@@ -9203,14 +10423,14 @@ Mindset</textarea>
         if (!IT) IT = { a: gchunk(t, k === "grid" ? 6 : 3) };
         IT.a = IT.a.slice(0, k === "grid" ? 9 : 6);
       }
-      const fa2 = /[\u0600-\u06FF]/.test(t), mx = (x, w) => fa2 ? W2 - x - w : x;
+      const fa2 = /[\u0600-\u06FF]/.test(t), mx = (x, w) => fa2 ? W3 - x - w : x;
       let dy = 0;
       if (k === "contrast") {
         const [A, B] = P22.p, [ca, cb] = gpair(cc, sc(A), sc(B));
         dy = 230;
         o.push(
           P2(
-            W2 / 2,
+            W3 / 2,
             260,
             2,
             680,
@@ -9227,7 +10447,7 @@ Mindset</textarea>
           [A, ca, 290, "inward"],
           [B, cb, 790, "outward"]
         ].forEach(([x, c, cx, fb]) => {
-          cx = fa2 ? W2 - cx : cx;
+          cx = fa2 ? W3 - cx : cx;
           o.push(
             I(iconFor(x, fb), cx - 70, 280, 140, c),
             R2(cx - 60, 470, 120, 6, c, 0, 1),
@@ -9243,15 +10463,15 @@ Mindset</textarea>
           I(fa2 ? "arrowL" : "arrow", 440, 405, 200, WH),
           R2(mx(720, 250), 380, 250, 250, cb),
           I(iconFor(B, "outward"), mx(795, 100), 455, 100, cb),
-          T(fa2 ? W2 - 235 : 235, 780, wrap2(A, 12), 50, WH, { w: 700 }),
-          T(fa2 ? W2 - 845 : 845, 780, wrap2(B, 12), 50, WH, { w: 700 })
+          T(fa2 ? W3 - 235 : 235, 780, wrap2(A, 12), 50, WH, { w: 700 }),
+          T(fa2 ? W3 - 845 : 845, 780, wrap2(B, 12), 50, WH, { w: 700 })
         );
       } else if (k === "steps") {
         const n = IT.a.length, bw = 900 / n;
         dy = 160;
         IT.a.forEach((x, i) => {
-          const c = gramp(cc, n > 1 ? i / (n - 1) : 1), h = 140 + i * (480 / Math.max(1, n - 1)), X = mx(90 + i * bw, bw - 24), top = 900 - h, L2 = wrap2(x, Math.max(6, Math.floor((bw - 20) / 22))), nl = L2.split("\n").length;
-          o.push(R2(X, top, bw - 24, h, c), T(X + (bw - 24) / 2, top - 30 - nl * 23, L2, 32));
+          const c = gramp(cc, n > 1 ? i / (n - 1) : 1), h = 140 + i * (480 / Math.max(1, n - 1)), X = mx(90 + i * bw, bw - 24), top = 900 - h, L3 = wrap2(x, Math.max(6, Math.floor((bw - 20) / 22))), nl = L3.split("\n").length;
+          o.push(R2(X, top, bw - 24, h, c), T(X + (bw - 24) / 2, top - 30 - nl * 23, L3, 32));
         });
       } else if (k === "growth") {
         const ws = [70, 110, 150, 190, 250];
@@ -9274,35 +10494,35 @@ Mindset</textarea>
           o.push(O(mx(x, w), 450 - w / 2, w, w, gramp(cc, i / 4)));
           x += w + 40;
         });
-        o.push(T(W2 / 2, 860, wrap2(t, 24), gfs(t.length), WH, { w: 700 }));
+        o.push(T(W3 / 2, 860, wrap2(t, 24), gfs(t.length), WH, { w: 700 }));
       } else if (k === "grid") {
         const n = IT.a.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), FB = ["stairs", "rings", "arrow", "nodes", "target", "shield", "loop", "hourglass", "leaf"];
         dy = Math.round(640 - (215 + 400 + (rows - 1) * 280) / 2);
         IT.a.forEach((x, i) => {
-          const c0 = i % cols, cx = ((fa2 ? cols - 1 - c0 : c0) + 0.5) * W2 / cols, cy = 260 + Math.floor(i / cols) * 280;
+          const c0 = i % cols, cx = ((fa2 ? cols - 1 - c0 : c0) + 0.5) * W3 / cols, cy = 260 + Math.floor(i / cols) * 280;
           o.push(
             I(iconFor(x, FB[i % FB.length]), cx - 45, cy - 45, 90, gpick(cc, sc(x) || 1)),
             T(cx, cy + 110, wrap2(x, 16), 32)
           );
         });
       } else {
-        const L2 = wrap2(t, 24), nl = L2.split("\n").length, c = gpick(cc, sa || 1);
+        const L3 = wrap2(t, 24), nl = L3.split("\n").length, c = gpick(cc, sa || 1);
         dy = 60;
         o.push(
           O(290, 140, 500, 500, "#2a2a2a", 0, 1),
           I(iconFor(t, "rings"), 390, 240, 300, c),
           R2(440, 720, 200, 5, c, 0, 1),
-          T(W2 / 2, 850 + nl * 34, L2, gfs(t.length), WH, { w: 700 })
+          T(W3 / 2, 850 + nl * 34, L3, gfs(t.length), WH, { w: 700 })
         );
       }
       o.forEach((q) => {
         q.y += dy;
       });
-      if (author) o.push(T(W2 / 2, 1230, author, 28, DM));
+      if (author) o.push(T(W3 / 2, 1230, author, 28, DM));
       return { objs: o, k, name: GNAME[k] };
     }
     return {
-      W: W2,
+      W: W3,
       H: H4,
       GR,
       RD,
@@ -9332,7 +10552,7 @@ Mindset</textarea>
       l.href = "https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;700;900&family=Inter:wght@400;500;700&display=swap";
       document.head.appendChild(l);
     }
-    const { W: W2, H: H4, GR, RD, WH, IC, T, I, R: R2, O, gen, GNAME, packs } = editorPacks();
+    const { W: W3, H: H4, GR, RD, WH, IC, T, I, R: R2, O, gen, GNAME, packs } = editorPacks();
     const PKG = packs[GL_PACK] || Object.values(packs)[0], TPL = PKG.tpls;
     const IMG = {};
     let objs = [], sel = -1, hist = [], fut = [], bg = "#000000", drag = null, tplI = 0, uid = 1;
@@ -9349,7 +10569,7 @@ Mindset</textarea>
     <div class="row" id="gcc" hidden style="gap:8px;margin-top:8px;align-items:center"><span class="label" style="margin:0">رنگ اول / دوم</span><input type="color" id="c1" value="#ff3b30" style="width:56px;height:38px"><input type="color" id="c2" value="#22e07a" style="width:56px;height:38px"></div>
     <p style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" id="gb">بساز</button><span class="label" id="gn" style="margin:0"></span></p>
   </details>
-  <canvas id="ec" width="${W2}" height="${H4}" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line);touch-action:none;background:#000;margin-top:10px"></canvas>
+  <canvas id="ec" width="${W3}" height="${H4}" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--line);touch-action:none;background:#000;margin-top:10px"></canvas>
   <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px"><button class="btn" id="un">↶ بازگشت</button><button class="btn" id="re">↷ جلو</button><button class="btn" id="aT">+ متن</button><button class="btn" id="aI">+ آیکن</button><button class="btn" id="aR">+ مستطیل</button><button class="btn" id="aO">+ دایره</button><button class="btn" id="aP">+ تصویر</button><input type="file" id="fi" accept="image/*" hidden></div>
   <div id="pn" class="note" style="margin-top:10px" hidden></div>
   <div class="label">لایه‌ها</div><div class="chips" id="ly"></div>
@@ -9360,8 +10580,8 @@ Mindset</textarea>
     const fnt = (o) => `${o.w || 500} ${o.s}px ${isFa(o.text || "") ? "Vazirmatn" : "Inter"}, Vazirmatn, sans-serif`;
     function tb(o) {
       ctx.font = fnt(o);
-      const L2 = o.text.split("\n"), lh = o.s * 1.4, w = Math.max(...L2.map((l) => ctx.measureText(l).width), 20);
-      return { x: o.x - w / 2, y: o.y - lh / 2, w, h: L2.length * lh, L: L2, lh };
+      const L3 = o.text.split("\n"), lh = o.s * 1.4, w = Math.max(...L3.map((l) => ctx.measureText(l).width), 20);
+      return { x: o.x - w / 2, y: o.y - lh / 2, w, h: L3.length * lh, L: L3, lh };
     }
     function box(o) {
       if (o.t === "text") {
@@ -9437,9 +10657,9 @@ Mindset</textarea>
       }
       ctx.restore();
     }
-    function render(ui2) {
+    function render2(ui2) {
       ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W2, H4);
+      ctx.fillRect(0, 0, W3, H4);
       objs.forEach(draw1);
       if (ui2 && objs[sel]) {
         const b = box(objs[sel]);
@@ -9476,7 +10696,7 @@ Mindset</textarea>
       const o = objs[sel], p = g("pn");
       if (!o) {
         p.hidden = true;
-        render(1);
+        render2(1);
         return;
       }
       p.hidden = false;
@@ -9490,7 +10710,7 @@ Mindset</textarea>
         h += `<input type="range" id="ps" min="14" max="140" value="${o.s}" style="flex:1">`;
       h += `<button class="btn" id="pd">کپی</button><button class="btn" id="pu">↑</button><button class="btn" id="pw">↓</button><button class="btn" id="px">حذف</button></div>`;
       p.innerHTML = h;
-      render(1);
+      render2(1);
       const ch = (id, fn, ev) => {
         const e = g(id);
         if (!e) return;
@@ -9501,7 +10721,7 @@ Mindset</textarea>
             first = false;
           }
           fn(e);
-          render(1);
+          render2(1);
         });
       };
       ch("pt", (e) => {
@@ -9547,7 +10767,7 @@ Mindset</textarea>
     }
     function pos(e) {
       const r = cv.getBoundingClientRect();
-      return [(e.clientX - r.left) * W2 / r.width, (e.clientY - r.top) * H4 / r.height];
+      return [(e.clientX - r.left) * W3 / r.width, (e.clientY - r.top) * H4 / r.height];
     }
     function hit(x, y) {
       const o = objs[sel];
@@ -9591,7 +10811,7 @@ Mindset</textarea>
         o.x = Math.round(drag.ox + dx);
         o.y = Math.round(drag.oy + dy);
       }
-      render(1);
+      render2(1);
     });
     const up = () => {
       if (drag) {
@@ -9618,13 +10838,13 @@ Mindset</textarea>
       sel = -1;
       ui();
     }
-    const add = (o) => {
+    const add2 = (o) => {
       snap2();
       objs.push(o);
       sel = objs.length - 1;
       ui();
     };
-    g("aT").onclick = () => add(T(W2 / 2, H4 / 2, "متن جدید", 48));
+    g("aT").onclick = () => add2(T(W3 / 2, H4 / 2, "متن جدید", 48));
     g("aI").onclick = () => {
       const ks = Object.keys(IC);
       const o = objs[sel];
@@ -9632,10 +10852,10 @@ Mindset</textarea>
         snap2();
         o.k = ks[(ks.indexOf(o.k) + 1) % ks.length];
         ui();
-      } else add(I(ks[0], W2 / 2 - 50, H4 / 2 - 50, 100, GR));
+      } else add2(I(ks[0], W3 / 2 - 50, H4 / 2 - 50, 100, GR));
     };
-    g("aR").onclick = () => add(R2(W2 / 2 - 100, H4 / 2 - 100, 200, 200, GR));
-    g("aO").onclick = () => add(O(W2 / 2 - 100, H4 / 2 - 100, 200, 200, WH));
+    g("aR").onclick = () => add2(R2(W3 / 2 - 100, H4 / 2 - 100, 200, 200, GR));
+    g("aO").onclick = () => add2(O(W3 / 2 - 100, H4 / 2 - 100, 200, 200, WH));
     g("aP").onclick = () => g("fi").click();
     g("fi").onchange = (e) => {
       const f = e.target.files[0];
@@ -9646,10 +10866,10 @@ Mindset</textarea>
         im.onload = () => {
           IMG[k] = im;
           const s = Math.min(700 / im.width, 700 / im.height);
-          add({
+          add2({
             t: "img",
             src: k,
-            x: W2 / 2 - im.width * s / 2,
+            x: W3 / 2 - im.width * s / 2,
             y: H4 / 2 - im.height * s / 2,
             w: im.width * s,
             h: im.height * s
@@ -9677,10 +10897,10 @@ Mindset</textarea>
     g("bgc").oninput = (e) => {
       snap2();
       bg = e.target.value;
-      render(1);
+      render2(1);
     };
     g("sv").onclick = () => {
-      render(0);
+      render2(0);
       cv.toBlob((b) => {
         const u = URL.createObjectURL(b), a = document.createElement("a");
         a.href = u;
@@ -9690,12 +10910,12 @@ Mindset</textarea>
         a.remove();
         setTimeout(() => URL.revokeObjectURL(u), 4e3);
         g("em").textContent = "ذخیره شد.";
-        render(1);
+        render2(1);
       }, "image/png");
     };
     Promise.all(["500 30px Inter", "500 30px Vazirmatn"].map((f) => document.fonts.load(f, "Aب"))).catch(() => {
     }).then(() => {
-      if (g("ec")) render(1);
+      if (g("ec")) render2(1);
     });
     const runGen = () => {
       const t = g("gt").value.trim();
@@ -9887,7 +11107,7 @@ Mindset</textarea>
   var spdCol = (v, vmax) => `hsl(${((1 - Math.max(0, Math.min(1, v / vmax))) * 220).toFixed(0)} 78% 46%)`;
   function trackMap(t, S, o) {
     o = o || {};
-    const pts = t.pts, K = S.K, n = pts.length, thumb = !!o.thumb, W2 = o.w || 704;
+    const pts = t.pts, K = S.K, n = pts.length, thumb = !!o.thumb, W3 = o.w || 704;
     if (n < 2) return `<div class="msg">برای رسم نقشه حداقل دو نقطه لازم است.</div>`;
     const ex = [];
     S.fl.forEach((f) => ex.push([f.lat, f.lon]));
@@ -9903,12 +11123,12 @@ Mindset</textarea>
         thumb ? 110 : 300,
         Math.min(
           o.maxH || (thumb ? 190 : 580),
-          (W2 - padv.l - padv.r) / aspect / 0.9 + padv.t + padv.b
+          (W3 - padv.l - padv.r) / aspect / 0.9 + padv.t + padv.b
         )
       )
     );
-    const B = mapBase(all, W2, H4, { pad: padv, minM: 100, noGrid: thumb, fit: thumb ? 0.86 : 0.84 });
-    let g = B.bg, L2 = "";
+    const B = mapBase(all, W3, H4, { pad: padv, minM: 100, noGrid: thumb, fit: thumb ? 0.86 : 0.84 });
+    let g = B.bg, L3 = "";
     const step = Math.max(1, Math.floor(n / 700)), ids = [];
     for (let i = 0; i < n; i += step) ids.push(i);
     if (ids[ids.length - 1] !== n - 1) ids.push(n - 1);
@@ -9920,7 +11140,7 @@ Mindset</textarea>
         0.95
       ) || 0.5
     );
-    L2 += `<polyline fill="none" stroke="#fff" stroke-width="${thumb ? 5 : 8}" stroke-linecap="round" stroke-linejoin="round" opacity=".95" points="${ids.map((i) => px(i).toFixed(1) + "," + py(i).toFixed(1)).join(" ")}"/>`;
+    L3 += `<polyline fill="none" stroke="#fff" stroke-width="${thumb ? 5 : 8}" stroke-linecap="round" stroke-linejoin="round" opacity=".95" points="${ids.map((i) => px(i).toFixed(1) + "," + py(i).toFixed(1)).join(" ")}"/>`;
     for (let q = 1; q < ids.length; q++) {
       const a = ids[q - 1], b = ids[q];
       let v = 0, c = 0;
@@ -9929,7 +11149,7 @@ Mindset</textarea>
         c++;
       }
       v = c ? v / c : 0;
-      L2 += `<line x1="${px(a).toFixed(1)}" y1="${py(a).toFixed(1)}" x2="${px(b).toFixed(1)}" y2="${py(b).toFixed(1)}" stroke="${o.plain ? "var(--accent)" : spdCol(v, vmax)}" stroke-width="${thumb ? 2.6 : 4.2}" stroke-linecap="round"/>`;
+      L3 += `<line x1="${px(a).toFixed(1)}" y1="${py(a).toFixed(1)}" x2="${px(b).toFixed(1)}" y2="${py(b).toFixed(1)}" stroke="${o.plain ? "var(--accent)" : spdCol(v, vmax)}" stroke-width="${thumb ? 2.6 : 4.2}" stroke-linecap="round"/>`;
     }
     if (!thumb) {
       let acc = 0;
@@ -9938,7 +11158,7 @@ Mindset</textarea>
         acc += len;
         if (acc >= 105 && len > 3) {
           acc = 0;
-          L2 += arrowAt(
+          L3 += arrowAt(
             (px(a) + px(b)) / 2,
             (py(a) + py(b)) / 2,
             Math.atan2(dy, dx) * 180 / Math.PI
@@ -9955,7 +11175,7 @@ Mindset</textarea>
           let i = 1;
           while (i < n - 1 && S.cum[i] < target) i++;
           const f = (target - S.cum[i - 1]) / Math.max(1e-6, S.cum[i] - S.cum[i - 1]), la = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, lo = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f, x = B.X(lo), y = B.Y(la), lab = K.u === "nm" ? fa(+(target / 1852).toFixed(2)) : cd >= 1e3 ? fa(+(target / 1e3).toFixed(1)) : fa(target);
-          L2 += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff" stroke="var(--ink)" stroke-width="1.4"/><text x="${(x + 6).toFixed(1)}" y="${(y + 14).toFixed(1)}" font-size="10" font-weight="600" fill="var(--ink)" font-family="inherit" stroke="var(--mapbg,#f1f6fb)" stroke-width="3" paint-order="stroke">${lab}</text>`;
+          L3 += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="#fff" stroke="var(--ink)" stroke-width="1.4"/><text x="${(x + 6).toFixed(1)}" y="${(y + 14).toFixed(1)}" font-size="10" font-weight="600" fill="var(--ink)" font-family="inherit" stroke="var(--mapbg,#f1f6fb)" stroke-width="3" paint-order="stroke">${lab}</text>`;
         }
       }
       o._tick = tickMeta;
@@ -9969,7 +11189,7 @@ Mindset</textarea>
       return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><line x1="0" y1="-1" x2="0" y2="${-h}" stroke="#37474f" stroke-width="1.7" stroke-linecap="round"/>${c}<rect x="${d > 0 ? 0 : -26}" y="${-h}" width="26" height="14" fill="none" stroke="#202124" stroke-width="1"/><circle r="4.4" fill="#202124" stroke="#fff" stroke-width="1.6"/></g>`;
     };
     const hS = thumb ? 20 : 34;
-    L2 += flagG(sx, sy, "▶", "#188038", { h: hS, w: thumb ? 20 : 26, fs: 9, aria: "شروع" }) + chk(ex2, ey2, close ? hS + 14 : hS, close ? 1 : -1);
+    L3 += flagG(sx, sy, "▶", "#188038", { h: hS, w: thumb ? 20 : 26, fs: 9, aria: "شروع" }) + chk(ex2, ey2, close ? hS + 14 : hS, close ? 1 : -1);
     if (!thumb) {
       const placed = [];
       S.fl.forEach((f) => {
@@ -9981,8 +11201,8 @@ Mindset</textarea>
         placed.push({ x, y });
         let h = 26 + near2 % 4 * 11;
         if (y - h < 8) h = Math.max(14, y - 8);
-        const d = x > W2 - pad2(B) - 34 ? -1 : 1;
-        L2 += flagG(x, y, fa(f.n), f.col, {
+        const d = x > W3 - pad2(B) - 34 ? -1 : 1;
+        L3 += flagG(x, y, fa(f.n), f.col, {
           h,
           dir: d,
           k: f.n,
@@ -9993,21 +11213,21 @@ Mindset</textarea>
       });
     } else
       S.fl.forEach((f) => {
-        L2 += `<circle cx="${B.X(f.lon).toFixed(1)}" cy="${B.Y(f.lat).toFixed(1)}" r="3.4" fill="${f.col}" stroke="#fff" stroke-width="1.2"/>`;
+        L3 += `<circle cx="${B.X(f.lon).toFixed(1)}" cy="${B.Y(f.lat).toFixed(1)}" r="3.4" fill="${f.col}" stroke="#fff" stroke-width="1.2"/>`;
       });
     if (o.live) {
       const x = B.X(o.live.lon), y = B.Y(o.live.lat), r = Math.max(7, Math.min(60, (o.live.acc || 0) / B.mpp));
-      L2 += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#1a73e8" opacity=".14"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${o.live.hdg == null ? 0 : o.live.hdg.toFixed(0)})">${o.live.hdg != null ? '<path d="M0 -17 L7 -4 L-7 -4Z" fill="#1a73e8"/>' : ""}<circle r="7" fill="#1a73e8" stroke="#fff" stroke-width="2.6"/></g>`;
+      L3 += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#1a73e8" opacity=".14"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${o.live.hdg == null ? 0 : o.live.hdg.toFixed(0)})">${o.live.hdg != null ? '<path d="M0 -17 L7 -4 L-7 -4Z" fill="#1a73e8"/>' : ""}<circle r="7" fill="#1a73e8" stroke="#fff" stroke-width="2.6"/></g>`;
     }
-    g += `<g ${B.clip}>${L2}</g>${B.frame}`;
+    g += `<g ${B.clip}>${L3}</g>${B.frame}`;
     if (!thumb) {
       g += mapExtras(B, K.u === "nm" ? "nm" : "m");
-      const gid = "sg" + B.uid, gx = W2 - B.pad.r - 136, gy = H4 - B.pad.b - 16;
+      const gid = "sg" + B.uid, gx = W3 - B.pad.r - 136, gy = H4 - B.pad.b - 16;
       g += `<defs><linearGradient id="${gid}" x1="0" x2="1">${[0, 0.25, 0.5, 0.75, 1].map((r) => `<stop offset="${r}" stop-color="hsl(${(1 - r) * 220} 78% 46%)"/>`).join("")}</linearGradient></defs><g font-family="inherit"><rect x="${gx - 6}" y="${gy - 16}" width="132" height="34" rx="6" fill="var(--card)" opacity=".88"/><rect x="${gx}" y="${gy}" width="120" height="7" rx="3.5" fill="url(#${gid})"/><text x="${gx}" y="${gy - 4}" font-size="9.5" fill="var(--ink)">سرعت</text><text x="${gx}" y="${gy + 16}" font-size="9" fill="var(--muted)" text-anchor="start">۰</text><text x="${gx + 120}" y="${gy + 16}" font-size="9" fill="var(--muted)" text-anchor="end">${fspd(vmax, K.sp)}</text></g>`;
       g += `<text x="${B.pad.l + 8}" y="${B.pad.t + 15}" font-size="10.5" fill="var(--muted)" font-family="inherit">${fa((S.bboxW / 1e3).toFixed(S.bboxW < 1e4 ? 2 : 1))} × ${fa((S.bboxH / 1e3).toFixed(S.bboxH < 1e4 ? 2 : 1))} km</text>`;
     }
     if (o.keepInv) MAPINV = B.inv;
-    return `<svg class="trmap" viewBox="0 0 ${W2} ${H4}" role="img" aria-label="نقشه‌ی مسیر با پرچم‌ها و نشانه‌های مسافت">${g}</svg>`;
+    return `<svg class="trmap" viewBox="0 0 ${W3} ${H4}" role="img" aria-label="نقشه‌ی مسیر با پرچم‌ها و نشانه‌های مسافت">${g}</svg>`;
   }
   var MAPINV = null;
   var pad2 = (B) => B.pad.r;
@@ -10312,20 +11532,20 @@ Mindset</textarea>
       disclaimer: "این ابزار کمکی است. در دریا جایگزین رادار، AIS، نقشه‌ی رسمی و دیده‌بان نیست و مسئولیت ناوبری با ناخدا است. در جنگل و زیر درختان انبوه خطای GPS ممکن است ۱۰ تا ۳۰ متر باشد. نقشه‌ی گزارش شماتیک است (بدون لایه‌ی زمین)؛ برای نمایش روی نقشه، فایل GPX را در برنامه‌ی نقشه‌ی خود باز کنید. مسافت و سرعت از مختصات ثبت‌شده محاسبه شده‌اند و ممکن است با کیلومترشمار وسیله اختلاف داشته باشند."
     };
   }
-  function rpTrails(list) {
-    if (!list.length) return null;
-    const rows = list.map((t) => ({ t, S: t.pts && t.pts.length > 1 ? trackStats(t) : null }));
+  function rpTrails(list2) {
+    if (!list2.length) return null;
+    const rows = list2.map((t) => ({ t, S: t.pts && t.pts.length > 1 ? trackStats(t) : null }));
     const tot = (k) => rows.filter((r) => r.t.kind === k).reduce((a, r) => a + (r.t.dist || 0), 0);
     const B = [];
     B.push({
       type: "kpis",
       items: [
-        { l: "تعداد مسیر", v: fa(list.length) },
-        { l: "مجموع مدت", v: fdur(list.reduce((a, t) => a + (t.dur || 0), 0)) },
+        { l: "تعداد مسیر", v: fa(list2.length) },
+        { l: "مجموع مدت", v: fdur(list2.reduce((a, t) => a + (t.dur || 0), 0)) },
         { l: "پیاده / جنگل", v: fdist(tot("walk"), "m"), tone: "ok" },
         { l: "خودرو", v: fdist(tot("car"), "m"), tone: "warn" },
         { l: "شناور", v: fdist(tot("boat"), "nm"), tone: "info" },
-        { l: "کل پرچم‌ها", v: fa(list.reduce((a, t) => a + (t.marks || []).length, 0)) }
+        { l: "کل پرچم‌ها", v: fa(list2.reduce((a, t) => a + (t.marks || []).length, 0)) }
       ],
       cols: 3
     });
@@ -10368,19 +11588,19 @@ Mindset</textarea>
       kitName: "AAI Breadcrumbs",
       title: "گزارش مسیرهای ذخیره‌شده",
       fileTag: "مسیرها",
-      sub: fa(list.length) + " مسیر",
+      sub: fa(list2.length) + " مسیر",
       meta: [
-        ["تعداد مسیر", fa(list.length)],
+        ["تعداد مسیر", fa(list2.length)],
         [
           "بازه",
-          fDT.format(Math.min(...list.map((t) => t.t0))) + " تا " + fDT.format(Math.max(...list.map((t) => t.t0)))
+          fDT.format(Math.min(...list2.map((t) => t.t0))) + " تا " + fDT.format(Math.max(...list2.map((t) => t.t0)))
         ],
         ["ذخیره‌سازی", "روی همین دستگاه"]
       ],
       blocks: B,
       text: [
-        "AAI Breadcrumbs — " + fa(list.length) + " مسیر",
-        ...list.map(
+        "AAI Breadcrumbs — " + fa(list2.length) + " مسیر",
+        ...list2.map(
           (t) => `${t.name} • ${fdist(t.dist, (KINDS[t.kind] || KINDS.walk).u)} • ${fdur(t.dur)}`
         )
       ],
@@ -10516,8 +11736,8 @@ Mindset</textarea>
     async function home2() {
       scr = "home";
       TR.ui = null;
-      const all = await dbAll(), list = all.filter((t) => !t.live).sort((a, b) => b.t0 - a.t0);
-      HOMELIST = list;
+      const all = await dbAll(), list2 = all.filter((t) => !t.live).sort((a, b) => b.t0 - a.t0);
+      HOMELIST = list2;
       let orphan = null;
       try {
         const id = localStorage.getItem("aai:trail:active");
@@ -10534,7 +11754,7 @@ Mindset</textarea>
         <div class="mtools"><button class="btn big" id="go">● شروع ضبط</button><label class="btn" for="imp">ورود فایل GPX</label><input type="file" id="imp" accept=".gpx,application/gpx+xml,text/xml,application/xml" hidden></div>
       </div>
       <div class="label">مسیرهای ذخیره‌شده</div>
-      <div id="tl">${list.length ? list.map(
+      <div id="tl">${list2.length ? list2.map(
         (t) => `<div class="trc" data-id="${t.id}"><div class="trh"><strong>${esc(t.name)}</strong><span class="chip-s">${U(t.kind).n}</span></div>
         <div class="trm">${fDT.format(t.t0)} • ${fdist(t.dist, U(t.kind).u)} • ${fdur(t.dur)}${t.marks.length ? " • " + fa(t.marks.length) + " نقطه" : ""}</div>
         <div class="mtools"><button class="btn" data-a="fol">دنبال‌کردن ردپا</button><button class="btn" data-a="rev">برعکس</button><button class="btn" data-a="det">جزئیات</button></div></div>`
@@ -10579,7 +11799,7 @@ Mindset</textarea>
       $("#tl").onclick = async (e) => {
         const b = e.target.closest("[data-a]");
         if (!b) return;
-        const id = b.closest(".trc").dataset.id, t = list.find((x) => x.id === id);
+        const id = b.closest(".trc").dataset.id, t = list2.find((x) => x.id === id);
         if (b.dataset.a === "det") detail(t);
         else {
           if (t.pts.length < 2) {
@@ -10609,7 +11829,7 @@ Mindset</textarea>
       bindMobButton(root, trail);
       $("#rp").onclick = () => {
         recPause();
-        paint();
+        paint2();
       };
       $("#rs").onclick = async () => {
         if (!confirm("ضبط پایان یابد و ذخیره شود؟")) return;
@@ -10622,7 +11842,7 @@ Mindset</textarea>
           home2();
         }
       };
-      function paint() {
+      function paint2() {
         if (!$("#rt")) {
           TR.ui = null;
           return;
@@ -10644,8 +11864,8 @@ Mindset</textarea>
           });
         }
       }
-      TR.ui = paint;
-      paint();
+      TR.ui = paint2;
+      paint2();
       const iv = setInterval(() => {
         if (!$("#rt") || scr !== "rec") {
           clearInterval(iv);
@@ -10678,7 +11898,7 @@ Mindset</textarea>
           localStorage.setItem("aai:trail:lim:" + F.track.kind, F.lim);
         } catch (e) {
         }
-        paint();
+        paint2();
       };
       $("#f-lm").onclick = () => setLim(-1);
       $("#f-lp").onclick = () => setLim(1);
@@ -10692,7 +11912,7 @@ Mindset</textarea>
       $("#f-vo").onclick = () => {
         setVoice(!voiceOn());
         voiceLabel();
-        paint();
+        paint2();
       };
       voiceLabel();
       $("#f-nt").onclick = () => {
@@ -10709,7 +11929,7 @@ Mindset</textarea>
         TR.ui = null;
         home2();
       };
-      function paint() {
+      function paint2() {
         const F2 = TR.fol;
         if (!F2 || !$("#fsvg")) {
           TR.ui = null;
@@ -10758,8 +11978,8 @@ Mindset</textarea>
         const rem = F2.total - F2.s, v = F2.spdAvg || (f.spd > 0 ? f.spd : null), nxt = F2.marks.find((m) => m.s > F2.s + 3);
         $("#fg").innerHTML = `<div><b>${fdist(rem, u)}</b><small>باقی‌مانده</small></div><div><b>${v && v > 0.3 ? fdur(rem / v) : "—"}</b><small>زمان تخمینی</small></div><div><b>${fspd(f.spd, sp)}</b><small>سرعت</small></div><div><b>${nxt ? fdist(nxt.s - F2.s, u) : "—"}</b><small>${nxt ? esc((MARKS.find((z) => z[0] === nxt.type) || MARKS[5])[1].split(" ")[0] + " " + (nxt.note || "")).slice(0, 14) : "نقطه‌ی بعد"}</small></div>`;
       }
-      TR.ui = paint;
-      paint();
+      TR.ui = paint2;
+      paint2();
     }
     async function detail(t0) {
       scr = "det";
@@ -11375,12 +12595,12 @@ Mindset</textarea>
       qT(c, fWdL.format(dt), 1024, y + 44, 42, P2[3], 800);
       qT(c, fa(fDmL.format(dt)), 1024, y + 91, 28, P2[4]);
       if (e) {
-        const L2 = QLV[e.lvl];
+        const L3 = QLV[e.lvl];
         c.beginPath();
         c.arc(1015, y + 136, 8, 0, 7);
-        c.fillStyle = L2[1];
+        c.fillStyle = L3[1];
         c.fill();
-        qT(c, L2[0], 995, y + 136, 25, P2[4]);
+        qT(c, L3[0], 995, y + 136, 25, P2[4]);
       }
       qIcon(c, wmo(Q.wc[i])[0], 755, y + ch / 2 - 8, P2);
       c.lineCap = "round";
@@ -11486,15 +12706,15 @@ Mindset</textarea>
     c.lineWidth = 4;
     c.stroke();
     const mk = (a) => {
-      const L2 = a.map((t, i) => ({ x: xs(i), y: ym(t == null ? mn : t) }));
-      return [{ x: 40, y: L2[0].y }, ...L2, { x: 1040, y: L2[L2.length - 1].y }];
+      const L3 = a.map((t, i) => ({ x: xs(i), y: ym(t == null ? mn : t) }));
+      return [{ x: 40, y: L3[0].y }, ...L3, { x: 1040, y: L3[L3.length - 1].y }];
     };
     if (band) {
-      const U = mk(S.slice(0, n).map((q) => q.hi)), L2 = mk(S.slice(0, n).map((q) => q.lo));
+      const U = mk(S.slice(0, n).map((q) => q.hi)), L3 = mk(S.slice(0, n).map((q) => q.lo));
       c.beginPath();
       qCurvePath(c, U, true);
-      c.lineTo(L2[L2.length - 1].x, L2[L2.length - 1].y);
-      qCurvePath(c, L2.slice().reverse(), false);
+      c.lineTo(L3[L3.length - 1].x, L3[L3.length - 1].y);
+      qCurvePath(c, L3.slice().reverse(), false);
       c.closePath();
       c.fillStyle = P2[5] + "30";
       c.fill();
@@ -11728,14 +12948,14 @@ Mindset</textarea>
         const r = await fetch(
           "https://geocoding-api.open-meteo.com/v1/search?count=6&language=fa&format=json&name=" + encodeURIComponent(q)
         );
-        const list = (await r.json()).results || [];
-        ul.innerHTML = list.length ? list.map(
+        const list2 = (await r.json()).results || [];
+        ul.innerHTML = list2.length ? list2.map(
           (c, i) => `<li><button data-i="${i}">${esc(c.name)}${c.admin1 ? "، " + esc(c.admin1) : ""}${c.country ? " — " + esc(c.country) : ""}</button></li>`
         ).join("") : "<li><button disabled>شهری پیدا نشد</button></li>";
         ul.onclick = (ev) => {
           const b = ev.target.closest("[data-i]");
           if (!b) return;
-          const c = list[+b.dataset.i];
+          const c = list2[+b.dataset.i];
           city = { name: c.name, lat: c.latitude, lon: c.longitude };
           store.set("city", city);
           ul.hidden = true;
@@ -11841,9 +13061,9 @@ Mindset</textarea>
 
   // src/js/report/window.js
   function rpWindow(S) {
-    const { W: W2, D, recs, lvl, act, dropped, runs, good, OPSX, fav, inWin } = S;
-    if (!D || !recs.length) return null;
-    const op = OPSX[W2.op], allow = W2.strict;
+    const { W: W3, D: D2, recs, lvl, act, dropped, runs, good, OPSX, fav, inWin } = S;
+    if (!D2 || !recs.length) return null;
+    const op = OPSX[W3.op], allow = W3.strict;
     const fD = new Intl.DateTimeFormat("fa-IR", { weekday: "short", day: "numeric", month: "short" }), fH = (ms) => fa(p2(new Date(ms).getHours())) + ":۰۰";
     const when = (ms) => fD.format(ms) + " " + fH(ms);
     const dayKey = (ms) => {
@@ -11871,12 +13091,12 @@ Mindset</textarea>
         type: "callout",
         tone: "ok",
         title: "پنجره‌ی مناسب وجود دارد.",
-        t: `نخستین بازه: ${when(recs[first.s].ms)} تا ${when(recs[first.e - 1].ms + 36e5)} (${fa(first.n)} ساعت${first.worst === 1 ? "، با شرایط احتیاط" : ""}). در مجموع ${fa(good.length)} پنجره‌ی حداقل ${fa(W2.dur)} ساعته در ۷ روز آینده هست.`
+        t: `نخستین بازه: ${when(recs[first.s].ms)} تا ${when(recs[first.e - 1].ms + 36e5)} (${fa(first.n)} ساعت${first.worst === 1 ? "، با شرایط احتیاط" : ""}). در مجموع ${fa(good.length)} پنجره‌ی حداقل ${fa(W3.dur)} ساعته در ۷ روز آینده هست.`
       } : {
         type: "callout",
         tone: "bad",
         title: "پنجره‌ای پیدا نشد.",
-        t: (longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W2.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست.") + " حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید."
+        t: (longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W3.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست.") + " حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید."
       }
     );
     B.push({
@@ -11886,7 +13106,7 @@ Mindset</textarea>
         {
           l: "پنجره‌ی مناسب",
           v: fa(good.length),
-          s: "حداقل " + fa(W2.dur) + " ساعت پیوسته",
+          s: "حداقل " + fa(W3.dur) + " ساعت پیوسته",
           tone: good.length ? "ok" : "bad"
         },
         { l: "ساعت مجاز", v: fa(okHours) + " از " + fa(tot), s: pct1(okHours / tot), tone: "info" },
@@ -12031,7 +13251,7 @@ Mindset</textarea>
       ),
       note: "ساعتی که چند معیار را هم‌زمان رد کند، در ردیف هر کدام شمرده می‌شود."
     });
-    const wmN = (WAVEM.find((x) => x[0] === W2.wm) || WAVEM[0])[1], wdN = (MODELS.find((x) => x[0] === W2.wd) || MODELS[0])[2];
+    const wmN = (WAVEM.find((x) => x[0] === W3.wm) || WAVEM[0])[1], wdN = (MODELS.find((x) => x[0] === W3.wd) || MODELS[0])[2];
     B.push({ type: "h", t: "پارامترهای محاسبه" });
     B.push({
       type: "table",
@@ -12041,17 +13261,17 @@ Mindset</textarea>
       rows: [
         ["نوع کار", esc(op.n)],
         ["مکان", esc(fav.n) + " — " + coordDms(fav.lat, fav.lon)],
-        ["حداقل طول پنجره", fa(W2.dur) + " ساعت"],
-        ["سخت‌گیری", W2.strict ? "مناسب و احتیاط" : "فقط مناسب"],
+        ["حداقل طول پنجره", fa(W3.dur) + " ساعت"],
+        ["سخت‌گیری", W3.strict ? "مناسب و احتیاط" : "فقط مناسب"],
         ["مدل موج", esc(wmN)],
         ["مدل باد", esc(wdN)]
       ].map((r) => [{ h: r[0] }, { h: r[1], c: "l" }])
     });
-    if (D.fbm || D.fbw)
+    if (D2.fbm || D2.fbw)
       B.push({
         type: "callout",
         tone: "warn",
-        t: `مدل ${D.fbm ? "موج" : ""}${D.fbm && D.fbw ? " و " : ""}${D.fbw ? "باد" : ""} انتخابی پاسخ نداد؛ از حالت خودکار استفاده شد.`
+        t: `مدل ${D2.fbm ? "موج" : ""}${D2.fbm && D2.fbw ? " و " : ""}${D2.fbw ? "باد" : ""} انتخابی پاسخ نداد؛ از حالت خودکار استفاده شد.`
       });
     const tx = [
       `AAI Window — ${op.n} • ${fav.n}`,
@@ -12069,8 +13289,8 @@ Mindset</textarea>
         ["نوع کار", esc(op.n)],
         ["مکان", esc(fav.n)],
         ["مختصات", coordTxt(fav.lat, fav.lon)],
-        ["حداقل طول پنجره", fa(W2.dur) + " ساعت"],
-        ["سخت‌گیری", W2.strict ? "مناسب و احتیاط" : "فقط مناسب"],
+        ["حداقل طول پنجره", fa(W3.dur) + " ساعت"],
+        ["سخت‌گیری", W3.strict ? "مناسب و احتیاط" : "فقط مناسب"],
         ["منبع داده", "Open-Meteo Marine"]
       ],
       blocks: B,
@@ -12092,8 +13312,8 @@ Mindset</textarea>
       wm: "best_match",
       wd: "best_match"
     };
-    let W2 = Object.assign(defW, store.get("win", {}));
-    const persist = () => store.set("win", W2);
+    let W3 = Object.assign(defW, store.get("win", {}));
+    const persist = () => store.set("win", W3);
     const fDay = new Intl.DateTimeFormat("fa-IR", {
       weekday: "short",
       day: "numeric",
@@ -12101,16 +13321,16 @@ Mindset</textarea>
     });
     const fH = (ms) => fa(String(new Date(ms).getHours()).padStart(2, "0")) + ":۰۰";
     const crits = () => {
-      const op = OPS[W2.op], out = [];
+      const op = OPS[W3.op], out = [];
       Object.keys(CRIT).forEach((k) => {
-        const on = W2.on[W2.op] && W2.on[W2.op][k] != null ? W2.on[W2.op][k] : k in op.c;
-        const lim = W2.lim[W2.op] && W2.lim[W2.op][k] || (Array.isArray(op.c[k]) ? op.c[k] : CRIT[k].def);
+        const on = W3.on[W3.op] && W3.on[W3.op][k] != null ? W3.on[W3.op][k] : k in op.c;
+        const lim = W3.lim[W3.op] && W3.lim[W3.op][k] || (Array.isArray(op.c[k]) ? op.c[k] : CRIT[k].def);
         out.push({ k, on, lim });
       });
       return out;
     };
     const favs = getFavs();
-    if (!W2.fav || !favs.some((f) => f.n === W2.fav)) W2.fav = favs[0] ? favs[0].n : null;
+    if (!W3.fav || !favs.some((f) => f.n === W3.fav)) W3.fav = favs[0] ? favs[0].n : null;
     $("#view").innerHTML = `<h1>AAI Window</h1>
     <p class="lead">پنجره‌ی عملیات: بازه‌هایی از ۷ روز آینده که شرایط دریا برای کار انتخابی مجاز است.</p>
     <div class="label">نوع کار</div><div class="chips" id="wop"></div>
@@ -12118,7 +13338,7 @@ Mindset</textarea>
     <div class="mtools"><select id="wloc" aria-label="مکان"></select></div>
     <form class="row" id="wadd"><input type="text" id="wan" placeholder="نام نقطه‌ی جدید" aria-label="نام"><input type="text" id="wac" dir="ltr" placeholder="26.7256, 52.0726" aria-label="مختصات"><button class="btn" type="submit">افزودن</button></form>
     <div class="row mtools2">
-      <label class="mf">حداقل طول پنجره (ساعت)<input type="text" inputmode="numeric" id="wdur" value="${W2.dur}"></label>
+      <label class="mf">حداقل طول پنجره (ساعت)<input type="text" inputmode="numeric" id="wdur" value="${W3.dur}"></label>
       <div class="mf">سخت‌گیری<div class="chips" id="wst"></div></div>
     </div>
     <details class="mlim"><summary>شرایط و حدود مجاز این کار</summary>
@@ -12128,23 +13348,23 @@ Mindset</textarea>
       <div class="row mtools2"><label class="mf">مدل موج<select id="wwm">${WAVEM.map((m) => `<option value="${m[0]}">${m[1]}</option>`).join("")}</select></label>
       <label class="mf">مدل باد<select id="wwd">${MODELS.map((m) => `<option value="${m[0]}">${m[2]}</option>`).join("")}</select></label></div></details>
     <div id="wres"></div>`;
-    $("#wwm").value = W2.wm;
-    $("#wwd").value = W2.wd;
+    $("#wwm").value = W3.wm;
+    $("#wwd").value = W3.wd;
     function fillLoc() {
       const f = getFavs();
       $("#wloc").innerHTML = f.map(
-        (p) => `<option value="${esc(p.n)}"${p.n === W2.fav ? " selected" : ""}>${esc(p.n)}</option>`
+        (p) => `<option value="${esc(p.n)}"${p.n === W3.fav ? " selected" : ""}>${esc(p.n)}</option>`
       ).join("");
     }
     function drawCtl() {
       $("#wop").innerHTML = Object.entries(OPS).map(
-        ([k, v]) => `<button class="chip" aria-pressed="${k === W2.op}" data-o="${k}">${v.n}</button>`
+        ([k, v]) => `<button class="chip" aria-pressed="${k === W3.op}" data-o="${k}">${v.n}</button>`
       ).join("");
       $("#wst").innerHTML = [
         ["مناسب", "0"],
         ["مناسب و احتیاط", "1"]
       ].map(
-        ([n, v]) => `<button class="chip" aria-pressed="${+v === W2.strict}" data-s="${v}">${n}</button>`
+        ([n, v]) => `<button class="chip" aria-pressed="${+v === W3.strict}" data-s="${v}">${n}</button>`
       ).join("");
       $("#wlim").innerHTML = "<tr><th></th><th>احتیاط از</th><th>توقف از</th></tr>" + crits().map((c) => {
         const d = CRIT[c.k], flag = d.d === "flag";
@@ -12156,7 +13376,7 @@ Mindset</textarea>
     $("#wop").onclick = (e) => {
       const b = e.target.closest("[data-o]");
       if (!b) return;
-      W2.op = b.dataset.o;
+      W3.op = b.dataset.o;
       persist();
       drawCtl();
       run2();
@@ -12164,29 +13384,29 @@ Mindset</textarea>
     $("#wst").onclick = (e) => {
       const b = e.target.closest("[data-s]");
       if (!b) return;
-      W2.strict = +b.dataset.s;
+      W3.strict = +b.dataset.s;
       persist();
       drawCtl();
-      render();
+      render2();
     };
     $("#wloc").onchange = (e) => {
-      W2.fav = e.target.value;
+      W3.fav = e.target.value;
       persist();
       run2();
     };
     $("#wdur").onchange = (e) => {
       const v = parseInt(LATIN(e.target.value), 10);
       if (v >= 1 && v <= 72) {
-        W2.dur = v;
+        W3.dur = v;
         persist();
-        render();
-      } else e.target.value = W2.dur;
+        render2();
+      } else e.target.value = W3.dur;
     };
     $("#wlim").onchange = (e) => {
       const t = e.target;
       if (t.dataset.u) {
-        W2.on[W2.op] = W2.on[W2.op] || {};
-        W2.on[W2.op][t.dataset.u] = t.checked;
+        W3.on[W3.op] = W3.on[W3.op] || {};
+        W3.on[W3.op][t.dataset.u] = t.checked;
         persist();
         run2();
         return;
@@ -12199,19 +13419,19 @@ Mindset</textarea>
         }
         const c = crits().find((x) => x.k === t.dataset.l), l = c.lim.slice();
         l[+t.dataset.j] = v;
-        W2.lim[W2.op] = W2.lim[W2.op] || {};
-        W2.lim[W2.op][t.dataset.l] = l;
+        W3.lim[W3.op] = W3.lim[W3.op] || {};
+        W3.lim[W3.op][t.dataset.l] = l;
         persist();
-        render();
+        render2();
       }
     };
     $("#wwm").onchange = (e) => {
-      W2.wm = e.target.value;
+      W3.wm = e.target.value;
       persist();
       run2();
     };
     $("#wwd").onchange = (e) => {
-      W2.wd = e.target.value;
+      W3.wd = e.target.value;
       persist();
       run2();
     };
@@ -12226,17 +13446,17 @@ Mindset</textarea>
       const f = getFavs().filter((x) => x.n !== n);
       f.push({ n, lat: ll.lat, lon: ll.lon });
       store.set("mfav", f);
-      W2.fav = n;
+      W3.fav = n;
       persist();
       $("#wan").value = "";
       $("#wac").value = "";
       fillLoc();
       run2();
     };
-    let D = null, seq = 0, recs = [], sel = -1, WST = null;
+    let D2 = null, seq = 0, recs = [], sel = -1, WST = null;
     setReporter(() => WST ? rpWindow(WST) : null);
     async function run2() {
-      const my = ++seq, p = getFavs().find((f) => f.n === W2.fav);
+      const my = ++seq, p = getFavs().find((f) => f.n === W3.fav);
       if (!p) {
         $("#wres").innerHTML = '<div class="msg">یک نقطه از علاقه‌مندی‌ها انتخاب یا اضافه کنید.</div>';
         return;
@@ -12245,21 +13465,21 @@ Mindset</textarea>
       $("#wres").innerHTML = '<div class="msg" style="margin-top:16px">در حال دریافت پیش‌بینی...</div>';
       try {
         const needCu = crits().some((c) => c.on && c.k === "cu");
-        const d = await winFetch(p, W2.wm, W2.wd, needCu);
+        const d = await winFetch(p, W3.wm, W3.wd, needCu);
         if (my !== seq) return;
-        D = d;
+        D2 = d;
         recs = winRecs(d);
         sel = -1;
-        render();
+        render2();
       } catch (err) {
         if (my !== seq) return;
-        D = null;
+        D2 = null;
         $("#wres").innerHTML = `<div class="msg err" style="margin-top:16px">دریافت پیش‌بینی ناموفق بود (${esc(err.message)}). اینترنت را بررسی و دوباره تلاش کنید.<p><button class="btn" id="wretry">تلاش دوباره</button></p></div>`;
         $("#wretry").onclick = run2;
       }
     }
-    function render() {
-      if (!D) return;
+    function render2() {
+      if (!D2) return;
       const all = crits().filter((c) => c.on), act = [], dropped = [];
       all.forEach((c) => {
         if (recs.some((r) => r[c.k] != null)) act.push(c);
@@ -12278,7 +13498,7 @@ Mindset</textarea>
         return { lv: miss && lv < 2 ? -1 : lv, why, miss };
       });
       {
-        const allow = W2.strict;
+        const allow = W3.strict;
         const runs = [];
         let s = -1;
         for (let i = 0; i <= recs.length; i++) {
@@ -12289,14 +13509,14 @@ Mindset</textarea>
             s = -1;
           }
         }
-        const good = runs.filter((r) => r.n >= W2.dur), longest = runs.reduce((a, r) => !a || r.n > a.n ? r : a, null);
+        const good = runs.filter((r) => r.n >= W3.dur), longest = runs.reduce((a, r) => !a || r.n > a.n ? r : a, null);
         const inWin = /* @__PURE__ */ new Set();
         good.forEach((r) => {
           for (let i = r.s; i < r.e; i++) inWin.add(i);
         });
         WST = {
-          W: { ...W2 },
-          D,
+          W: { ...W3 },
+          D: D2,
           recs,
           lvl,
           act,
@@ -12304,21 +13524,21 @@ Mindset</textarea>
           runs,
           good,
           OPSX: OPS,
-          fav: getFavs().find((f) => f.n === W2.fav) || { n: W2.fav, lat: 0, lon: 0 },
+          fav: getFavs().find((f) => f.n === W3.fav) || { n: W3.fav, lat: 0, lon: 0 },
           inWin
         };
         const when = (ms) => fDay.format(ms) + " " + fH(ms);
         const first = good[0];
         let head;
         if (first) {
-          head = `<div class="mcard st0"><div class="mtop"><span class="mst">پنجره دارید</span><span class="mmeta">${esc(OPS[W2.op].n)} • ${esc(W2.fav)}</span></div>
+          head = `<div class="mcard st0"><div class="mtop"><span class="mst">پنجره دارید</span><span class="mmeta">${esc(OPS[W3.op].n)} • ${esc(W3.fav)}</span></div>
           <p class="owbig">${when(recs[first.s].ms)} تا ${fDay.format(recs[first.e - 1].ms + 36e5)} ${fH(recs[first.e - 1].ms + 36e5)}</p>
           <p class="muted">نزدیک‌ترین بازه‌ی ${fa(first.n)} ساعته${first.worst === 1 ? " (با شرایط احتیاط)" : ""}. ${good.length > 1 ? `در مجموع ${fa(good.length)} پنجره‌ی مناسب در ۷ روز آینده هست.` : ""}</p></div>`;
         } else {
-          head = `<div class="mcard st2"><div class="mtop"><span class="mst">پنجره‌ای پیدا نشد</span><span class="mmeta">${esc(OPS[W2.op].n)} • ${esc(W2.fav)}</span></div>
-          <p class="muted">${longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W2.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست."} حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید.</p></div>`;
+          head = `<div class="mcard st2"><div class="mtop"><span class="mst">پنجره‌ای پیدا نشد</span><span class="mmeta">${esc(OPS[W3.op].n)} • ${esc(W3.fav)}</span></div>
+          <p class="muted">${longest ? `طولانی‌ترین بازه‌ی مجاز ${fa(longest.n)} ساعت است (${when(recs[longest.s].ms)})، کمتر از ${fa(W3.dur)} ساعت لازم.` : "در ۷ روز آینده هیچ ساعتی با این حدها مجاز نیست."} حدها یا طول پنجره را تغییر دهید یا «مناسب و احتیاط» را انتخاب کنید.</p></div>`;
         }
-        const warn = (D.fbm || D.fbw ? `<p class="mwarn">مدل ${D.fbm ? "موج" : ""}${D.fbm && D.fbw ? " و " : ""}${D.fbw ? "باد" : ""} انتخابی پاسخ نداد؛ از حالت خودکار استفاده شد.</p>` : "") + (dropped.length ? `<p class="mwarn">داده‌ی ${dropped.map((c) => CRIT[c.k].n).join("، ")} برای این نقطه یا مدل موجود نیست و در تصمیم حساب نشد.</p>` : "");
+        const warn = (D2.fbm || D2.fbw ? `<p class="mwarn">مدل ${D2.fbm ? "موج" : ""}${D2.fbm && D2.fbw ? " و " : ""}${D2.fbw ? "باد" : ""} انتخابی پاسخ نداد؛ از حالت خودکار استفاده شد.</p>` : "") + (dropped.length ? `<p class="mwarn">داده‌ی ${dropped.map((c) => CRIT[c.k].n).join("، ")} برای این نقطه یا مدل موجود نیست و در تصمیم حساب نشد.</p>` : "");
         const wl = good.length ? `<h3 class="mh">پنجره‌ها</h3><div class="wlist">${good.slice(0, 8).map(
           (r) => `<div class="wl st${r.worst}"><b>${when(recs[r.s].ms)} ← ${fH(recs[r.e - 1].ms + 36e5)}</b><span>${fa(r.n)} ساعت${r.worst === 1 ? " • احتیاط" : " • مناسب"}</span></div>`
         ).join("")}</div>` : "";
@@ -12352,7 +13572,7 @@ Mindset</textarea>
             const b = e.target.closest("[data-i]");
             if (!b) return;
             sel = +b.dataset.i;
-            render();
+            render2();
           };
       }
     }
@@ -12362,6 +13582,11 @@ Mindset</textarea>
   // src/js/app/router.js
   var VIEWS = {
     clock,
+    calendar,
+    photo,
+    pdf: pdfTool,
+    units,
+    qr,
     youtube: youtubeAlt,
     apps: appsView,
     torrent: torrentView,
@@ -12378,8 +13603,13 @@ Mindset</textarea>
     post: postTool,
     postedit: postEditor
   };
-  var NAMES = {
+  var NAMES2 = {
     clock: "",
+    calendar: "تقویم",
+    photo: "عکس",
+    pdf: "PDF",
+    units: "تبدیل واحد",
+    qr: "QR",
     apps: "دانلود برنامه",
     torrent: "تورنت ابری",
     youtube: "YouTube",
@@ -12404,7 +13634,7 @@ Mindset</textarea>
     const n = (location.hash || "#home").slice(1);
     const k = VIEWS[n] ? n : "home";
     $("#rep").hidden = !REPORT_KITS.has(k);
-    $("#crumb").textContent = NAMES[k];
+    $("#crumb").textContent = NAMES2[k];
     groupNav(k);
     syncMobBar();
     VIEWS[k]();

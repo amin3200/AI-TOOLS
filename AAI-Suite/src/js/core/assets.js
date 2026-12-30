@@ -7,6 +7,9 @@ export const ASSETS = {
   tesseractOptions: {},
   pdfJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   pdfWorker: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
+  pdfLibJs: 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+  qrJs: 'https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js',
+  jsqrJs: 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
   fontDir: null, // the offline site points this at its bundled report fonts
   ...globalThis.AAI_ASSETS,
 };

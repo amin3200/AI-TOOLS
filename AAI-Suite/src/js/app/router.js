@@ -1,4 +1,9 @@
 import { mobResume, syncMobBar } from '../trail/mob.js';
+import { calendar } from '../calendar/view.js';
+import { pdfTool } from '../tools/pdf.js';
+import { photo } from '../tools/photo.js';
+import { qr } from '../tools/qr.js';
+import { units } from '../tools/units.js';
 import { clock } from './clock.js';
 import { groupNav, home } from './home.js';
 import { backtest } from '../compare/backtest.js';
@@ -21,6 +26,11 @@ import { opwin } from '../window/view.js';
 
 const VIEWS = {
   clock,
+  calendar,
+  photo,
+  pdf: pdfTool,
+  units,
+  qr,
   youtube: youtubeAlt,
   apps: appsView,
   torrent: torrentView,
@@ -39,6 +49,11 @@ const VIEWS = {
 };
 const NAMES = {
   clock: '',
+  calendar: 'تقویم',
+  photo: 'عکس',
+  pdf: 'PDF',
+  units: 'تبدیل واحد',
+  qr: 'QR',
   apps: 'دانلود برنامه',
   torrent: 'تورنت ابری',
   youtube: 'YouTube',

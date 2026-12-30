@@ -18,6 +18,9 @@ const core = [
   ...['arabic', 'latin'].map((s) => [nm(`@fontsource-variable/estedad/files/estedad-${s}-wght-normal.woff2`), `vendor/font/estedad-${s}.woff2`]),
   ...[['shabnam-font', ['Shabnam', 'Shabnam-Bold']], ['sahel-font', ['Sahel', 'Sahel-Bold', 'Sahel-Black']], ['samim-font', ['Samim', 'Samim-Bold']]]
     .flatMap(([pkg, names]) => names.map((n) => [nm(`${pkg}/dist/${n}.woff2`), `vendor/font/${n}.woff2`])),
+  [nm('pdf-lib/dist/pdf-lib.min.js'), 'vendor/tools/pdf-lib.min.js'],
+  [nm('qrcode-generator/dist/qrcode.js'), 'vendor/tools/qrcode.js'],
+  [nm('jsqr/dist/jsQR.js'), 'vendor/tools/jsQR.js'],
   [new URL('src/pwa/font.css', root), 'vendor/font/font.css'],
   [new URL('charts/fpso-area-map.png', root), 'charts/fpso-area-map.png'],
   [new URL('src/pwa/pwa.js', root), 'pwa.js'],
@@ -40,7 +43,8 @@ const assets = `<script>
 window.AAI_ASSETS={leafletCss:u('vendor/leaflet/leaflet.css'),leafletJs:u('vendor/leaflet/leaflet.js'),
 tesseractJs:u('vendor/ocr/tesseract.min.js'),
 tesseractOptions:{workerPath:u('vendor/ocr/worker.min.js'),corePath:u('vendor/ocr/core'),langPath:u('vendor/ocr/lang')},
-pdfJs:u('vendor/pdf/pdf.min.js'),pdfWorker:u('vendor/pdf/pdf.worker.min.js'),fontDir:u('vendor/font/')};})();
+pdfJs:u('vendor/pdf/pdf.min.js'),pdfWorker:u('vendor/pdf/pdf.worker.min.js'),
+pdfLibJs:u('vendor/tools/pdf-lib.min.js'),qrJs:u('vendor/tools/qrcode.js'),jsqrJs:u('vendor/tools/jsQR.js'),fontDir:u('vendor/font/')};})();
 </script>
 `;
 const head = `<link rel="manifest" href="manifest.webmanifest">

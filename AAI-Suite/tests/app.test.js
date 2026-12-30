@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { preparePage } from './helpers.js';
 
 const APP = new URL('../AAI%20Suite%20Updated.html', import.meta.url).href;
-const ROUTES = ['home', 'weather', 'marine', 'window', 'compare', 'backtest', 'trail', 'ocr', 'table', 'post', 'postedit', 'youtube', 'apps'];
+const ROUTES = ['home', 'calendar', 'photo', 'pdf', 'units', 'qr', 'weather', 'marine', 'window', 'compare', 'backtest', 'trail', 'ocr', 'table', 'post', 'postedit', 'youtube', 'apps'];
 
 describe('AAI Suite (built file)', () => {
   let browser, context;

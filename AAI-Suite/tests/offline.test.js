@@ -44,13 +44,22 @@ describe('offline site', () => {
   const go = (hash) => page.evaluate((h) => { location.hash = h; }, hash);
 
   it('opens again with the server gone', async () => {
-    assert.equal(await page.locator('.cat').count(), 4);
+    assert.equal(await page.locator('.cat').count(), 5);
     for (const name of ['weather', 'marine', 'window', 'trail', 'ocr', 'post', 'home']) {
       await go(name);
       await page.waitForTimeout(300);
       assert.ok((await page.locator('#view').innerText()).length > 0, `${name} is empty`);
     }
     assert.deepEqual(errors, []);
+  });
+
+  it('makes a QR code while offline', async () => {
+    external.length = 0;
+    await go('qr');
+    await page.locator('[name="text"]').fill('AAI');
+    await page.locator('#qform button').click();
+    await page.locator('#qout').waitFor();
+    assert.deepEqual(external, []);
   });
 
   it('loads the map library and font from the cache', async () => {
