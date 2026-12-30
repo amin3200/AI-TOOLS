@@ -6570,7 +6570,7 @@ body.rpt-open{overflow:hidden}
           weight: 1,
           fillColor: TYPES[type][1],
           fillOpacity: 0.95
-        }).bindPopup(pop).addTo(layer);
+        }).bindTooltip(esc(name), { direction: "top", offset: [0, -6] }).bindPopup(pop).addTo(layer);
       }
     }
     async function start() {

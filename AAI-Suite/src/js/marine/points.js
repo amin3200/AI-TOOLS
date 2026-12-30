@@ -92,6 +92,7 @@ export function bindPoints(onAdd) {
         fillColor: TYPES[type][1],
         fillOpacity: 0.95,
       })
+        .bindTooltip(esc(name), { direction: 'top', offset: [0, -6] })
         .bindPopup(pop)
         .addTo(layer);
     }
