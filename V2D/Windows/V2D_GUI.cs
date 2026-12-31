@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
-class AminYtD : Form {
+class V2D : Form {
     TextBox link = new TextBox(), folder = new TextBox(), from = new TextBox(), to = new TextBox();
     bool queueRunning, scheduledRun, lastSuccess;
     CheckBox fa = new CheckBox { Text = "فارسی", AutoSize = true }, en = new CheckBox { Text = "انگلیسی", AutoSize = true };
@@ -21,12 +21,12 @@ class AminYtD : Form {
     Button start = new Button(), cancel = new Button();
     Process job;
     bool cancelled;
-    string tools = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AminYtD", "tools-__BUILD_ID__");
+    string tools = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "V2D", "tools-__BUILD_ID__");
 
     [STAThread] static void Main(string[] args) {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        var form = new AminYtD();
+        var form = new V2D();
         if (Array.IndexOf(args,"--run-queue") >= 0) form.Shown += async delegate {
             form.scheduledRun = true;
             await form.RunQueue();
@@ -35,8 +35,8 @@ class AminYtD : Form {
         };
         Application.Run(form);
     }
-    AminYtD() {
-        Text = "AminYtD"; ClientSize = new Size(760, 650); MinimumSize = new Size(690, 670);
+    V2D() {
+        Text = "V2D"; ClientSize = new Size(760, 650); MinimumSize = new Size(690, 670);
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(246,248,252); RightToLeft = RightToLeft.Yes; RightToLeftLayout = true;
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 1, RowCount = 14 };
@@ -46,7 +46,7 @@ class AminYtD : Form {
         panel.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         panel.RowStyles.Add(new RowStyle(SizeType.Absolute,43));
         Controls.Add(panel);
-        panel.Controls.Add(new Label { Text = "AminYtD | دانلودر یوتیوب", Dock = DockStyle.Fill, Font = new Font("Segoe UI",18,FontStyle.Bold), ForeColor = Color.FromArgb(25,48,84) });
+        panel.Controls.Add(new Label { Text = "V2D | دانلودر یوتیوب", Dock = DockStyle.Fill, Font = new Font("Segoe UI",18,FontStyle.Bold), ForeColor = Color.FromArgb(25,48,84) });
         link.RightToLeft = RightToLeft.No;
         link.KeyDown += delegate(object sender, KeyEventArgs e) {
             if ((e.Control && e.KeyCode == Keys.V) || (e.Shift && e.KeyCode == Keys.Insert)) {
@@ -76,7 +76,7 @@ class AminYtD : Form {
         hint.SetToolTip(from, "ثانیه یا دقیقه:ثانیه؛ مثال 01:25. خالی یعنی از ابتدا.");
         hint.SetToolTip(to, "ثانیه یا دقیقه:ثانیه؛ مثال 02:10. خالی یعنی تا آخر.");
         folder.RightToLeft = RightToLeft.No;
-        folder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "AminYtD");
+        folder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "V2D");
         panel.Controls.Add(Row("مسیر ذخیره", folder, ActionButton("انتخاب پوشه", ChooseFolder)));
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
         start = ActionButton("شروع دانلود", async delegate { if (!queueRunning) await Download(); }); start.BackColor = Color.FromArgb(35,87,170); start.ForeColor = Color.White; start.FlatStyle = FlatStyle.Flat;
@@ -284,7 +284,7 @@ class AminYtD : Form {
         if ((subtitlesOnly || wantTxt) && !wantFa && !wantEn) {
             Notify("حداقل یک زبان زیرنویس را انتخاب کنید."); return;
         }
-        string scratch = Path.Combine(Path.GetTempPath(),"AminYtD-" + Guid.NewGuid().ToString("N"));
+        string scratch = Path.Combine(Path.GetTempPath(),"V2D-" + Guid.NewGuid().ToString("N"));
         start.Enabled = false; downloadError = null; finishedFile = null; progress.Value = 0; cancelled = false;
         try {
             var dir = OutputDir(); Directory.CreateDirectory(dir);
@@ -302,7 +302,7 @@ class AminYtD : Form {
             string common = "--ignore-config --no-playlist --windows-filenames --newline --encoding utf-8 --ffmpeg-location " + Q(tools) + " --js-runtimes " + Q("deno:" + Path.Combine(tools,"deno.exe"));
             string target = " -- " + Q(url.AbsoluteUri);
             string rangeArgs = section ? " --download-sections " + Q("*" + span) : "";
-            var info = new ProcessStartInfo(Path.Combine(tools,"yt-dlp.exe"), common + " --no-overwrites --no-simulate --progress --print after_move:AMINYTD_FILE:%(filepath)s " + format + rangeArgs + " --output " + Q(template) + target);
+            var info = new ProcessStartInfo(Path.Combine(tools,"yt-dlp.exe"), common + " --no-overwrites --no-simulate --progress --print after_move:V2D_FILE:%(filepath)s " + format + rangeArgs + " --output " + Q(template) + target);
             info.UseShellExecute = false; info.CreateNoWindow = true; info.RedirectStandardOutput = info.RedirectStandardError = true;
             info.StandardOutputEncoding = info.StandardErrorEncoding = Encoding.UTF8;
             if (!subtitlesOnly) using (var p = new Process { StartInfo = info }) {
@@ -357,7 +357,7 @@ class AminYtD : Form {
         } catch (Exception ex) { ShowDownloadError(ex.Message); }
         finally { job = null; start.Enabled = true; cancel.Enabled = false; try { if (Directory.Exists(scratch)) Directory.Delete(scratch,true); } catch (IOException) {} catch (UnauthorizedAccessException) {} }
     }
-    string QueueDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"AminYtD","Queue"); } }
+    string QueueDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"V2D","Queue"); } }
     bool Busy { get { return queueRunning || !start.Enabled; } }
     void Notify(string message) { if (scheduledRun) status.Text = message; else MessageBox.Show(this,message,Text); }
     string[] QueueFiles() { Directory.CreateDirectory(QueueDir); var files = Directory.GetFiles(QueueDir,"*.item"); Array.Sort(files,StringComparer.Ordinal); return files; }
@@ -429,7 +429,7 @@ class AminYtD : Form {
                 string boundary = chosen.ToString("yyyy-MM-dd'T'HH:mm:ss",System.Globalization.CultureInfo.InvariantCulture);
                 File.WriteAllText(xml,"<?xml version=\"1.0\" encoding=\"UTF-16\"?><Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\"><Triggers><TimeTrigger><StartBoundary>" + boundary + "</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers><Principals><Principal id=\"User\"><UserId>" + sid + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals><Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable></Settings><Actions Context=\"User\"><Exec><Command>" + exe + "</Command><Arguments>--run-queue</Arguments></Exec></Actions></Task>",Encoding.Unicode);
                 string log;
-                if (RunUtility(Path.Combine(Environment.SystemDirectory,"schtasks.exe"),"/Create /TN " + Q("AminYtD-Queue-" + sid) + " /XML " + Q(xml) + " /F",out log) != 0) throw new IOException(log);
+                if (RunUtility(Path.Combine(Environment.SystemDirectory,"schtasks.exe"),"/Create /TN " + Q("V2D-Queue-" + sid) + " /XML " + Q(xml) + " /F",out log) != 0) throw new IOException(log);
                 status.Text = "زمان‌بندی ثبت شد: " + when.Value.ToString("yyyy-MM-dd HH:mm");
             } catch (Exception ex) { Notify(ex.Message); }
             finally { File.Delete(xml); }
@@ -463,7 +463,7 @@ class AminYtD : Form {
     void Report(object sender, DataReceivedEventArgs e) {
         if (e.Data == null || IsDisposed) return;
         string line = e.Data;
-        const string marker = "AMINYTD_FILE:";
+        const string marker = "V2D_FILE:";
         if (line.StartsWith(marker,StringComparison.Ordinal)) { finishedFile = line.Substring(marker.Length); return; }
         var match = Regex.Match(line,@"^\[download\]\s+(\d+(?:\.\d+)?)%");
         bool error = line.StartsWith("ERROR:",StringComparison.OrdinalIgnoreCase);

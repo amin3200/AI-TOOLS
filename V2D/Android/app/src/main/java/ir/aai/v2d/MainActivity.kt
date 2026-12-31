@@ -1,4 +1,4 @@
-package ir.amin.ytd
+package ir.aai.v2d
 
 import android.app.Activity
 import android.os.Bundle
@@ -26,7 +26,7 @@ class MainActivity : Activity() {
         fun label(s: String, size: Float = 16f) = TextView(this).apply { text = s; textSize = size; setPadding(0,dp(10),0,dp(8)); panel.addView(this) }
         fun button(s: String) = Button(this).apply { text = s; isAllCaps = false; panel.addView(this) }
         fun spinner(items: List<String>) = Spinner(this).apply { adapter = ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,items); panel.addView(this,LinearLayout.LayoutParams(-1,dp(48))) }
-        label("AminYtD | دانلودر یوتیوب",24f).apply { setTextColor(green) }
+        label("V2D | دانلودر یوتیوب",24f).apply { setTextColor(green) }
         val link = EditText(this).apply { hint = "لینک ویدیو"; textDirection = View.TEXT_DIRECTION_LTR; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; setSingleLine(); panel.addView(this) }
         button("چسباندن لینک").setOnClickListener {
             val clip = (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
@@ -48,7 +48,7 @@ class MainActivity : Activity() {
         val from = timeField("شروع؛ مثال: 01:25")
         val to = timeField("پایان؛ مثال: 02:10")
         label("هر دو را خالی بگذارید تا کل ویدیو دانلود شود. قالب: ثانیه، دقیقه:ثانیه یا ساعت:دقیقه:ثانیه.",14f)
-        label("پوشهٔ ذخیره: Downloads/AminYtD",14f)
+        label("پوشهٔ ذخیره: Downloads/V2D",14f)
         val start = button("شروع دانلود")
         val update = button("آپدیت yt-dlp")
         val progress = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { progressTintList = ColorStateList.valueOf(green); panel.addView(this,LinearLayout.LayoutParams(-1,dp(8))) }
@@ -107,7 +107,7 @@ class MainActivity : Activity() {
                     val file = dir.listFiles()?.singleOrNull { it.isFile && it.extension == ext } ?: error("فایل نهایی پیدا نشد.")
                     val values = ContentValues().apply {
                         put(MediaStore.MediaColumns.DISPLAY_NAME,file.name); put(MediaStore.MediaColumns.MIME_TYPE,if (audio) "audio/mpeg" else "video/mp4")
-                        put(MediaStore.MediaColumns.RELATIVE_PATH,"Download/AminYtD/"); put(MediaStore.MediaColumns.IS_PENDING,1)
+                        put(MediaStore.MediaColumns.RELATIVE_PATH,"Download/V2D/"); put(MediaStore.MediaColumns.IS_PENDING,1)
                     }
                     val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,values) ?: error("ساخت فایل خروجی ناموفق بود.")
                     try {

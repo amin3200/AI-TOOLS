@@ -49,6 +49,7 @@ const GROUPS = [
     desc: 'ویدئو، صدا و زیرنویس YouTube ، منابع جایگزین Google Play و تورنت ابری',
     tools: [
       ['youtube', 'YouTube'],
+      ['v2d', 'V2D · دانلود ویدئو', 'https://amin3200.github.io/AI-TOOLS/v2d/'],
       ['apps', 'برنامه‌ها'],
       ['torrent', 'تورنت ابری'],
     ],
@@ -75,7 +76,7 @@ export function groupNav(k) {
   el.hidden = !g || g.tools.length < 2;
   el.innerHTML = g
     ? g.tools
-        .map((t) => `<a href="#${t[0]}"${t[0] === id ? ' aria-current="page"' : ''}>${t[1]}</a>`)
+        .map((t) => `<a href="${t[2] || `#${t[0]}`}"${t[0] === id ? ' aria-current="page"' : ''}>${t[1]}</a>`)
         .join('')
     : '';
 }
@@ -105,7 +106,7 @@ const catCard = (g, live) => `<section class="cat cat-${g.key}">
   <div class="icons">${g.tools.map((t) => TILE_SVG[t[0]]).join('')}</div>
   <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
   ${g.key !== 'sea' ? `<p>${g.desc}</p>` : live ? '<div class="live" id="livebox" aria-live="polite"></div>' : `<p>${g.desc}</p>`}
-  <div class="cat-tools">${g.tools.map((t) => `<a href="#${t[0]}">${t[1]}</a>`).join('')}</div>
+  <div class="cat-tools">${g.tools.map((t) => `<a href="${t[2] || `#${t[0]}`}">${t[1]}</a>`).join('')}</div>
   ${g.key === 'sea' ? '<button class="tgear" id="tgear" aria-expanded="false" aria-controls="tset">⚙ تنظیم نمایش</button>' : ''}
 </section>${g.key === 'sea' ? tileSettings() : ''}`;
 /* کاشی ویس به متن: صفحه‌اش جداست و فقط در نسخه‌ی آنلاین ساخته می‌شود */
@@ -117,7 +118,7 @@ const voiceCard = () => {
     .join('');
   return `<section class="cat cat-voice">
   <svg class="voice-wave" viewBox="0 0 114 48" aria-hidden="true">${bars}</svg>
-  <a class="cat-main" href="${url}"><strong>ویس به متن · <bdi>AAIV2T</bdi></strong></a>
+  <a class="cat-main" href="${url}"><strong>ویس به متن · <bdi>V2T</bdi></strong></a>
   <p>ضبط صدا یا فایل صوتی را به متن فارسی تبدیل کنید؛ صدا از دستگاه شما خارج نمی‌شود.</p>
 </section>`;
 };

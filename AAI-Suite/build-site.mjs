@@ -44,7 +44,7 @@ window.AAI_ASSETS={leafletCss:u('vendor/leaflet/leaflet.css'),leafletJs:u('vendo
 tesseractJs:u('vendor/ocr/tesseract.min.js'),
 tesseractOptions:{workerPath:u('vendor/ocr/worker.min.js'),corePath:u('vendor/ocr/core'),langPath:u('vendor/ocr/lang')},
 pdfJs:u('vendor/pdf/pdf.min.js'),pdfWorker:u('vendor/pdf/pdf.worker.min.js'),
-pdfLibJs:u('vendor/tools/pdf-lib.min.js'),qrJs:u('vendor/tools/qrcode.js'),jsqrJs:u('vendor/tools/jsQR.js'),fontDir:u('vendor/font/'),voice:u('aaiv2t/')};})();
+pdfLibJs:u('vendor/tools/pdf-lib.min.js'),qrJs:u('vendor/tools/qrcode.js'),jsqrJs:u('vendor/tools/jsQR.js'),fontDir:u('vendor/font/'),voice:u('v2t/')};})();
 </script>
 `;
 const head = `<link rel="manifest" href="manifest.webmanifest">
@@ -76,13 +76,13 @@ export async function buildSite(app) {
   let html = replaceOnce(app, /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n<link rel="preconnect"[^\n]*\n<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com[^\n]*/, head);
   html = replaceOnce(html, /<script>\n\(\(\) => \{/, `${assets}<script src="pwa.js" defer></script>\n<script>\n(() => {`);
   await writeFile(new URL('index.html', site), html);
-  // AminYtD download page, with the same styles, font and logo as the app.
+  // V2D download page, with the same styles, font and logo as the app.
   const read = (path) => readFile(new URL(path, root), 'utf8');
   const logo = (await read('src/index.html')).match(/<button class="brand"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/)?.[1] ?? '';
-  let ytd = replaceOnce(await read('src/aminytd/page.html'), /\/\* @@STYLES@@ \*\//, await read('src/styles/base.css'));
+  let ytd = replaceOnce(await read('src/v2d/page.html'), /\/\* @@STYLES@@ \*\//, await read('src/styles/base.css'));
   ytd = replaceOnce(ytd, /<!-- @@LOGO@@ -->/, logo);
-  await mkdir(new URL('aminytd/', site), { recursive: true });
-  await writeFile(new URL('aminytd/index.html', site), ytd);
+  await mkdir(new URL('v2d/', site), { recursive: true });
+  await writeFile(new URL('v2d/index.html', site), ytd);
   // The Android widget reads new passages from here, without a new APK.
   await cp(new URL('src/js/app/book.json', root), new URL('book.json', site));
 

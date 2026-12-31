@@ -4144,6 +4144,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     units: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#1a73e8"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 38h54l-12-12M78 62H24l12 12"/></g></svg>`,
     qr: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#202124"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 24h18v18H24zM58 24h18v18H58zM24 58h18v18H24zM58 58h6v6h-6zM74 58v18H60"/></g></svg>`,
     measure: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#e37400"/><g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M22 58h56M22 46v24M78 46v24M38 58v-10M50 58v-14M62 58v-10"/></g></svg>`,
+    v2d: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="6" width="88" height="88" rx="22" fill="#6f42c1"/><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M50 24v36M34 46l16 16 16-16M28 76h44"/></g></svg>`,
     youtube: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="18" width="90" height="64" rx="18" fill="#f00"/><path d="M41 34v32l27-16z" fill="white"/></svg>`,
     weather: `<svg viewBox="0 0 100 100" aria-hidden="true">${sunSvg(36, 36, 14)}${cloudSvg(20, 36, 72, CLOUD)}</svg>`,
     marine: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 66c10-9 20-9 30 0s20 9 30 0 15-6 20-3" fill="none" stroke="#1a73e8" stroke-width="6" stroke-linecap="round"/><path d="M10 82c10-9 20-9 30 0s20 9 30 0 15-6 20-3" fill="none" stroke="#4285f4" stroke-width="6" stroke-linecap="round" opacity=".55"/><path d="M26 54l8-26h32l8 26z" style="fill:var(--tile)"/><rect x="46" y="14" width="8" height="14" rx="2" fill="#d93025"/></svg>`,
@@ -4528,6 +4529,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
       desc: "ویدئو، صدا و زیرنویس YouTube ، منابع جایگزین Google Play و تورنت ابری",
       tools: [
         ["youtube", "YouTube"],
+        ["v2d", "V2D · دانلود ویدئو", "https://amin3200.github.io/AI-TOOLS/v2d/"],
         ["apps", "برنامه‌ها"],
         ["torrent", "تورنت ابری"]
       ]
@@ -4549,7 +4551,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   function groupNav(k) {
     const id = SUBVIEW[k] || k, g = GROUPS2.find((g2) => g2.tools.some((t) => t[0] === id)), el = $("#gnav");
     el.hidden = !g || g.tools.length < 2;
-    el.innerHTML = g ? g.tools.map((t) => `<a href="#${t[0]}"${t[0] === id ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("") : "";
+    el.innerHTML = g ? g.tools.map((t) => `<a href="${t[2] || `#${t[0]}`}"${t[0] === id ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("") : "";
   }
   var art = (body, cls2) => `<svg class="art ${cls2 || ""}" viewBox="0 0 200 48" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${body}</svg>`;
   var ART = {
@@ -4571,7 +4573,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   <div class="icons">${g.tools.map((t) => TILE_SVG[t[0]]).join("")}</div>
   <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
   ${g.key !== "sea" ? `<p>${g.desc}</p>` : live ? '<div class="live" id="livebox" aria-live="polite"></div>' : `<p>${g.desc}</p>`}
-  <div class="cat-tools">${g.tools.map((t) => `<a href="#${t[0]}">${t[1]}</a>`).join("")}</div>
+  <div class="cat-tools">${g.tools.map((t) => `<a href="${t[2] || `#${t[0]}`}">${t[1]}</a>`).join("")}</div>
   ${g.key === "sea" ? '<button class="tgear" id="tgear" aria-expanded="false" aria-controls="tset">⚙ تنظیم نمایش</button>' : ""}
 </section>${g.key === "sea" ? tileSettings() : ""}`;
   var voiceCard = () => {
@@ -4580,7 +4582,7 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
     const bars = [10, 22, 34, 18, 40, 28, 14, 36, 24, 12, 30, 20].map((h, i) => `<rect x="${i * 10}" y="${24 - h / 2}" width="4" height="${h}" rx="2" style="animation-delay:${-i * 0.17}s"/>`).join("");
     return `<section class="cat cat-voice">
   <svg class="voice-wave" viewBox="0 0 114 48" aria-hidden="true">${bars}</svg>
-  <a class="cat-main" href="${url}"><strong>ویس به متن · <bdi>AAIV2T</bdi></strong></a>
+  <a class="cat-main" href="${url}"><strong>ویس به متن · <bdi>V2T</bdi></strong></a>
   <p>ضبط صدا یا فایل صوتی را به متن فارسی تبدیل کنید؛ صدا از دستگاه شما خارج نمی‌شود.</p>
 </section>`;
   };
