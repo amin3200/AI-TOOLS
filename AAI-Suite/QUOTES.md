@@ -3,10 +3,10 @@
 > این فایل برای دستیار (یا آدم) بعدی است. پیش از افزودن بند تازه آن را کامل بخوان و بدون پرسیدن توضیح، همین روال را اجرا کن.
 
 ## وضعیت
-- بندهای موجود: ۱ تا 400. بندِ بعدی: 401.
+- بندهای موجود: ۱ تا 500. بندِ بعدی: 501.
 - فایل داده: `AAI-Suite/src/js/app/book.json` (سایت و ویجت اندروید هر دو از همین می‌خوانند).
 
-## وقتی گفته شد «۴۰۱ تا ۵۰۰ را برو» (یا هر بازه‌ی دیگر)
+## وقتی گفته شد «۵۰۱ به بعد را برو» (یا هر بازه‌ی دیگر)
 1. بندهای تازه را به **انتهای** `book.json` اضافه کن؛ بندهای قبلی را تغییر نده و جابه‌جا نکن.
 2. قالب هر بند: `{"ref":"کتاب ۲، بند ۱","text":"<فارسی>","en":"<انگلیسی>"}` (ارقام ref فارسی).
 3. انگلیسی: **فقط** از `AAI-Suite/QUOTES-SOURCE.md`، عیناً؛ می‌توان چند جمله‌ی پیوسته از آغاز پاراگراف را برداشت (از حافظه یا اینترنت ننویس). از ردیف‌هایی که «—» دارند انتخاب کن و شماره‌ی تازه را همان‌جا بنویس.
@@ -425,3 +425,103 @@
 | 398 | کتاب ۱۲، بند ۲۷ | 12.30 | Constantly bring to thy recollection those who |
 | 399 | کتاب ۱۲، بند ۳۰ | 12.33 | There is one light of the sun, |
 | 400 | کتاب ۱۲، بند ۳۲ | 12.35 | How small a part of the boundless |
+| 401 | کتاب ۱، بند ۸ | 1.8 | From Apollonius I learned freedom of will |
+| 402 | کتاب ۱، بند ۱۰ | 1.10 | From Alexander the grammarian, to refrain from |
+| 403 | کتاب ۱، بند ۱۵ | 1.15 | From Maximus I learned self-government, and not |
+| 404 | کتاب ۱، بند ۱۷ | 1.17 | To the gods I am indebted for |
+| 405 | کتاب ۲، بند ۴ | 2.4 | Remember how long thou hast been putting |
+| 406 | کتاب ۲، بند ۷ | 2.7 | Do the things external which fall upon |
+| 407 | کتاب ۲، بند ۱۰ | 2.10 | Theophrastus, in his comparison of bad acts—such |
+| 408 | کتاب ۲، بند ۱۳ | 2.13 | Nothing is more wretched than a man |
+| 409 | کتاب ۲، بند ۱۶ | 2.16 | The soul of man does violence to |
+| 410 | کتاب ۳، بند ۱ | 3.1 | We ought to consider not only that |
+| 411 | کتاب ۳، بند ۲ | 3.2 | We ought to observe also that even |
+| 412 | کتاب ۳، بند ۴ | 3.4 | Do not waste the remainder of thy |
+| 413 | کتاب ۳، بند ۶ | 3.6 | If thou findest in human life anything |
+| 414 | کتاب ۳، بند ۸ | 3.8 | In the mind of one who is |
+| 415 | کتاب ۳، بند ۱۱ | 3.11 | To the aids which have been mentioned |
+| 416 | کتاب ۳، بند ۱۳ | 3.13 | As physicians have always their instruments and |
+| 417 | کتاب ۳، بند ۱۶ | 3.16 | Body, soul, intelligence: to the body belong |
+| 418 | کتاب ۴، بند ۳ | 4.4 | This then remains: Remember to retire into |
+| 419 | کتاب ۴، بند ۱۰ | 4.11 | Consider that everything which happens, happens justly, |
+| 420 | کتاب ۴، بند ۱۹ | 4.20 | He who has a vehement desire for |
+| 421 | کتاب ۴، بند ۲۴ | 4.26 | Occupy thyself with few things, says the |
+| 422 | کتاب ۴، بند ۲۹ | 4.31 | If he is a stranger to the |
+| 423 | کتاب ۴، بند ۳۲ | 4.34 | Consider, for example, the times of Vespasian. |
+| 424 | کتاب ۴، بند ۳۳ | 4.35 | The words which were formerly familiar are |
+| 425 | کتاب ۴، بند ۳۹ | 4.41 | What is evil to thee does not |
+| 426 | کتاب ۴، بند ۴۵ | 4.47 | In the series of things those which |
+| 427 | کتاب ۴، بند ۴۸ | 4.50 | Think continually how many physicians are dead |
+| 428 | کتاب ۵، بند ۳ | 5.3 | Judge every word and deed which are |
+| 429 | کتاب ۵، بند ۴ | 5.4 | I go through the things which happen |
+| 430 | کتاب ۵، بند ۶ | 5.6 | One man, when he has done a |
+| 431 | کتاب ۵، بند ۹ | 5.9 | Be not disgusted, nor discouraged, nor dissatisfied, |
+| 432 | کتاب ۵، بند ۱۲ | 5.12 | What kind of things those are which |
+| 433 | کتاب ۵، بند ۱۵ | 5.15 | None of these things ought to be |
+| 434 | کتاب ۵، بند ۲۸ | 5.28 | Art thou angry with him whose armpits |
+| 435 | کتاب ۵، بند ۳۱ | 5.33 | And call to recollection both how many |
+| 436 | کتاب ۵، بند ۳۴ | 5.38 | Thou canst pass thy life in an |
+| 437 | کتاب ۶، بند ۱۰ | 6.10 | The universe is either a confusion, and |
+| 438 | کتاب ۶، بند ۱۳ | 6.13 | When we have meat before us and |
+| 439 | کتاب ۶، بند ۱۶ | 6.16 | Neither is transpiration, as in plants, a |
+| 440 | کتاب ۶، بند ۲۰ | 6.20 | In the gymnastic exercises suppose that a |
+| 441 | کتاب ۶، بند ۲۶ | 6.26 | If any man should propose to thee |
+| 442 | کتاب ۶، بند ۳۲ | 6.32 | I consist of a little body and |
+| 443 | کتاب ۶، بند ۳۶ | 6.36 | Asia, Europe are corners of the universe: |
+| 444 | کتاب ۶، بند ۴۲ | 6.42 | We are all working together to one |
+| 445 | کتاب ۶، بند ۵۰ | 6.49 | Let us try to persuade them [men]. |
+| 446 | کتاب ۷، بند ۲ | 7.2 | How can our principles become dead, unless |
+| 447 | کتاب ۷، بند ۱۳ | 7.13 | Just as it is with the members |
+| 448 | کتاب ۷، بند ۱۸ | 7.18 | Is any man afraid of change? Why |
+| 449 | کتاب ۷، بند ۴۳ | 7.42 | No joining others in their wailing, no |
+| 450 | کتاب ۷، بند ۴۹ | 7.48 | Consider the past; such great changes of |
+| 451 | کتاب ۷، بند ۵۵ | 7.55 | Do not look around thee to discover |
+| 452 | کتاب ۷، بند ۵۸ | 7.59 | In everything which happens keep before thy |
+| 453 | کتاب ۷، بند ۶۶ | 7.67 | How do we know if Telauges was |
+| 454 | کتاب ۷، بند ۶۸ | 7.69 | It is in thy power to live |
+| 455 | کتاب ۸، بند ۱ | 8.1 | This reflection also tends to the removal |
+| 456 | کتاب ۸، بند ۷ | 8.7 | Every nature is contented with itself when |
+| 457 | کتاب ۸، بند ۱۷ | 8.17 | If a thing is in thy own |
+| 458 | کتاب ۸، بند ۲۵ | 8.27 | Lucilla saw Verus die, and then Lucilla |
+| 459 | کتاب ۸، بند ۳۲ | 8.34 | It is thy duty to order thy |
+| 460 | کتاب ۸، بند ۳۴ | 8.36 | If thou didst ever see a hand |
+| 461 | کتاب ۸، بند ۳۶ | 8.38 | Do not disturb thyself by thinking of |
+| 462 | کتاب ۸، بند ۴۱ | 8.43 | Hindrance to the perceptions of sense is |
+| 463 | کتاب ۸، بند ۴۹ | 8.51 | Say nothing more to thyself than what |
+| 464 | کتاب ۸، بند ۵۱ | 8.54 | Suppose that men kill thee, cut thee |
+| 465 | کتاب ۸، بند ۵۷ | 8.60 | The sun appears to be poured down, |
+| 466 | کتاب ۹، بند ۱ | 9.1 | He who acts unjustly acts impiously. For |
+| 467 | کتاب ۹، بند ۳ | 9.3 | Do not despise death, but be well |
+| 468 | کتاب ۹، بند ۲۱ | 9.21 | Termination of activity, cessation from movement and |
+| 469 | کتاب ۹، بند ۲۷ | 9.27 | When another blames thee or hates thee, |
+| 470 | کتاب ۹، بند ۲۹ | 9.30 | The universal cause is like a winter |
+| 471 | کتاب ۹، بند ۳۲ | 9.33 | Thou canst remove out of the way |
+| 472 | کتاب ۹، بند ۳۶ | 9.37 | The rottenness of the matter which is |
+| 473 | کتاب ۹، بند ۳۹ | 9.40 | Either all things proceed from one intelligent |
+| 474 | کتاب ۹، بند ۴۲ | 9.43 | When thou art offended with any man’s |
+| 475 | کتاب ۱۰، بند ۳ | 10.4 | Everything which happens either happens in such |
+| 476 | کتاب ۱۰، بند ۷ | 10.8 | The parts of the whole, everything, I |
+| 477 | کتاب ۱۰، بند ۹ | 10.10 | Mimi, war, astonishment, torpor, slavery, will daily |
+| 478 | کتاب ۱۰، بند ۱۲ | 10.13 | What need is there of suspicious fear, |
+| 479 | کتاب ۱۰، بند ۲۶ | 10.28 | A man deposits seed in a womb |
+| 480 | کتاب ۱۰، بند ۳۰ | 10.33 | When thou art offended at any man’s |
+| 481 | کتاب ۱۰، بند ۳۳ | 10.36 | What is that which as to this |
+| 482 | کتاب ۱۰، بند ۳۴ | 10.39 | Leaves, also, are thy children; and leaves, |
+| 483 | کتاب ۱۰، بند ۳۶ | 10.41 | There is no man so fortunate that |
+| 484 | کتاب ۱۱، بند ۲ | 11.2 | Thou wilt set little value on pleasing |
+| 485 | کتاب ۱۱، بند ۸ | 11.16 | A branch cut off from the adjacent |
+| 486 | کتاب ۱۱، بند ۹ | 11.17 | As those who try to stand in |
+| 487 | کتاب ۱۱، بند ۱۳ | 11.21 | Suppose any man shall despise me. Let |
+| 488 | کتاب ۱۱، بند ۱۶ | 11.24 | As to living in the best way, |
+| 489 | کتاب ۱۱، بند ۱۸ | 11.28 | Third, that if men do rightly what |
+| 490 | کتاب ۱۱، بند ۱۸ | 11.35 | Remember these nine rules, as if thou |
+| 491 | کتاب ۱۱، بند ۲۰ | 11.38 | Thy aerial part and all the fiery |
+| 492 | کتاب ۱۱، بند ۳۶ | 11.53 | No man can rob us of our |
+| 493 | کتاب ۱۲، بند ۱ | 12.1 | All those things at which thou wishest |
+| 494 | کتاب ۱۲، بند ۳ | 12.3 | The things are three of which thou |
+| 495 | کتاب ۱۲، بند ۵ | 12.7 | How can it be that the gods |
+| 496 | کتاب ۱۲، بند ۵ | 12.8 | But if this is so, be assured |
+| 497 | کتاب ۱۲، بند ۲۳ | 12.26 | Any one activity whatever it may be, |
+| 498 | کتاب ۱۲، بند ۲۸ | 12.31 | To those who ask, Where hast thou |
+| 499 | کتاب ۱۲، بند ۳۱ | 12.34 | What dost thou wish? to continue to |
+| 500 | کتاب ۱۲، بند ۳۶ | 12.39 | Man, thou hast been a citizen in |
