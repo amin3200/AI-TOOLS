@@ -89,3 +89,34 @@ describe('calendar and everyday tools', () => {
     assert.deepEqual(errors, []);
   });
 });
+
+describe('favourite cities', () => {
+  let browser;
+  before(async () => { browser = await chromium.launch(); });
+  after(async () => { await browser.close(); });
+
+  it('removes a default city, adds the current one and keeps both changes', async () => {
+    const context = await browser.newContext();
+    const app = await preparePage(context);
+    const { page, errors } = app;
+    await page.goto(APP);
+    await page.evaluate(() => {
+      localStorage.setItem('aai:city', JSON.stringify({ name: 'رشت', lat: 37.28, lon: 49.58 }));
+      location.hash = 'weather';
+    });
+    const names = () => page.locator('#cpick [data-i]').allInnerTexts();
+    await page.locator('[data-a="edit"]').click();
+    await page.getByRole('button', { name: 'حذف تهران' }).click();
+    await page.locator('[data-a="edit"]').click();
+    await page.locator('[data-a="add"]').click();
+    await page.reload();
+    const list = await names();
+    assert.ok(!list.includes('تهران'));
+    assert.ok(list.includes('رشت'));
+    assert.equal(await page.locator('[data-a="add"]').count(), 0);
+    await page.evaluate(() => { location.hash = 'compare'; });
+    assert.deepEqual(await names(), list);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+});
