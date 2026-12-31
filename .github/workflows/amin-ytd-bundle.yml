@@ -1,0 +1,34 @@
+name: Bundle AminYtD downloads
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Build AminYtD Android APK', 'Build AminYtD Windows EXE']
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/amin-ytd-bundle.yml', 'AAI-Suite/server.py', 'AAI-Suite/Start.cmd', 'AAI-Suite/AAI Suite Updated.html']
+permissions:
+  contents: write
+concurrency:
+  group: amin-ytd-bundle
+jobs:
+  zip:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Put the three editions in one ZIP
+        run: |
+          mkdir -p AminYtD-All/Android AminYtD-All/Windows AminYtD-All/Web/charts
+          gh release download aminytd -p AminYtD.apk -D AminYtD-All/Android
+          gh release download aminytd -p AminYtD.exe -D AminYtD-All/Windows
+          cp AAI-Suite/Start.cmd AAI-Suite/server.py "AAI-Suite/AAI Suite Updated.html" AminYtD-All/Web/
+          cp AAI-Suite/charts/fpso-area-map.png AminYtD-All/Web/charts/
+          cp AminYtD/BUNDLE-README.txt AminYtD-All/README.txt
+          zip -qr AminYtD-All.zip AminYtD-All
+      - run: gh release upload aminytd AminYtD-All.zip --clobber
