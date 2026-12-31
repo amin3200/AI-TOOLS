@@ -40,6 +40,10 @@ h1{font-size:26px;line-height:1.35;margin:0 0 4px;font-weight:800}
 .cat-nav{--c1:#0f8a6a;--c2:#07453a}
 .cat-doc{--c1:#7b4fd0;--c2:#3c2275}
 .cat-dl{--c1:#d0483b;--c2:#7c1f22;grid-column:1/-1}
+.cat-voice{--c1:#c2408f;--c2:#4f1656;grid-column:1/-1}
+.voice-wave{width:114px;height:48px;direction:ltr;fill:#fff}
+.voice-wave rect{transform-box:fill-box;transform-origin:center;animation:talk 1.3s ease-in-out infinite alternate}
+@keyframes talk{to{transform:scaleY(.35)}}
 .cat .icons{display:flex;gap:8px;flex-wrap:wrap}
 .cat .icons svg{width:40px;height:40px;padding:5px;border-radius:12px;background:#fff}
 .cat-main{color:inherit;text-decoration:none;font-size:19px}
@@ -49,7 +53,7 @@ h1{font-size:26px;line-height:1.35;margin:0 0 4px;font-weight:800}
 .cat-tools a{padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:12.5px;font-weight:600}
 .cat-tools a:hover{background:rgba(255,255,255,.3)}
 .cat a:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.cat,.cat-sea::before{animation:none;transition:none}}
+@media (prefers-reduced-motion:reduce){.cat,.cat-sea::before,.voice-wave rect{animation:none;transition:none}}
 .gnav{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 18px}
 .gnav[hidden]{display:none}
 .gnav a{padding:5px 13px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:13px;font-weight:600}
@@ -4570,11 +4574,21 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   <div class="cat-tools">${g.tools.map((t) => `<a href="#${t[0]}">${t[1]}</a>`).join("")}</div>
   ${g.key === "sea" ? '<button class="tgear" id="tgear" aria-expanded="false" aria-controls="tset">⚙ تنظیم نمایش</button>' : ""}
 </section>${g.key === "sea" ? tileSettings() : ""}`;
+  var voiceCard = () => {
+    const url = window.AAI_ASSETS?.voice;
+    if (!url) return "";
+    const bars = [10, 22, 34, 18, 40, 28, 14, 36, 24, 12, 30, 20].map((h, i) => `<rect x="${i * 10}" y="${24 - h / 2}" width="4" height="${h}" rx="2" style="animation-delay:${-i * 0.17}s"/>`).join("");
+    return `<section class="cat cat-voice">
+  <svg class="voice-wave" viewBox="0 0 114 48" aria-hidden="true">${bars}</svg>
+  <a class="cat-main" href="${url}"><strong>ویس به متن · <bdi>AAIV2T</bdi></strong></a>
+  <p>ضبط صدا یا فایل صوتی را به متن فارسی تبدیل کنید؛ صدا از دستگاه شما خارج نمی‌شود.</p>
+</section>`;
+  };
   function home(keepOpen) {
     $("#view").innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${calendarCard()}${GROUPS2.map((g) => catCard(g, tileCfg().mode === 2)).join("")}</div>
+    <div class="cats">${calendarCard()}${GROUPS2.map((g) => (g.key === "dl" ? voiceCard() : "") + catCard(g, tileCfg().mode === 2)).join("")}</div>
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>

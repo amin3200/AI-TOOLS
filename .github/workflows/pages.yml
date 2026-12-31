@@ -34,7 +34,7 @@ jobs:
         run: |
           npm ci
           npm run build:site
-          node fetch-asr.mjs
+          node fetch-aaiv2t.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
