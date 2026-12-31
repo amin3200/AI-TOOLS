@@ -53,6 +53,11 @@ describe('V2T', () => {
     await page.locator('#file:not([disabled])').waitFor({ state: 'attached', timeout: 90000 });
     await page.locator('#file').setInputFiles({ name: 'tone.wav', mimeType: 'audio/wav', buffer: tone() });
     await page.getByText('تمام شد.').waitFor({ timeout: 90000 });
+    // The tone has no words, so put some text in before saving it.
+    await page.locator('#out').evaluate((el) => { el.textContent = 'متن آزمایشی'; });
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#savetext').click()]);
+    assert.match(download.suggestedFilename(), /^v2t-.*\.txt$/);
+    assert.equal(await readFile(await download.path(), 'utf8'), '\ufeffمتن آزمایشی');
     assert.deepEqual(errors, []);
   });
 });
