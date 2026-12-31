@@ -5175,21 +5175,43 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   }
 
   // src/js/ui/city-picker.js
+  var defaults = () => PRESETS.map((p) => ({ name: p[0], lat: p[1], lon: p[2] }));
+  var same = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < 0.01 && Math.abs(a.lon - b.lon) < 0.01;
   function mountCityPicker(el, city, onPick) {
-    el.innerHTML = `<div class="label">شهر</div><div class="chips" data-r="c"></div><form class="row" data-r="f"><input type="search" placeholder="جستجوی شهر دیگر..." aria-label="جستجوی شهر"><button class="btn" type="submit">جستجو</button></form><ul class="results" data-r="u" hidden></ul>`;
-    const chips = $("[data-r=c]", el), form = $("[data-r=f]", el), ul = $("[data-r=u]", el), inp = $("input", el);
-    chips.innerHTML = PRESETS.map(
-      (p) => `<button class="chip" aria-pressed="${p[0] === city.name}" data-n="${esc(p[0])}">${esc(p[0])}</button>`
-    ).join("") + (PRESETS.some((p) => p[0] === city.name) ? "" : `<button class="chip" aria-pressed="true">${esc(city.name)}</button>`);
+    el.innerHTML = `<div class="label">شهر</div><div class="chips" data-r="c"></div><div class="chips" data-r="a"></div><form class="row" data-r="f"><input type="search" placeholder="جستجوی شهر دیگر..." aria-label="جستجوی شهر"><button class="btn" type="submit">جستجو</button></form><ul class="results" data-r="u" hidden></ul>`;
+    const chips = $("[data-r=c]", el), actions = $("[data-r=a]", el), form = $("[data-r=f]", el), ul = $("[data-r=u]", el), inp = $("input", el);
+    let list2 = store.get("cities", null) || defaults(), editing = false;
+    const save3 = (next) => {
+      list2 = next;
+      store.set("cities", list2);
+      draw();
+    };
+    const draw = () => {
+      const saved = list2.some((c) => same(c, city));
+      chips.innerHTML = list2.map(
+        (c, i) => editing ? `<button class="chip" data-del="${i}" aria-label="حذف ${esc(c.name)}">${esc(c.name)} ✕</button>` : `<button class="chip" aria-pressed="${same(c, city)}" data-i="${i}">${esc(c.name)}</button>`
+      ).join("") + (saved || editing ? "" : `<button class="chip" aria-pressed="true">${esc(city.name)}</button>`);
+      actions.innerHTML = (saved || editing ? "" : `<button class="chip" data-a="add">☆ افزودن ${esc(city.name)} به شهرهای من</button>`) + (editing ? '<button class="chip" data-a="reset">بازگرداندن پیش‌فرض‌ها</button>' : "") + `<button class="chip" data-a="edit" aria-pressed="${editing}">${editing ? "تمام شد" : "✎ ویرایش فهرست"}</button>`;
+    };
+    draw();
     const pick = (c) => {
       store.set("city", c);
       onPick(c);
     };
     chips.onclick = (e) => {
-      const b = e.target.closest("[data-n]");
-      if (!b) return;
-      const p = PRESETS.find((x) => x[0] === b.dataset.n);
-      if (p && p[0] !== city.name) pick({ name: p[0], lat: p[1], lon: p[2] });
+      const del = e.target.closest("[data-del]");
+      if (del) return save3(list2.filter((c, i) => i !== +del.dataset.del));
+      const b = e.target.closest("[data-i]");
+      if (b && !same(list2[+b.dataset.i], city)) pick(list2[+b.dataset.i]);
+    };
+    actions.onclick = (e) => {
+      const a = e.target.closest("[data-a]")?.dataset.a;
+      if (a === "add") save3([...list2, { name: city.name, lat: city.lat, lon: city.lon }]);
+      if (a === "reset") save3(defaults());
+      if (a === "edit") {
+        editing = !editing;
+        draw();
+      }
     };
     form.onsubmit = async (e) => {
       e.preventDefault();
@@ -5201,14 +5223,14 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
         const r = await fetch(
           "https://geocoding-api.open-meteo.com/v1/search?count=6&language=fa&format=json&name=" + encodeURIComponent(q)
         );
-        const list2 = (await r.json()).results || [];
-        ul.innerHTML = list2.length ? list2.map(
+        const list3 = (await r.json()).results || [];
+        ul.innerHTML = list3.length ? list3.map(
           (c, i) => `<li><button data-i="${i}">${esc(c.name)}${c.admin1 ? "، " + esc(c.admin1) : ""}${c.country ? " — " + esc(c.country) : ""}</button></li>`
         ).join("") : "<li><button disabled>شهری پیدا نشد</button></li>";
         ul.onclick = (ev) => {
           const b = ev.target.closest("[data-i]");
           if (!b) return;
-          const c = list2[+b.dataset.i];
+          const c = list3[+b.dataset.i];
           pick({ name: c.name, lat: c.latitude, lon: c.longitude });
         };
       } catch (err) {
@@ -13383,10 +13405,7 @@ Mindset</textarea>
     $("#view").innerHTML = `
     <h1>AAI Weather</h1>
     <p class="lead">پیش‌بینی هوا برای هر شهر</p>
-    <div class="label">شهر</div>
-    <div class="chips" id="cities"></div>
-    <form class="row" id="sf"><input type="search" id="q" placeholder="جستجوی شهر دیگر..." aria-label="جستجوی شهر"><button class="btn" type="submit">جستجو</button></form>
-    <ul class="results" id="found" hidden></ul>
+    <div id="cpick"></div>
     <div class="label">تعداد روز</div>
     <div class="chips" id="dayc"></div>
     <label class="label" for="mdl" style="display:block">مدل پیش‌بینی</label>
@@ -13415,23 +13434,17 @@ Mindset</textarea>
       }
     };
     const drawChips = () => {
-      $("#cities").innerHTML = PRESETS.map(
-        (p) => `<button class="chip" aria-pressed="${p[0] === city.name}" data-n="${p[0]}">${p[0]}</button>`
-      ).join("") + (PRESETS.some((p) => p[0] === city.name) ? "" : `<button class="chip" aria-pressed="true">${esc(city.name)}</button>`);
       $("#dayc").innerHTML = DAYS.map(
         (d) => `<button class="chip" aria-pressed="${d === days}" data-d="${d}">${fa(d)}</button>`
       ).join("");
     };
     drawChips();
-    $("#cities").onclick = (e) => {
-      const b = e.target.closest("[data-n]");
-      if (!b) return;
-      const p = PRESETS.find((x) => x[0] === b.dataset.n);
-      city = { name: p[0], lat: p[1], lon: p[2] };
-      store.set("city", city);
-      drawChips();
+    const showPicker = () => mountCityPicker($("#cpick"), city, (c) => {
+      city = c;
+      showPicker();
       load2();
-    };
+    });
+    showPicker();
     $("#dayc").onclick = (e) => {
       const b = e.target.closest("[data-d]");
       if (!b) return;
@@ -13444,36 +13457,6 @@ Mindset</textarea>
       model = e.target.value;
       store.set("model", model);
       load2();
-    };
-    $("#sf").onsubmit = async (e) => {
-      e.preventDefault();
-      const q = $("#q").value.trim();
-      if (!q) return;
-      const ul = $("#found");
-      ul.hidden = false;
-      ul.innerHTML = "<li><button disabled>در حال جستجو...</button></li>";
-      try {
-        const r = await fetch(
-          "https://geocoding-api.open-meteo.com/v1/search?count=6&language=fa&format=json&name=" + encodeURIComponent(q)
-        );
-        const list2 = (await r.json()).results || [];
-        ul.innerHTML = list2.length ? list2.map(
-          (c, i) => `<li><button data-i="${i}">${esc(c.name)}${c.admin1 ? "، " + esc(c.admin1) : ""}${c.country ? " — " + esc(c.country) : ""}</button></li>`
-        ).join("") : "<li><button disabled>شهری پیدا نشد</button></li>";
-        ul.onclick = (ev) => {
-          const b = ev.target.closest("[data-i]");
-          if (!b) return;
-          const c = list2[+b.dataset.i];
-          city = { name: c.name, lat: c.latitude, lon: c.longitude };
-          store.set("city", city);
-          ul.hidden = true;
-          $("#q").value = "";
-          drawChips();
-          load2();
-        };
-      } catch (err) {
-        ul.innerHTML = "<li><button disabled>جستجو ناموفق بود. اینترنت را بررسی کنید.</button></li>";
-      }
     };
     let seq = 0;
     async function load2() {

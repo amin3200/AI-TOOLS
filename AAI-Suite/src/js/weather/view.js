@@ -1,13 +1,13 @@
 import { $, esc, fa, store } from '../core/dom.js';
 import { setReporter } from '../report/format.js';
 import { rpWeather } from '../report/weather.js';
+import { mountCityPicker } from '../ui/city-picker.js';
 import { icon, wmo } from '../ui/icons.js';
 import {
   DAYS,
   DEF_CITY,
   DROP,
   MODELS,
-  PRESETS,
   fDm,
   fWd,
   hh2,
@@ -67,10 +67,7 @@ export function weather() {
   $('#view').innerHTML = `
     <h1>AAI Weather</h1>
     <p class="lead">پیش‌بینی هوا برای هر شهر</p>
-    <div class="label">شهر</div>
-    <div class="chips" id="cities"></div>
-    <form class="row" id="sf"><input type="search" id="q" placeholder="جستجوی شهر دیگر..." aria-label="جستجوی شهر"><button class="btn" type="submit">جستجو</button></form>
-    <ul class="results" id="found" hidden></ul>
+    <div id="cpick"></div>
     <div class="label">تعداد روز</div>
     <div class="chips" id="dayc"></div>
     <label class="label" for="mdl" style="display:block">مدل پیش‌بینی</label>
@@ -99,28 +96,18 @@ export function weather() {
     }
   };
   const drawChips = () => {
-    $('#cities').innerHTML =
-      PRESETS.map(
-        (p) =>
-          `<button class="chip" aria-pressed="${p[0] === city.name}" data-n="${p[0]}">${p[0]}</button>`,
-      ).join('') +
-      (PRESETS.some((p) => p[0] === city.name)
-        ? ''
-        : `<button class="chip" aria-pressed="true">${esc(city.name)}</button>`);
     $('#dayc').innerHTML = DAYS.map(
       (d) => `<button class="chip" aria-pressed="${d === days}" data-d="${d}">${fa(d)}</button>`,
     ).join('');
   };
   drawChips();
-  $('#cities').onclick = (e) => {
-    const b = e.target.closest('[data-n]');
-    if (!b) return;
-    const p = PRESETS.find((x) => x[0] === b.dataset.n);
-    city = { name: p[0], lat: p[1], lon: p[2] };
-    store.set('city', city);
-    drawChips();
-    load();
-  };
+  const showPicker = () =>
+    mountCityPicker($('#cpick'), city, (c) => {
+      city = c;
+      showPicker();
+      load();
+    });
+  showPicker();
   $('#dayc').onclick = (e) => {
     const b = e.target.closest('[data-d]');
     if (!b) return;
@@ -133,42 +120,6 @@ export function weather() {
     model = e.target.value;
     store.set('model', model);
     load();
-  };
-  $('#sf').onsubmit = async (e) => {
-    e.preventDefault();
-    const q = $('#q').value.trim();
-    if (!q) return;
-    const ul = $('#found');
-    ul.hidden = false;
-    ul.innerHTML = '<li><button disabled>در حال جستجو...</button></li>';
-    try {
-      const r = await fetch(
-        'https://geocoding-api.open-meteo.com/v1/search?count=6&language=fa&format=json&name=' +
-          encodeURIComponent(q),
-      );
-      const list = (await r.json()).results || [];
-      ul.innerHTML = list.length
-        ? list
-            .map(
-              (c, i) =>
-                `<li><button data-i="${i}">${esc(c.name)}${c.admin1 ? '، ' + esc(c.admin1) : ''}${c.country ? ' — ' + esc(c.country) : ''}</button></li>`,
-            )
-            .join('')
-        : '<li><button disabled>شهری پیدا نشد</button></li>';
-      ul.onclick = (ev) => {
-        const b = ev.target.closest('[data-i]');
-        if (!b) return;
-        const c = list[+b.dataset.i];
-        city = { name: c.name, lat: c.latitude, lon: c.longitude };
-        store.set('city', city);
-        ul.hidden = true;
-        $('#q').value = '';
-        drawChips();
-        load();
-      };
-    } catch (err) {
-      ul.innerHTML = '<li><button disabled>جستجو ناموفق بود. اینترنت را بررسی کنید.</button></li>';
-    }
   };
   let seq = 0;
   async function load() {
