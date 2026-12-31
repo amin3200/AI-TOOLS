@@ -15,10 +15,12 @@ export function youtubeAlt() {
   <p class="altnote">فقط محتوایی را دانلود کنید که حق استفاده‌اش را دارید. دانلود از یوتیوب با شرایط استفاده‌ی خود یوتیوب هم‌خوان نیست.</p></div>`,
   );
   /* V2D اولین گزینه است: بالای فرم موتور محلی */
-  host.querySelector('form').insertAdjacentHTML(
-    'beforebegin',
-    `<div class="alts" style="margin:0 0 20px"><div class="alt"><div class="ab"><strong>V2D · برنامه‌ی دانلودر AAI</strong><p>اندروید و ویندوز، بدون نیاز به موتور جداگانه.</p><div class="ar"><a class="pri" href="${V2D}releases/download/v2d/V2D.apk">دانلود اندروید</a><a href="${V2D}releases/download/v2d/V2D.exe">دانلود ویندوز</a><a href="https://amin3200.github.io/AI-TOOLS/v2d/">راهنما</a></div></div></div></div>`,
-  );
+  host
+    .querySelector('form')
+    .insertAdjacentHTML(
+      'beforebegin',
+      `<div class="alts" style="margin:0 0 20px"><div class="alt"><div class="ab"><strong>V2D · برنامه‌ی دانلودر AAI</strong><p>اندروید و ویندوز، بدون نیاز به موتور جداگانه.</p><div class="ar"><a class="pri" href="${V2D}releases/download/v2d/V2D.apk">دانلود اندروید</a><a href="${V2D}releases/download/v2d/V2D.exe">دانلود ویندوز</a><a href="https://amin3200.github.io/AI-TOOLS/v2d/">راهنما</a></div></div></div></div>`,
+    );
   const sh = $('#ytShare'),
     inp = host.querySelector('form input');
   sh.onclick = async () => {

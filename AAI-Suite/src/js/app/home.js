@@ -76,7 +76,10 @@ export function groupNav(k) {
   el.hidden = !g || g.tools.length < 2;
   el.innerHTML = g
     ? g.tools
-        .map((t) => `<a href="${t[2] || `#${t[0]}`}"${t[0] === id ? ' aria-current="page"' : ''}>${t[1]}</a>`)
+        .map(
+          (t) =>
+            `<a href="${t[2] || `#${t[0]}`}"${t[0] === id ? ' aria-current="page"' : ''}>${t[1]}</a>`,
+        )
         .join('')
     : '';
 }
@@ -114,7 +117,10 @@ const voiceCard = () => {
   const url = window.AAI_ASSETS?.voice;
   if (!url) return '';
   const bars = [10, 22, 34, 18, 40, 28, 14, 36, 24, 12, 30, 20]
-    .map((h, i) => `<rect x="${i * 10}" y="${24 - h / 2}" width="4" height="${h}" rx="2" style="animation-delay:${-i * 0.17}s"/>`)
+    .map(
+      (h, i) =>
+        `<rect x="${i * 10}" y="${24 - h / 2}" width="4" height="${h}" rx="2" style="animation-delay:${-i * 0.17}s"/>`,
+    )
     .join('');
   return `<section class="cat cat-voice">
   <svg class="voice-wave" viewBox="0 0 114 48" aria-hidden="true">${bars}</svg>
