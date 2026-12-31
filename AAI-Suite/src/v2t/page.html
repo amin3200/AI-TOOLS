@@ -65,7 +65,10 @@ progress{width:140px;height:8px;vertical-align:middle;accent-color:#c2408f}
       <button class="btn" id="clear" disabled>پاک کردن</button>
       <button class="btn" id="save" hidden>ذخیره‌ی صدا</button>
     </div>
-    <div class="note">بار اول مدل فارسی (حدود ۳۶ مگابایت) دانلود و روی همین دستگاه نگه داشته می‌شود.</div>
+    <div class="note">
+      <span id="offline">برای کار بدون اینترنت، یک بار مدل فارسی (حدود ۳۶ مگابایت) را دانلود کنید.</span>
+      <div class="actions"><button class="btn" id="prepare" disabled>آماده‌سازی برای کار آفلاین</button></div>
+    </div>
   </main>
   <div class="foot">AAI Suite • Amin AI</div>
 </div>
@@ -111,5 +114,47 @@ progress{width:140px;height:8px;vertical-align:middle;accent-color:#c2408f}
 })();
 </script>
 <!-- @@ENGINE@@ -->
+<script>
+/* کار آفلاین: صفحه و موتور را sw.js نگه می‌دارد و مدل را خود صفحه */
+(async () => {
+  const text = document.getElementById('offline'), button = document.getElementById('prepare');
+  if (!('serviceWorker' in navigator) || !window.caches) {
+    text.textContent = 'این مرورگر کار آفلاین را پشتیبانی نمی‌کند.';
+    button.hidden = true;
+    return;
+  }
+  const saved = async () => {
+    const cache = await caches.open('v2t-models-v1');
+    const hits = await Promise.all(['silero_vad.onnx.gz', 'fa.tzf.gz'].map((f) => cache.match(`models/${f}`)));
+    return hits.every(Boolean);
+  };
+  const done = () => {
+    text.textContent = 'آماده‌ی کار آفلاین ✓';
+    button.hidden = true;
+  };
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+  } catch {
+    text.textContent = 'کار آفلاین در این مرورگر فعال نشد.';
+    button.hidden = true;
+    return;
+  }
+  navigator.storage?.persist?.();
+  if (await saved()) return done();
+  // دکمه وقتی فعال می‌شود که موتور آماده باشد.
+  const file = document.getElementById('file');
+  const enable = () => { button.disabled = file.disabled; };
+  new MutationObserver(enable).observe(file, { attributes: true });
+  enable();
+  button.onclick = () => { button.textContent = 'در حال دانلود…'; getModel(0); };
+  // مدل با دکمه یا با اولین استفاده دانلود می‌شود.
+  const timer = setInterval(async () => {
+    if (!(await saved())) return;
+    clearInterval(timer);
+    done();
+  }, 1000);
+})();
+</script>
 </body>
 </html>

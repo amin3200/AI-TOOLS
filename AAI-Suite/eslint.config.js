@@ -6,6 +6,7 @@ export default [
   js.configs.recommended,
   { files: ['src/pwa/pwa.js'], languageOptions: { sourceType: 'script', globals: globals.browser } },
   { files: ['src/pwa/sw.js'], languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker, __SHELL_FILES__: 'readonly', __LIB_FILES__: 'readonly' } } },
+  { files: ['src/v2t/sw.js'], languageOptions: { sourceType: 'script', globals: { ...globals.serviceworker, __FILES__: 'readonly' } } },
   {
     files: ['src/js/**/*.js'],
     languageOptions: { globals: { ...globals.browser, L: 'readonly', Tesseract: 'readonly', pdfjsLib: 'readonly' } },

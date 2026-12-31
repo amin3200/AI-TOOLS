@@ -1,6 +1,7 @@
 // Adds V2T (Persian speech-to-text) to _site/v2t/ after build:site.
 // The page is src/v2t/page.html; the engine and model are kept in vendor/v2t/,
 // so building the site does not depend on any other repository.
+import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('.', import.meta.url);
@@ -81,3 +82,10 @@ page = swap(page, '/* @@STYLES@@ */', styles);
 page = swap(page, '<!-- @@LOGO@@ -->', logo);
 page = swap(page, '<!-- @@ENGINE@@ -->', `${workers.join('\n')}\n<script>\n${app}\n</script>`);
 await save('index.html', page);
+
+// The offline copy: the page, the engine and what the page takes from the suite.
+const files = ['./', 'v2t.wasm', 'v2t-relaxed.wasm', '../vendor/font/font.css', '../vendor/font/vazirmatn.woff2', '../icons/icon-192.png'];
+const hash = createHash('sha256').update(page);
+for (const f of files.slice(1)) hash.update(await readFile(new URL(f, out)));
+const sw = (await readFile(new URL('src/v2t/sw.js', root))).toString();
+await save('sw.js', swap(swap(sw, '__VERSION__', hash.digest('hex').slice(0, 12)), '__FILES__', JSON.stringify(files)));
