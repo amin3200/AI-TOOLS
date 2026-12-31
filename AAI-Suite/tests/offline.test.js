@@ -44,7 +44,7 @@ describe('offline site', () => {
   const go = (hash) => page.evaluate((h) => { location.hash = h; }, hash);
 
   it('opens again with the server gone', async () => {
-    assert.equal(await page.locator('.cat').count(), 5);
+    assert.equal(await page.locator('.cat').count(), 6);
     for (const name of ['weather', 'marine', 'window', 'trail', 'ocr', 'post', 'home']) {
       await go(name);
       await page.waitForTimeout(300);
