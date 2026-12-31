@@ -2,6 +2,13 @@ package ir.aai.v2d
 
 import android.app.Activity
 import android.os.Bundle
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.text.TextUtils
+import org.json.JSONArray
+import java.net.URL
+import java.util.TimeZone
 import android.content.*
 import android.graphics.Color
 import android.content.res.ColorStateList
@@ -25,18 +32,32 @@ class MainActivity : Activity() {
         super.onCreate(state)
         fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
         val green = Color.rgb(39,112,77)
-        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(dp(22),dp(22),dp(22),dp(22)); setBackgroundColor(Color.rgb(246,250,247)) }
-        setContentView(ScrollView(this).apply { addView(panel) })
-        fun label(s: String, size: Float = 16f) = TextView(this).apply { text = s; textSize = size; setPadding(0,dp(10),0,dp(8)); panel.addView(this) }
-        fun button(s: String) = Button(this).apply { text = s; isAllCaps = false; panel.addView(this) }
-        fun spinner(items: List<String>) = Spinner(this).apply { adapter = ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,items); panel.addView(this,LinearLayout.LayoutParams(-1,dp(48))) }
-        label("V2D | دانلودر یوتیوب",24f).apply { setTextColor(green) }
-        val link = EditText(this).apply { hint = "لینک ویدیو"; textDirection = View.TEXT_DIRECTION_LTR; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; setSingleLine(); panel.addView(this) }
+        val ink = Color.rgb(32,33,36)
+        val muted = Color.rgb(95,99,104)
+        fun shape(fill: Int, line: Int = fill) = GradientDrawable().apply { setColor(fill); cornerRadius = dp(16).toFloat(); setStroke(dp(1),line) }
+        window.statusBarColor = Color.rgb(248,249,250); window.navigationBarColor = Color.rgb(248,249,250)
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val panel = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL; setPadding(dp(16),dp(16),dp(16),dp(16)) }
+        setContentView(ScrollView(this).apply { setBackgroundColor(Color.rgb(248,249,250)); isFillViewport = true; addView(panel) })
+        var box = panel
+        fun tile() { box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = shape(Color.WHITE,Color.rgb(218,220,224)); setPadding(dp(16),dp(10),dp(16),dp(14)); panel.addView(this,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(12) }) } }
+        fun label(s: String, size: Float = 16f) = TextView(this).apply { text = s; textSize = size; setTextColor(ink); setPadding(0,dp(6),0,dp(6)); box.addView(this) }
+        fun button(s: String, primary: Boolean = false) = Button(this).apply {
+            text = s; isAllCaps = false; textSize = 15f; stateListAnimator = null
+            setTextColor(if (primary) Color.WHITE else green)
+            background = RippleDrawable(ColorStateList.valueOf(Color.argb(40,0,0,0)), if (primary) shape(green) else shape(Color.rgb(232,245,237)), null)
+            box.addView(this,LinearLayout.LayoutParams(-1,dp(50)).apply { topMargin = dp(8) })
+        }
+        fun spinner(items: List<String>) = Spinner(this).apply { adapter = ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,items); box.addView(this,LinearLayout.LayoutParams(-1,dp(48))) }
+        label("V2D | دانلودر یوتیوب",24f).apply { setTextColor(green); typeface = Typeface.DEFAULT_BOLD }
+        tile()
+        val link = EditText(this).apply { hint = "لینک ویدیو"; textDirection = View.TEXT_DIRECTION_LTR; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI; setSingleLine(); box.addView(this) }
         button("چسباندن لینک").setOnClickListener {
             val clip = (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).primaryClip
             if (clip != null && clip.itemCount > 0) link.setText(clip.getItemAt(0).coerceToText(this).toString().trim())
             else Toast.makeText(this,"کلیپ‌بورد خالی است.",Toast.LENGTH_SHORT).show()
         }
+        tile()
         label("نوع خروجی")
         val mode = spinner(listOf("ویدیو (MP4)","فقط صدا (MP3)"))
         label("کیفیت ویدیو")
@@ -45,15 +66,22 @@ class MainActivity : Activity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) { quality.isEnabled = pos == 0; quality.alpha = if (pos == 0) 1f else .45f }
         }
+        tile()
         label("بازهٔ زمانی (اختیاری)")
         fun timeField(prompt: String) = EditText(this).apply {
-            hint = prompt; textDirection = View.TEXT_DIRECTION_LTR; setSingleLine(); panel.addView(this)
+            hint = prompt; textDirection = View.TEXT_DIRECTION_LTR; setSingleLine(); box.addView(this)
         }
         val from = timeField("شروع؛ مثال: 01:25")
         val to = timeField("پایان؛ مثال: 02:10")
-        label("هر دو را خالی بگذارید تا کل ویدیو دانلود شود. قالب: ثانیه، دقیقه:ثانیه یا ساعت:دقیقه:ثانیه.",14f)
-        label("پوشهٔ ذخیره: Downloads/V2D",14f)
-        val start = button("شروع دانلود")
+        label("هر دو را خالی بگذارید تا کل ویدیو دانلود شود. قالب: ثانیه، دقیقه:ثانیه یا ساعت:دقیقه:ثانیه.",13f).apply { setTextColor(muted) }
+        label("پوشهٔ ذخیره: Downloads/V2D",13f).apply { setTextColor(muted) }
+        tile()
+        val start = button("شروع دانلود", true)
+        val progress = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { progressTintList = ColorStateList.valueOf(green); box.addView(this,LinearLayout.LayoutParams(-1,dp(8)).apply { topMargin = dp(10) }) }
+        val status = label("آمادهٔ دانلود").apply { gravity = Gravity.CENTER; setTextColor(green); background = shape(Color.rgb(229,246,235)) }
+        this.status = status
+        tile()
+        label("کوکی یوتیوب و به‌روزرسانی",15f).apply { typeface = Typeface.DEFAULT_BOLD }
         val update = button("آپدیت yt-dlp")
         button("انتخاب فایل کوکی (cookies.txt)").setOnClickListener {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), pickCookies)
@@ -61,12 +89,16 @@ class MainActivity : Activity() {
         button("حذف کوکی").setOnClickListener {
             cookieFile.delete(); status?.text = "کوکی حذف شد."
         }
-        val progress = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { progressTintList = ColorStateList.valueOf(green); panel.addView(this,LinearLayout.LayoutParams(-1,dp(8))) }
-        val status = label("آمادهٔ دانلود").apply { gravity = Gravity.CENTER; setTextColor(green); setBackgroundColor(Color.rgb(229,246,235)) }
-        this.status = status
-        button("Stay Hungry. Stay Foolish. — Steve Jobs").setOnClickListener {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.youtube.com/watch?v=UF8uR6Z6KLc"))) }
+        button("راهنمای کوکی").setOnClickListener {
+            android.app.AlertDialog.Builder(this).setTitle("راهنمای کوکی").setMessage("فقط وقتی لازم است که خطای «not a bot» ببینید و عوض کردن سرور VPN کمکی نکند.\n\n۱. در کروم کامپیوتر افزونهٔ Get cookies.txt LOCALLY را نصب و اجرای آن در حالت ناشناس را فعال کنید.\n۲. در پنجرهٔ ناشناس با یک اکانت فرعی وارد یوتیوب شوید.\n۳. در همان تب youtube.com/robots.txt را باز کنید.\n۴. در افزونه Export را بزنید (قالب Netscape) و پنجره را ببندید. Logout نکنید.\n۵. فایل را به گوشی ببرید و «انتخاب فایل کوکی» را بزنید، سپس فایل را از گوشی و کامپیوتر پاک کنید.\n\nکوکی مثل رمز عبور است؛ به کسی ندهید. ممکن است اکانت محدود شود.").setPositiveButton("باشه",null).show()
         }
+        box = panel
+        val quote = label("تأملات",14f).apply {
+            setTextColor(muted); gravity = Gravity.CENTER; maxLines = 6; ellipsize = TextUtils.TruncateAt.END
+            setLineSpacing(0f,1.3f); setPadding(dp(12),dp(14),dp(12),dp(8))
+            setOnClickListener { runCatching { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://amin3200.github.io/AI-TOOLS/#daily"))) } }
+        }
+        loadPassage(quote)
         update.setOnClickListener {
             start.isEnabled = false; update.isEnabled = false; status.text = "در حال بررسی به‌روزرسانی yt-dlp…"
             val ctx = applicationContext
@@ -148,6 +180,26 @@ class MainActivity : Activity() {
             if (valid) { cookieFile.writeText(text); "کوکی ذخیره شد." }
             else "این فایل کوکی یوتیوب با قالب Netscape نیست."
         } catch (e: Exception) { "خواندن کوکی ناموفق بود: ${e.message}" }
+    }
+
+    private fun loadPassage(view: TextView) {
+        val cache = File(filesDir, "book.json")
+        fun show() = runCatching {
+            val list = JSONArray(cache.readText())
+            val now = System.currentTimeMillis()
+            val day = (now + TimeZone.getDefault().getOffset(now)) / 86_400_000L
+            val text = list.getJSONObject((day % list.length()).toInt()).getString("text")
+            runOnUiThread { view.text = "$text\n— تأملات ←" }
+        }
+        Thread {
+            if (show().isFailure) view.post { view.text = "تأملات ←" }
+            runCatching {
+                val c = URL("https://amin3200.github.io/AI-TOOLS/book.json").openConnection()
+                c.connectTimeout = 10_000; c.readTimeout = 10_000
+                val body = c.getInputStream().bufferedReader().use { it.readText() }
+                JSONArray(body); cache.writeText(body); show()
+            }
+        }.start()
     }
 
     private fun errorText(message: String?): String {
