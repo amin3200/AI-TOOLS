@@ -17,6 +17,10 @@ import java.net.URI
 import java.util.UUID
 
 class MainActivity : Activity() {
+    private val cookieFile by lazy { File(filesDir, "cookies.txt") }
+    private val pickCookies = 1
+    private var status: TextView? = null
+
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
@@ -51,8 +55,15 @@ class MainActivity : Activity() {
         label("پوشهٔ ذخیره: Downloads/V2D",14f)
         val start = button("شروع دانلود")
         val update = button("آپدیت yt-dlp")
+        button("انتخاب فایل کوکی (cookies.txt)").setOnClickListener {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), pickCookies)
+        }
+        button("حذف کوکی").setOnClickListener {
+            cookieFile.delete(); status?.text = "کوکی حذف شد."
+        }
         val progress = ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal).apply { progressTintList = ColorStateList.valueOf(green); panel.addView(this,LinearLayout.LayoutParams(-1,dp(8))) }
         val status = label("آمادهٔ دانلود").apply { gravity = Gravity.CENTER; setTextColor(green); setBackgroundColor(Color.rgb(229,246,235)) }
+        this.status = status
         button("Stay Hungry. Stay Foolish. — Steve Jobs").setOnClickListener {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.youtube.com/watch?v=UF8uR6Z6KLc"))) }
         }
@@ -94,6 +105,7 @@ class MainActivity : Activity() {
                     val ext = if (audio) "mp3" else "mp4"
                     val request = YoutubeDLRequest(url).apply {
                         addOption("--ignore-config"); addOption("--no-playlist"); addOption("--newline")
+                        if (cookieFile.exists()) addOption("--cookies", cookieFile.absolutePath)
                         if (section != null) addOption("--download-sections", section)
                         val suffix = section?.removePrefix("*")?.let { " [$it]" } ?: ""
                         addOption("-o", File(dir,"%(title).100B [%(id)s]$suffix.%(ext)s").absolutePath)
@@ -119,11 +131,29 @@ class MainActivity : Activity() {
                 } catch (e: Exception) {
                     runOnUiThread {
                         status.text = "دانلود ناموفق بود."
-                        if (!isFinishing && !isDestroyed) android.app.AlertDialog.Builder(this).setTitle("خطای دانلود").setMessage(e.message ?: "خطای نامشخص").setPositiveButton("باشه",null).show()
+                        if (!isFinishing && !isDestroyed) android.app.AlertDialog.Builder(this).setTitle("خطای دانلود").setMessage(errorText(e.message)).setPositiveButton("باشه",null).show()
                     }
                 } finally { dir.deleteRecursively(); runOnUiThread { start.isEnabled = true; update.isEnabled = true } }
             }.start()
         }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != pickCookies || resultCode != RESULT_OK || uri == null) return
+        status?.text = try {
+            val text = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: error("فایل باز نشد.")
+            val valid = text.lineSequence().any { val f = it.split('\t'); f.size == 7 && f[0].contains("youtube.com") }
+            if (valid) { cookieFile.writeText(text); "کوکی ذخیره شد." }
+            else "این فایل کوکی یوتیوب با قالب Netscape نیست."
+        } catch (e: Exception) { "خواندن کوکی ناموفق بود: ${e.message}" }
+    }
+
+    private fun errorText(message: String?): String {
+        val m = message ?: return "خطای نامشخص"
+        if (!m.contains("not a bot")) return m
+        return "یوتیوب این اتصال را ربات تشخیص داده است. سرور VPN را عوض کنید، یا فایل کوکی را انتخاب (یا تازه) کنید.\n\n$m"
     }
 
     private fun parseSeconds(input: String): Long? {
