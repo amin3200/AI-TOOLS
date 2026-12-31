@@ -5,6 +5,7 @@ on:
     paths:
       - 'AAI-Suite/**'
       - '.github/workflows/pages.yml'
+      - 'V2D/Android/app/build.gradle.kts'
   workflow_dispatch:
 permissions:
   contents: read
