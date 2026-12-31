@@ -62,7 +62,7 @@ class MainActivity : Activity() {
             Thread {
                 val message = try {
                     YoutubeDL.init(ctx)
-                    val result = YoutubeDL.getInstance().updateYoutubeDL(ctx, YoutubeDL.UpdateChannel.STABLE)
+                    val result = YoutubeDL.getInstance().updateYoutubeDL(ctx, YoutubeDL.UpdateChannel.NIGHTLY)
                     if (result == YoutubeDL.UpdateStatus.ALREADY_UP_TO_DATE) "yt-dlp به‌روز است." else "yt-dlp به‌روز شد."
                 } catch (e: Exception) { "به‌روزرسانی ناموفق بود: ${e.message ?: "خطای نامشخص"}" }
                 runOnUiThread { status.text = message; start.isEnabled = true; update.isEnabled = true }
