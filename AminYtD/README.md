@@ -13,13 +13,17 @@
 <a id="download"></a>
 ## ⬇️ دانلود
 
-| نسخه | دریافت | ورژن | تاریخ | مناسب برای | راهنما |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-| 📱 **اندروید** | [![APK](https://img.shields.io/badge/APK-download-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/amin3200/AI-TOOLS/releases/download/aminytd/AminYtD.apk) | `0.3` | ۱۰ دی ۱۴۰۵ | اندروید ۱۰ به بالا (arm64) | [نصب و استفاده](Android/README.md) |
-| 🖥 **ویندوز** | [![EXE](https://img.shields.io/badge/EXE-download-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/amin3200/AI-TOOLS/releases/download/aminytd/AminYtD.exe) | `0.1` | ۱۰ دی ۱۴۰۵ | ویندوز ۶۴ بیتی | [اجرا](Windows/README.md) |
-| 🌐 **وب** | [![ZIP](https://img.shields.io/badge/ZIP-download-6f42c1?style=for-the-badge&logo=github&logoColor=white)](https://github.com/amin3200/AI-TOOLS/archive/refs/heads/main.zip) | `0.1` | ۱۰ دی ۱۴۰۵ | مرورگر روی ویندوز | [راه‌اندازی](#web) |
+### [📦 دانلود همه در یک فایل ZIP](https://github.com/amin3200/AI-TOOLS/releases/download/aminytd/AminYtD-All.zip)
 
-همه‌ی فایل‌ها: [صفحه‌ی انتشار AminYtD](https://github.com/amin3200/AI-TOOLS/releases/tag/aminytd)
+حدود ۲۶۰ مگابایت، با پوشه‌های `Android`، `Windows` و `Web`. [صفحه‌ی دانلود با قلم وزیرمتن](https://amin3200.github.io/AI-TOOLS/aminytd/)
+
+| نسخه | ورژن | تاریخ | مناسب برای | راهنما |
+|:---:|:---:|:---:|:---:|:---:|
+| 📱 **اندروید** | `0.3` | ۱۰ دی ۱۴۰۵ | اندروید ۱۰ به بالا (arm64) | [نصب و استفاده](Android/README.md) |
+| 🖥 **ویندوز** | `0.1` | ۱۰ دی ۱۴۰۵ | ویندوز ۶۴ بیتی | [اجرا](Windows/README.md) |
+| 🌐 **وب** | `0.1` | ۱۰ دی ۱۴۰۵ | مرورگر روی ویندوز | [راه‌اندازی](#web) |
+
+فایل‌های جداگانه: [صفحه‌ی انتشار AminYtD](https://github.com/amin3200/AI-TOOLS/releases/tag/aminytd)
 
 ---
 
@@ -43,9 +47,9 @@
 <a id="web"></a>
 ## 🌐 نسخه‌ی وب
 
-1. [فایل ZIP مخزن](https://github.com/amin3200/AI-TOOLS/archive/refs/heads/main.zip) را دانلود و از حالت فشرده خارج کنید.
+1. فایل تجمیعی بالا را دانلود و از حالت فشرده خارج کنید.
 2. [Python](https://www.python.org/downloads/windows/) را نصب کنید. [FFmpeg](https://ffmpeg.org/download.html) و [Deno](https://deno.com) اگر نباشند، `Start.cmd` آن‌ها را با winget نصب می‌کند.
-3. در پوشه‌ی `AAI-Suite` فایل [`Start.cmd`](../AAI-Suite/Start.cmd) را اجرا کنید.
+3. در پوشه‌ی `Web` فایل `Start.cmd` را اجرا کنید.
 4. در صفحه‌ای که باز می‌شود، کاشی **YouTube** را بزنید.
 
 📶 **استفاده از گوشی در همان Wi-Fi مورد اعتماد:** `Start.cmd --lan` را اجرا و نشانی نمایش‌داده‌شده را روی گوشی باز کنید.
