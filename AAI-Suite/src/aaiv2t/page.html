@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b5bf0">
+<title>AAIV2T · ویس به متن</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../vendor/font/font.css">
+<style>
+/* @@STYLES@@ */
+.topbar .brand{text-decoration:none}
+.crumb{direction:ltr}
+h1 bdi{letter-spacing:.5px}
+.studio{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;padding:20px 16px;color:#fff;background:linear-gradient(145deg,#c2408f,#4f1656);box-shadow:0 12px 28px -16px #4f1656;text-align:center}
+.studio::after{content:'';position:absolute;z-index:-1;width:220px;height:220px;border-radius:50%;left:-80px;top:-100px;background:rgba(255,255,255,.12)}
+#wave{display:block;width:100%;height:72px;direction:ltr}
+#mic{display:inline-flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;padding:0;color:#fff;cursor:pointer;font-weight:700;margin-top:8px}
+#mic::before{content:'';width:78px;height:78px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3247a' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7'/%3E%3C/svg%3E") center/38px no-repeat;box-shadow:0 0 0 8px rgba(255,255,255,.18)}
+#mic.on::before{background-color:#ffe3e0;animation:pulse 1.4s ease-out infinite}
+@keyframes pulse{from{box-shadow:0 0 0 0 rgba(255,255,255,.55)}to{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+#mic:disabled,.file:has(:disabled){opacity:.5;cursor:default}
+.file{display:flex;justify-content:center;margin-top:18px;padding:10px;border:1.5px dashed rgba(255,255,255,.55);border-radius:14px;cursor:pointer;font-weight:600}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file:focus-within,#mic:focus-visible{outline:2px solid #fff;outline-offset:4px}
+#model,#lang{display:none!important}
+#status{color:var(--muted);font-size:13px;min-height:22px;margin:12px 2px}
+#dl{margin:12px 0;padding:10px 14px;border-radius:12px;background:var(--surface);font-size:13px}
+progress{width:140px;height:8px;vertical-align:middle;accent-color:#c2408f}
+#player{display:none;width:100%;margin:8px 0;max-height:360px;border-radius:12px}
+#out{unicode-bidi:plaintext;text-align:start;min-height:180px;max-height:55vh;overflow-y:auto;white-space:pre-wrap;font-size:17px;line-height:2;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.empty{color:var(--faint);font-size:14px}
+.tail{color:var(--muted)}
+.w.click{cursor:pointer;border-radius:4px}
+.w.now{background:var(--chipbg);color:var(--chipink)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){#mic.on::before{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <a class="brand" href="../" aria-label="صفحه‌ی اصلی AAI">
+      <!-- @@LOGO@@ -->
+      <span><b>AAI Suite</b><small>by Amin AI</small></span>
+    </a>
+    <span class="crumb">AAIV2T</span>
+  </div>
+  <main>
+    <h1><bdi>AAIV2T</bdi> · ویس به متن</h1>
+    <p class="lead">حرف بزنید یا فایل صوتی بدهید و متن فارسی بگیرید. صدا از دستگاه شما خارج نمی‌شود.</p>
+    <section class="studio">
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <button id="mic" disabled>ضبط صدا</button>
+      <label class="file" id="filebtn">انتخاب فایل صوتی یا ویدئو<input type="file" id="file" accept="audio/*,video/*" disabled></label>
+      <select id="model" disabled></select><select id="lang" disabled></select>
+    </section>
+    <div id="status" role="status">در حال آماده‌سازی…</div>
+    <div id="dl" hidden></div>
+    <div id="lid" hidden></div>
+    <video id="player" controls></video>
+    <div id="out"><span class="empty">متن اینجا نوشته می‌شود.</span></div>
+    <div class="actions">
+      <button class="btn primary" id="copy">کپی متن</button>
+      <button class="btn" id="clear" disabled>پاک کردن</button>
+      <button class="btn" id="save" hidden>ذخیره‌ی صدا</button>
+    </div>
+    <div class="note">بار اول مدل فارسی (حدود ۳۶ مگابایت) دانلود و روی همین دستگاه نگه داشته می‌شود.</div>
+  </main>
+  <div class="foot">AAI Suite • Amin AI</div>
+</div>
+<script>
+/* موج صدای زنده هنگام ضبط */
+(() => {
+  const canvas = document.getElementById('wave'), ctx = canvas.getContext('2d');
+  const levels = new Array(48).fill(0);
+  const draw = () => {
+    const ratio = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+    ctx.scale(ratio, ratio);
+    const step = w / levels.length;
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    levels.forEach((v, i) => {
+      const bar = Math.max(4, v * h);
+      ctx.fillRect(i * step + step * 0.25, (h - bar) / 2, step * 0.5, bar);
+    });
+  };
+  window.aaiLevel = (samples) => {
+    let sum = 0;
+    for (const v of samples) sum += v * v;
+    levels.push(Math.min(1, Math.sqrt(sum / samples.length) * 6));
+    levels.shift();
+    draw();
+  };
+  window.aaiQuiet = () => { levels.fill(0); draw(); };
+  window.addEventListener('resize', draw);
+  draw();
+  document.getElementById('copy').onclick = async (e) => {
+    const out = document.getElementById('out');
+    if (out.querySelector('.empty')) return;
+    const b = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(out.innerText);
+      b.textContent = 'کپی شد ✓';
+    } catch {
+      b.textContent = 'کپی نشد';
+    }
+    setTimeout(() => { b.textContent = 'کپی متن'; }, 1500);
+  };
+})();
+</script>
+<!-- @@ENGINE@@ -->
+</body>
+</html>

@@ -108,11 +108,24 @@ const catCard = (g, live) => `<section class="cat cat-${g.key}">
   <div class="cat-tools">${g.tools.map((t) => `<a href="#${t[0]}">${t[1]}</a>`).join('')}</div>
   ${g.key === 'sea' ? '<button class="tgear" id="tgear" aria-expanded="false" aria-controls="tset">⚙ تنظیم نمایش</button>' : ''}
 </section>${g.key === 'sea' ? tileSettings() : ''}`;
+/* کاشی ویس به متن: صفحه‌اش جداست و فقط در نسخه‌ی آنلاین ساخته می‌شود */
+const voiceCard = () => {
+  const url = window.AAI_ASSETS?.voice;
+  if (!url) return '';
+  const bars = [10, 22, 34, 18, 40, 28, 14, 36, 24, 12, 30, 20]
+    .map((h, i) => `<rect x="${i * 10}" y="${24 - h / 2}" width="4" height="${h}" rx="2" style="animation-delay:${-i * 0.17}s"/>`)
+    .join('');
+  return `<section class="cat cat-voice">
+  <svg class="voice-wave" viewBox="0 0 114 48" aria-hidden="true">${bars}</svg>
+  <a class="cat-main" href="${url}"><strong>ویس به متن · <bdi>AAIV2T</bdi></strong></a>
+  <p>ضبط صدا یا فایل صوتی را به متن فارسی تبدیل کنید؛ صدا از دستگاه شما خارج نمی‌شود.</p>
+</section>`;
+};
 export function home(keepOpen) {
   $('#view').innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${calendarCard()}${GROUPS.map((g) => catCard(g, tileCfg().mode === 2)).join('')}</div>
+    <div class="cats">${calendarCard()}${GROUPS.map((g) => (g.key === 'dl' ? voiceCard() : '') + catCard(g, tileCfg().mode === 2)).join('')}</div>
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>
