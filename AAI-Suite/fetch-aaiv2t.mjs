@@ -1,20 +1,12 @@
 // Adds AAIV2T (Persian speech-to-text) to _site/aaiv2t/ after build:site.
-// The page is src/aaiv2t/page.html; the recognition engine and model are downloaded from upstream.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+// The page is src/aaiv2t/page.html; the engine and model are kept in vendor/aaiv2t/,
+// so building the site does not depend on any other repository.
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
-const SRC = 'https://raw.githubusercontent.com/dkaraush/tinyasr/c2e03f26442ab2e4b9e14c3919a85eede2f86d84/';
 const root = new URL('.', import.meta.url);
+const vendor = new URL('vendor/aaiv2t/', root);
 const out = new URL('_site/aaiv2t/', root);
-const get = async (path) => {
-  const r = await fetch(SRC + path);
-  if (!r.ok) throw new Error(`${path}: ${r.status}`);
-  return Buffer.from(await r.arrayBuffer());
-};
-const save = async (name, data) => {
-  const to = new URL(name, out);
-  await mkdir(new URL('.', to), { recursive: true });
-  await writeFile(to, data);
-};
+const save = (name, data) => writeFile(new URL(name, out), data);
 // Every change must still match the upstream page, otherwise the build stops.
 const swap = (text, from, to) => {
   const found = typeof from === 'string' ? text.includes(from) : from.test(text);
@@ -22,13 +14,13 @@ const swap = (text, from, to) => {
   return typeof from === 'string' ? text.replaceAll(from, () => to) : text.replace(from, to);
 };
 
-for (const s of ['', '-relaxed', '-mt', '-mt-relaxed']) await save(`aaiv2t${s}.wasm`, await get(`web/tinyasr${s}.wasm`));
-for (const f of ['fa.tzf', 'silero_vad.onnx', 'tinypar.tpar']) await save(`models/${f}.gz`, await get(`models/${f}.gz`));
-await save('LICENSE', await get('LICENSE'));
+await mkdir(out, { recursive: true });
+// engine.html is the original page of the engine; only its scripts are used.
+await cp(vendor, out, { recursive: true, filter: (from) => !from.endsWith('engine.html') });
 // Apache 2.0: say where the engine comes from and that the page was changed.
-await save('NOTICE', `AAIV2T uses the engine and model of ${SRC}\n(Apache License 2.0, see LICENSE). The web page has been modified.\n`);
+await save('NOTICE', await readFile(new URL('NOTICE', vendor)));
 
-const upstream = (await get('web/index.html')).toString();
+const upstream = (await readFile(new URL('engine.html', vendor))).toString();
 const workers = upstream.match(/<script id="[a-z-]+" type="text\/plain">[\s\S]*?<\/script>/g);
 let app = upstream.match(/<script>\n([\s\S]*?)\n<\/script>/)?.[1];
 if (!workers || !app) throw new Error('aaiv2t: upstream scripts not found');
