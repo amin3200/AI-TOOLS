@@ -1,11 +1,11 @@
-name: Build AminYtD Android APK
+name: Build V2D Android APK
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['AminYtD/Android/**', '.github/workflows/amin-ytd-android.yml']
+    paths: ['V2D/Android/**', '.github/workflows/v2d-android.yml']
   push:
     branches: [main]
-    paths: ['AminYtD/Android/**', '.github/workflows/amin-ytd-android.yml']
+    paths: ['V2D/Android/**', '.github/workflows/v2d-android.yml']
 permissions:
   contents: write
 jobs:
@@ -31,17 +31,17 @@ jobs:
             echo "$KEYSTORE" | base64 -d > "$HOME/.android/debug.keystore"
           fi
       - run: gradle --no-daemon assembleDebug
-        working-directory: AminYtD/Android
+        working-directory: V2D/Android
       - uses: actions/upload-artifact@v4
         with:
-          name: AminYtD-Android-APK
-          path: AminYtD/Android/app/build/outputs/apk/debug/app-debug.apk
+          name: V2D-Android-APK
+          path: V2D/Android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Publish the APK on the release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp AminYtD/Android/app/build/outputs/apk/debug/app-debug.apk AminYtD.apk
-          gh release view aminytd >/dev/null 2>&1 || gh release create aminytd --title AminYtD --notes "AminYtD downloads" --target "$GITHUB_SHA" --latest=false || gh release view aminytd >/dev/null
-          gh release upload aminytd AminYtD.apk --clobber
+          cp V2D/Android/app/build/outputs/apk/debug/app-debug.apk V2D.apk
+          gh release view v2d >/dev/null 2>&1 || gh release create v2d --title V2D --notes "V2D downloads" --target "$GITHUB_SHA" --latest=false || gh release view v2d >/dev/null
+          gh release upload v2d V2D.apk --clobber

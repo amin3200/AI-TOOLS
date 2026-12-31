@@ -1,0 +1,40 @@
+name: Bundle V2D downloads
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Build V2D Android APK', 'Build V2D Windows EXE']
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/v2d-bundle.yml', 'AAI-Suite/server.py', 'AAI-Suite/Start.cmd', 'AAI-Suite/AAI Suite Updated.html']
+permissions:
+  contents: write
+concurrency:
+  group: v2d-bundle
+jobs:
+  zip:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - name: Put the three editions in one ZIP
+        run: |
+          # Right after the first release one of the two files may not be there yet; the next run makes the ZIP.
+          assets=$(gh release view v2d --json assets --jq '.assets[].name' 2>/dev/null || true)
+          if ! grep -qx V2D.apk <<<"$assets" || ! grep -qx V2D.exe <<<"$assets"; then
+            echo 'APK or EXE not published yet'; exit 0
+          fi
+          mkdir -p V2D-All/Android V2D-All/Windows V2D-All/Web/charts
+          gh release download v2d -p V2D.apk -D V2D-All/Android
+          gh release download v2d -p V2D.exe -D V2D-All/Windows
+          cp AAI-Suite/Start.cmd AAI-Suite/server.py "AAI-Suite/AAI Suite Updated.html" V2D-All/Web/
+          cp AAI-Suite/charts/fpso-area-map.png V2D-All/Web/charts/
+          cp V2D/BUNDLE-README.txt V2D-All/README.txt
+          zip -qr V2D-All.zip V2D-All
+      - run: |
+          if [ -f V2D-All.zip ]; then gh release upload v2d V2D-All.zip --clobber; fi

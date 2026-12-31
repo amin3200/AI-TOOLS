@@ -1,16 +1,16 @@
-// Adds AAIV2T (Persian speech-to-text) to _site/aaiv2t/ after build:site.
-// The page is src/aaiv2t/page.html; the engine and model are kept in vendor/aaiv2t/,
+// Adds V2T (Persian speech-to-text) to _site/v2t/ after build:site.
+// The page is src/v2t/page.html; the engine and model are kept in vendor/v2t/,
 // so building the site does not depend on any other repository.
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const root = new URL('.', import.meta.url);
-const vendor = new URL('vendor/aaiv2t/', root);
-const out = new URL('_site/aaiv2t/', root);
+const vendor = new URL('vendor/v2t/', root);
+const out = new URL('_site/v2t/', root);
 const save = (name, data) => writeFile(new URL(name, out), data);
 // Every change must still match the upstream page, otherwise the build stops.
 const swap = (text, from, to) => {
   const found = typeof from === 'string' ? text.includes(from) : from.test(text);
-  if (!found) throw new Error(`aaiv2t: ${from} not found`);
+  if (!found) throw new Error(`v2t: ${from} not found`);
   return typeof from === 'string' ? text.replaceAll(from, () => to) : text.replace(from, to);
 };
 
@@ -23,7 +23,7 @@ await save('NOTICE', await readFile(new URL('NOTICE', vendor)));
 const upstream = (await readFile(new URL('engine.html', vendor))).toString();
 const workers = upstream.match(/<script id="[a-z-]+" type="text\/plain">[\s\S]*?<\/script>/g);
 let app = upstream.match(/<script>\n([\s\S]*?)\n<\/script>/)?.[1];
-if (!workers || !app) throw new Error('aaiv2t: upstream scripts not found');
+if (!workers || !app) throw new Error('v2t: upstream scripts not found');
 
 const changes = [
   [/const BASE = "\.\.\/models\/";/, 'const BASE = "models/";'],
@@ -35,18 +35,18 @@ const changes = [
   // Keep downloaded models on the device and drop caches left by earlier versions.
   [/async function fetchModelFile\(name\) \{\n {2}const r = await fetch\(name \+ "\.gz"\);/,
     'async function fetchModelFile(name) {\n' +
-    '  const cache = await caches.open("aaiv2t-models-v1").catch(() => null);\n' +
+    '  const cache = await caches.open("v2t-models-v1").catch(() => null);\n' +
     '  const hit = cache && await cache.match(name + ".gz");\n  if (hit) return hit;\n' +
     '  const r = await fetch(name + ".gz");\n' +
     '  if (r.ok && cache) await cache.put(name + ".gz", r.clone()).catch(() => {});'],
-  ['boot().catch(', 'window.caches?.keys().then(keys => keys.filter(k => k.endsWith("-models-v1") && k !== "aaiv2t-models-v1").forEach(k => caches.delete(k)));\nboot().catch('],
+  ['boot().catch(', 'window.caches?.keys().then(keys => keys.filter(k => k.endsWith("-models-v1") && k !== "v2t-models-v1").forEach(k => caches.delete(k)));\nboot().catch('],
   // The suite already has its own service worker.
   ['"serviceWorker" in navigator)', 'false)'],
   // Engine files and names kept on the device.
-  ['pick("tinyasr")', 'pick("aaiv2t")'],
-  ['pick("tinyasr-mt")', 'pick("aaiv2t-mt")'],
-  ['"tinyasr.', '"aaiv2t.'],
-  ['`tinyasr-${', '`aaiv2t-${'],
+  ['pick("tinyasr")', 'pick("v2t")'],
+  ['pick("tinyasr-mt")', 'pick("v2t-mt")'],
+  ['"tinyasr.', '"v2t.'],
+  ['`tinyasr-${', '`v2t-${'],
   // Live waveform.
   ['recAudio.push(x.slice()); ', 'window.aaiLevel(x); recAudio.push(x.slice()); '],
   ['closeMic(r);\n', 'closeMic(r);\n  window.aaiQuiet();\n'],
@@ -75,8 +75,8 @@ for (const [from, to] of changes) app = swap(app, from, to);
 
 const styles = (await readFile(new URL('src/styles/base.css', root))).toString();
 const logo = (await readFile(new URL('src/index.html', root))).toString().match(/<button class="brand"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/)?.[1];
-if (!logo) throw new Error('aaiv2t: logo not found');
-let page = (await readFile(new URL('src/aaiv2t/page.html', root))).toString();
+if (!logo) throw new Error('v2t: logo not found');
+let page = (await readFile(new URL('src/v2t/page.html', root))).toString();
 page = swap(page, '/* @@STYLES@@ */', styles);
 page = swap(page, '<!-- @@LOGO@@ -->', logo);
 page = swap(page, '<!-- @@ENGINE@@ -->', `${workers.join('\n')}\n<script>\n${app}\n</script>`);

@@ -1,11 +1,11 @@
-name: Build AminYtD Windows EXE
+name: Build V2D Windows EXE
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['AminYtD/Windows/**', '.github/workflows/amin-ytd-windows.yml']
+    paths: ['V2D/Windows/**', '.github/workflows/v2d-windows.yml']
   push:
     branches: [main]
-    paths: ['AminYtD/Windows/**', '.github/workflows/amin-ytd-windows.yml']
+    paths: ['V2D/Windows/**', '.github/workflows/v2d-windows.yml']
 permissions:
   contents: write
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Download yt-dlp, Deno and FFmpeg
         shell: pwsh
-        working-directory: AminYtD/Windows
+        working-directory: V2D/Windows
         run: |
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
@@ -29,16 +29,16 @@ jobs:
           Copy-Item ffmpeg/*/bin/ffmpeg.exe, ffmpeg/*/bin/ffprobe.exe .
       - name: Build
         shell: powershell
-        working-directory: AminYtD/Windows
-        run: ./build_AminYtD_GUI.ps1
+        working-directory: V2D/Windows
+        run: ./build_V2D_GUI.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: AminYtD-Windows-EXE
-          path: AminYtD/Windows/AminYtD.exe
+          name: V2D-Windows-EXE
+          path: V2D/Windows/V2D.exe
           if-no-files-found: error
       - name: Publish the EXE on the release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         shell: bash
         run: |
-          gh release view aminytd >/dev/null 2>&1 || gh release create aminytd --title AminYtD --notes "AminYtD downloads" --target "$GITHUB_SHA" --latest=false || gh release view aminytd >/dev/null
-          gh release upload aminytd AminYtD/Windows/AminYtD.exe --clobber
+          gh release view v2d >/dev/null 2>&1 || gh release create v2d --title V2D --notes "V2D downloads" --target "$GITHUB_SHA" --latest=false || gh release view v2d >/dev/null
+          gh release upload v2d V2D/Windows/V2D.exe --clobber
