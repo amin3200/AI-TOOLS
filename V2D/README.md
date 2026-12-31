@@ -13,9 +13,13 @@
 <a id="download"></a>
 ## ⬇️ دانلود
 
-### [📦 دانلود همه در یک فایل ZIP](https://github.com/amin3200/AI-TOOLS/releases/download/v2d/V2D-All.zip)
+### [📱 اندروید: V2D.apk](https://github.com/amin3200/AI-TOOLS/releases/download/v2d/V2D.apk) (حدود ۶۱ مگابایت)
 
-حدود ۲۶۰ مگابایت، با پوشه‌های `Android`، `Windows` و `Web`. [صفحه‌ی دانلود با قلم وزیرمتن](https://amin3200.github.io/AI-TOOLS/v2d/)
+### [🖥 ویندوز: V2D.exe](https://github.com/amin3200/AI-TOOLS/releases/download/v2d/V2D.exe) (حدود ۲۰۴ مگابایت)
+
+### [📦 همه در یک فایل: V2D-All.zip](https://github.com/amin3200/AI-TOOLS/releases/download/v2d/V2D-All.zip) (حدود ۲۶۰ مگابایت)
+
+فایل ZIP پوشه‌های `Android`، `Windows` و `Web` دارد. [صفحه‌ی دانلود با قلم وزیرمتن](https://amin3200.github.io/AI-TOOLS/v2d/)
 
 | نسخه | ورژن | تاریخ | مناسب برای | راهنما |
 |:---:|:---:|:---:|:---:|:---:|
@@ -47,7 +51,7 @@
 <a id="web"></a>
 ## 🌐 نسخه‌ی وب
 
-1. فایل تجمیعی بالا را دانلود و از حالت فشرده خارج کنید.
+1. فایل ZIP بالا را دانلود و از حالت فشرده خارج کنید.
 2. [Python](https://www.python.org/downloads/windows/) را نصب کنید. [FFmpeg](https://ffmpeg.org/download.html) و [Deno](https://deno.com) اگر نباشند، `Start.cmd` آن‌ها را با winget نصب می‌کند.
 3. در پوشه‌ی `Web` فایل `Start.cmd` را اجرا کنید.
 4. در صفحه‌ای که باز می‌شود، کاشی **YouTube** را بزنید.

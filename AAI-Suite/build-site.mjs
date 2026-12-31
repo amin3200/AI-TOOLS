@@ -81,6 +81,10 @@ export async function buildSite(app) {
   const logo = (await read('src/index.html')).match(/<button class="brand"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/)?.[1] ?? '';
   let ytd = replaceOnce(await read('src/v2d/page.html'), /\/\* @@STYLES@@ \*\//, await read('src/styles/base.css'));
   ytd = replaceOnce(ytd, /<!-- @@LOGO@@ -->/, logo);
+  // The Android version comes from the Gradle file, so the page cannot fall behind.
+  const android = (await read('../V2D/Android/app/build.gradle.kts')).match(/versionName = "([^"]+)"/)?.[1];
+  if (!android) throw new Error('site build: V2D versionName not found');
+  ytd = replaceOnce(ytd, /@@ANDROID_VERSION@@/, android);
   await mkdir(new URL('v2d/', site), { recursive: true });
   await writeFile(new URL('v2d/index.html', site), ytd);
   // The Android widget reads new passages from here, without a new APK.

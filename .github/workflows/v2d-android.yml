@@ -22,6 +22,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Check that the README shows this version
+        run: |
+          v=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' V2D/Android/app/build.gradle.kts)
+          grep -qF "اندروید** | \`$v\`" V2D/README.md || { echo "V2D/README.md does not show Android $v"; exit 1; }
       - name: Restore the fixed signing key (if the secret exists)
         env:
           KEYSTORE: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
