@@ -14,4 +14,4 @@
 تا پایان دانلود در برنامه بمانید؛ دانلود پس‌زمینه ندارد.
 
 ## Build
-Workflow با نام `Build V2D Android APK`. امضای ثابت از secret با نام `DEBUG_KEYSTORE_BASE64` خوانده می‌شود.
+Workflow با نام `Build V2D Android APK`. APK نوع release است و با کلید secretهای `RELEASE_KEYSTORE_BASE64` و `RELEASE_KEYSTORE_PASSWORD` (نام مستعار `v2d`) امضا می‌شود؛ بدون آن‌ها با کلید debug.
