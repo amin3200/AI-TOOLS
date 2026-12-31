@@ -22,6 +22,44 @@ import {
 import { QTH, quickViews } from './quick-views.js';
 import { wsBar, wsInit } from './themes.js';
 
+/* دکمه‌ی هر روز نوار را به اول همان روز می‌برد و با پیمایش، روز فعال عوض می‌شود. */
+function hourlyInit(list) {
+  const bar = $('#hdays'),
+    row = $('#whourly .srow');
+  if (!bar || !row) return;
+  const items = row.querySelectorAll('.si'),
+    start = () =>
+      row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+  const mark = (date) =>
+    bar.querySelectorAll('.chip').forEach((b) => {
+      const on = b.dataset.day === date;
+      if (on && b.getAttribute('aria-pressed') !== 'true')
+        b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      b.setAttribute('aria-pressed', String(on));
+    });
+  let target = null,
+    idle = 0;
+  bar.onclick = (e) => {
+    const b = e.target.closest('[data-day]');
+    if (!b) return;
+    const el = items[list.findIndex((x) => x.date === b.dataset.day)];
+    target = b.dataset.day;
+    mark(target);
+    row.scrollBy({ left: el.getBoundingClientRect().right - start(), behavior: 'smooth' });
+  };
+  row.addEventListener('scroll', () => {
+    // هنگام پرش، روز انتخاب‌شده ثابت بماند تا پیمایش تمام شود
+    clearTimeout(idle);
+    idle = setTimeout(() => (target = null), 150);
+    if (target) return;
+    const edge = start();
+    const i = [...items].findIndex(
+      (el) => el.getBoundingClientRect().left + el.offsetWidth / 2 < edge,
+    );
+    if (i >= 0) mark(list[i].date);
+  });
+}
+
 export function weather() {
   let city = store.get('city', DEF_CITY),
     days = store.get('days', 7),
@@ -190,8 +228,7 @@ export function weather() {
           <h2 class="ccity">${esc(city.name)}</h2>
           <div class="ccond">${st}${cur.ap != null ? ` • حس ${tmp(cur.ap)}` : ''}</div>
           <div class="chl">بیشینه ${tmp(hi[0])} • کمینه ${tmp(lo[0])}</div>
-          <div class="cup">ساعت ${hh2(cur.hr)} • مدل ${mname}</div></div>
-          <h3 class="ph">۲۴ ساعت آینده</h3>${stripHtml(HRS.slice(ci, ci + 24))}`;
+          <div class="cup">ساعت ${hh2(cur.hr)} • مدل ${mname}</div></div>`;
       }
       const all = lo.concat(hi).filter((v) => v != null),
         mn = Math.min(...all),
@@ -215,6 +252,18 @@ export function weather() {
           <div class="dx"><div class="dm"><span>${wmo(wc[i])[1]}</span><span>بارش ${mm1(rain)} میلی‌متر</span><span>باد تا ${fa(Math.round(wd[i] || 0))} km/h</span></div>
             ${rainSum(dh)}${stripHtml(dh)}</div></div>`;
       }).join('');
+      /* پیمایش ساعتی همه‌ی روزها: از همین ساعت تا پایان پیش‌بینی */
+      const ahead = HRS.slice(ci).filter((x) => x.tp != null);
+      const hdays = T.map((t, i) => ({
+        t,
+        name: i === 0 ? 'امروز' : i === 1 ? 'فردا' : fWd.format(noonOf(t)),
+        sub: fDm.format(noonOf(t)),
+      })).filter((day) => ahead.some((x) => x.date === day.t));
+      const hourly = ahead.length
+        ? `<div id="whourly"><h3 class="ph">پیش‌بینی ساعتی</h3>
+          <div class="chips" id="hdays">${hdays.map((day, i) => `<button class="chip" type="button" data-day="${day.t}" aria-pressed="${i === 0}" title="${day.sub}">${day.name}</button>`).join('')}</div>
+          ${stripHtml(ahead)}</div>`
+        : '';
       WS = {
         city: { ...city },
         model,
@@ -231,7 +280,7 @@ export function weather() {
         j,
         issued: Date.now(),
       };
-      wx.innerHTML = `${wsBar()}<div class="wpanel"><div id="whead">${head}</div><div id="wsv" hidden></div><h3 class="ph">پیش‌بینی ${fa(T.length)} روزه</h3><div class="dlist">${rows}</div></div>
+      wx.innerHTML = `${wsBar()}<div class="wpanel"><div id="whead">${head}</div><div id="wsv" hidden></div>${hourly}<h3 class="ph">پیش‌بینی ${fa(T.length)} روزه</h3><div class="dlist">${rows}</div></div>
         <div class="wpanel" id="qv"><h3 class="ph">نمای هفتگی سریع</h3>
           <div class="chips" id="qtab"><button class="chip" aria-pressed="true" data-q="list">فهرست هفتگی</button><button class="chip" aria-pressed="false" data-q="curve">منحنی دما</button></div>
           <div class="chips" id="qsty">${QTH.map((t, i) => `<button class="chip" type="button" data-s="${i}" aria-pressed="${i === store.get('qstyle', 1)}">${t[0]}</button>`).join('')}</div>
@@ -239,6 +288,7 @@ export function weather() {
           <p style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><button class="btn primary" id="qsave" type="button">ذخیره به‌صورت تصویر</button><button class="btn" id="qshare" type="button" hidden>ارسال تصویر</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="qconf" checked>نمایش احتمال و اطمینان (چند اجرا)</label></p>
           <div class="note" id="qnote">در حال آماده‌سازی…</div></div>
         <div class="foot">Weather data by Open-Meteo.com</div>`;
+      hourlyInit(ahead);
       wsInit(WS, () => {
         const t = $('#qtab [aria-pressed="true"]');
         if (t) t.click();
