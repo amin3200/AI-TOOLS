@@ -38,7 +38,7 @@ class V2D : Form {
     V2D() {
         Text = "V2D"; ClientSize = new Size(760, 650); MinimumSize = new Size(690, 670);
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10);
-        BackColor = Color.FromArgb(246,248,252); RightToLeft = RightToLeft.Yes; RightToLeftLayout = true;
+        BackColor = Color.FromArgb(248,249,250); RightToLeft = RightToLeft.Yes; RightToLeftLayout = true;
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 1, RowCount = 14 };
         panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         foreach (int h in new[] {52,46,42,42,42,42,42,46,46,46,24}) panel.RowStyles.Add(new RowStyle(SizeType.Absolute,h));
@@ -46,7 +46,7 @@ class V2D : Form {
         panel.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         panel.RowStyles.Add(new RowStyle(SizeType.Absolute,43));
         Controls.Add(panel);
-        panel.Controls.Add(new Label { Text = "V2D | دانلودر یوتیوب", Dock = DockStyle.Fill, Font = new Font("Segoe UI",18,FontStyle.Bold), ForeColor = Color.FromArgb(25,48,84) });
+        panel.Controls.Add(new Label { Text = "V2D | دانلودر یوتیوب", Dock = DockStyle.Fill, Font = new Font("Segoe UI",18,FontStyle.Bold), ForeColor = Color.FromArgb(39,112,77) });
         link.RightToLeft = RightToLeft.No;
         link.KeyDown += delegate(object sender, KeyEventArgs e) {
             if ((e.Control && e.KeyCode == Keys.V) || (e.Shift && e.KeyCode == Keys.Insert)) {
@@ -79,7 +79,7 @@ class V2D : Form {
         folder.Text = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "V2D");
         panel.Controls.Add(Row("مسیر ذخیره", folder, ActionButton("انتخاب پوشه", ChooseFolder)));
         var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
-        start = ActionButton("شروع دانلود", async delegate { if (!queueRunning) await Download(); }); start.BackColor = Color.FromArgb(35,87,170); start.ForeColor = Color.White; start.FlatStyle = FlatStyle.Flat;
+        start = ActionButton("شروع دانلود", async delegate { if (!queueRunning) await Download(); }); start.BackColor = Color.FromArgb(39,112,77); start.ForeColor = Color.White;
         cancel = ActionButton("لغو", CancelJob); cancel.Enabled = false;
         buttons.Controls.Add(start); buttons.Controls.Add(cancel); buttons.Controls.Add(ActionButton("باز کردن پوشه", OpenFolder)); buttons.Controls.Add(ActionButton("پیش‌نمایش", async delegate { await PreviewVideo(); })); panel.Controls.Add(buttons);
         var queueButtons = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false };
@@ -94,10 +94,24 @@ class V2D : Form {
         status.BackColor = Color.FromArgb(232,246,238); status.ForeColor = Color.FromArgb(33,100,67);
         status.AutoEllipsis = true; status.Text = "آمادهٔ دانلود";
         panel.Controls.Add(status); panel.Controls.Add(new Label());
-        var quote = new LinkLabel { Text = "Stay Hungry. Stay Foolish. — Steve Jobs, Stanford 2005", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, RightToLeft = RightToLeft.No, LinkColor = Color.FromArgb(35,87,170), AccessibleDescription = "Open the Stanford commencement speech on YouTube" };
+        var quote = new LinkLabel { Text = "تأملات ←", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true, LinkColor = Color.FromArgb(95,99,104), LinkBehavior = LinkBehavior.HoverUnderline };
         quote.LinkClicked += delegate {
-            try { Process.Start(new ProcessStartInfo("https://www.youtube.com/watch?v=UF8uR6Z6KLc") { UseShellExecute = true }); quote.LinkVisited = true; }
+            try { Process.Start(new ProcessStartInfo("https://amin3200.github.io/AI-TOOLS/#daily") { UseShellExecute = true }); }
             catch (Exception ex) { MessageBox.Show(ex.Message, Text); }
+        };
+        var tip = new ToolTip { AutoPopDelay = 30000 };
+        Shown += async delegate {
+            try {
+                System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+                using (var web = new System.Net.WebClient { Encoding = System.Text.Encoding.UTF8 }) {
+                    var json = await web.DownloadStringTaskAsync("https://amin3200.github.io/AI-TOOLS/book.json");
+                    var all = System.Text.RegularExpressions.Regex.Matches(json, "\"text\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+                    if (all.Count == 0) return;
+                    var day = (long)(DateTime.Today - new DateTime(1970,1,1)).TotalDays;
+                    var text = System.Text.RegularExpressions.Regex.Unescape(all[(int)(day % all.Count)].Groups[1].Value);
+                    quote.Text = text + " — تأملات ←"; tip.SetToolTip(quote, text);
+                }
+            } catch (Exception) { }
         };
         panel.Controls.Add(quote);
         FormClosing += delegate(object sender, FormClosingEventArgs e) {
@@ -105,7 +119,7 @@ class V2D : Form {
         };
     }
     static Control Row(string title, Control input, Button button = null) {
-        var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = button == null ? 2 : 3, RowCount = 1 };
+        var row = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = button == null ? 2 : 3, RowCount = 1, BackColor = Color.White, Margin = new Padding(3,1,3,1), Padding = new Padding(8,0,8,0) };
         row.RowStyles.Add(new RowStyle(SizeType.Percent,100));
         row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,104)); row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         row.Controls.Add(new Label { Text = title, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft });
@@ -114,7 +128,8 @@ class V2D : Form {
         return row;
     }
     static Button ActionButton(string title, Action action) {
-        var b = new Button { Text = title, Width = 104, Height = 32, Anchor = AnchorStyles.None }; b.Click += delegate { action(); }; return b;
+        var b = new Button { Text = title, Width = 104, Height = 32, Anchor = AnchorStyles.None, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(232,245,237), ForeColor = Color.FromArgb(39,112,77), Cursor = Cursors.Hand };
+        b.FlatAppearance.BorderSize = 0; b.Click += delegate { action(); }; return b;
     }
     void PasteLink() {
         string text = null;
