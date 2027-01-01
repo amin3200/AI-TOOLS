@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $files = @('yt-dlp.exe','deno.exe','ffmpeg.exe','ffprobe.exe')
-foreach ($f in ($files + 'V2D_GUI.cs')) {
+foreach ($f in ($files + 'V2D_GUI.cs' + 'V2D.ico')) {
     if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $f) -PathType Leaf)) { throw "Missing beside this script: $f" }
 }
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
@@ -23,7 +23,7 @@ try {
     [IO.File]::WriteAllText($source, $code.Replace('__BUILD_ID__',$id), [Text.Encoding]::UTF8)
     $built = Join-Path $stage 'V2D.exe'
     Write-Host 'Building V2D GUI...'
-    & $csc /nologo /target:winexe /platform:anycpu /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Web.Extensions.dll "/resource:$zip,Payload" "/out:$built" $source
+    & $csc /nologo /target:winexe /platform:anycpu /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Web.Extensions.dll "/resource:$zip,Payload" "/win32icon:$(Join-Path $PSScriptRoot 'V2D.ico')" "/out:$built" $source
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $built -PathType Leaf)) { throw 'EXE compilation failed. See the compiler message above.' }
     $out = Join-Path $PSScriptRoot 'V2D.exe'
     Copy-Item -LiteralPath $built -Destination $out -Force

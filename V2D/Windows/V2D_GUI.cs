@@ -36,6 +36,7 @@ class V2D : Form {
         Application.Run(form);
     }
     V2D() {
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Text = "V2D"; ClientSize = new Size(760, 650); MinimumSize = new Size(730, 670);
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(248,249,250); RightToLeft = RightToLeft.Yes; RightToLeftLayout = true;
