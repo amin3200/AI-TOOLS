@@ -1,15 +1,19 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:gravity="center" android:padding="12dp"
-    android:background="@drawable/bg" android:layoutDirection="rtl">
-  <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content"
-      android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:textSize="44sp"
-      android:textStyle="bold" android:textColor="#141414"/>
-  <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content"
-      android:textSize="15sp" android:textColor="#141414"/>
-  <TextView android:id="@+id/quote" android:layout_width="match_parent" android:layout_height="0dp"
-      android:layout_weight="1" android:layout_marginTop="8dp" android:gravity="center"
-      android:textSize="14sp" android:textColor="#141414" android:ellipsize="end" android:maxLines="5"/>
-  <TextView android:id="@+id/ref" android:layout_width="wrap_content" android:layout_height="wrap_content"
-      android:textSize="11sp" android:textColor="#141414"/>
+    android:orientation="vertical" android:background="@drawable/bg" android:layoutDirection="rtl">
+  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+      android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="14dp" android:paddingTop="10dp">
+    <ImageView android:layout_width="32dp" android:layout_height="32dp" android:padding="6dp" android:background="@drawable/icon_box" android:src="@drawable/ic_book" android:contentDescription="@string/quote_name"/>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:orientation="vertical" android:gravity="center_horizontal">
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir_bold" android:includeFontPadding="false" android:textSize="18sp" android:textColor="#141414" android:text="تأملات"/>
+      <ImageView android:layout_width="60dp" android:layout_height="7dp" android:src="@drawable/underline" android:importantForAccessibility="no"/>
+    </LinearLayout>
+    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp"/>
+    <TextClock android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir_bold"
+        android:format12Hour="HH:mm" android:format24Hour="HH:mm" android:textSize="32sp" android:includeFontPadding="false" android:textColor="#141414"/>
+  </LinearLayout>
+  <TextView android:id="@+id/date" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir_bold" android:includeFontPadding="false" android:textSize="12sp" android:textColor="#FFFFFF" android:layout_gravity="center_horizontal" android:layout_marginTop="6dp" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/pill"/>
+  <TextView android:id="@+id/quote" android:layout_width="match_parent" android:layout_height="0dp" android:fontFamily="@font/vazir" android:includeFontPadding="false" android:textSize="15sp" android:textColor="#141414" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_marginTop="6dp" android:padding="8dp" android:gravity="center" android:background="@drawable/quote_box" android:lineSpacingExtra="2dp" android:ellipsize="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="17sp"/>
+  <TextView android:id="@+id/ref" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/vazir" android:includeFontPadding="false" android:textSize="10sp" android:textColor="#141414" android:layout_gravity="center_horizontal" android:layout_marginTop="4dp"/>
+  <ImageView android:id="@+id/scene" android:layout_width="match_parent" android:layout_height="34dp" android:scaleType="fitXY" android:src="@drawable/scene" android:importantForAccessibility="no"/>
 </LinearLayout>
