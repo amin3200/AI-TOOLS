@@ -128,11 +128,22 @@ const voiceCard = () => {
   <p>ضبط صدا یا فایل صوتی را به متن فارسی تبدیل کنید؛ صدا از دستگاه شما خارج نمی‌شود.</p>
 </section>`;
 };
+/* کاشی بازوی بله: دانلود یوتیوب با زیرنویس */
+const baleCard = () => `<section class="cat cat-bale">
+  <a class="cat-main" href="https://ble.ir/aaitoolsbot" target="_blank" rel="noopener"><strong>بازوی بله · دانلود یوتیوب</strong></a>
+  <p>لینک یوتیوب را بفرستید و ویدئو، صدا یا زیرنویس فارسی و انگلیسی بگیرید.</p>
+  <details>
+    <summary>راهنما</summary>
+    <p>بازو خصوصی است. به آن پیام بدهید و آیدی عددی‌ای را که نشان می‌دهد برای مدیر بازو بفرستید تا دسترسی بدهد. بعد لینک را بفرستید و نوع فایل و زیرنویس را انتخاب کنید.</p>
+    <p>کاربر بازو لازم نیست کوکی بدهد. کوکی مثل رمز حساب است؛ آن را برای کسی نفرستید.</p>
+    <p>مدیر بازو: اگر خطای <bdi>Sign in to confirm</bdi> آمد، با یک حساب فرعی در پنجره‌ی خصوصی وارد یوتیوب شوید، در همان تب <bdi>youtube.com/robots.txt</bdi> را باز کنید، با افزونه‌ی خروجی کوکی فایل <bdi>cookies.txt</bdi> بگیرید، پنجره را ببندید و فایل را کنار <bdi>bot.py</bdi> بگذارید.</p>
+  </details>
+</section>`;
 export function home(keepOpen) {
   $('#view').innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${calendarCard()}${GROUPS.map((g) => (g.key === 'dl' ? voiceCard() : '') + catCard(g, tileCfg().mode === 2)).join('')}</div>
+    <div class="cats">${calendarCard()}${GROUPS.map((g) => (g.key === 'dl' ? voiceCard() + baleCard() : '') + catCard(g, tileCfg().mode === 2)).join('')}</div>
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>

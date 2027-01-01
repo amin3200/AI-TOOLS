@@ -40,6 +40,8 @@ h1{font-size:26px;line-height:1.35;margin:0 0 4px;font-weight:800}
 .cat-nav{--c1:#0f8a6a;--c2:#07453a}
 .cat-doc{--c1:#7b4fd0;--c2:#3c2275}
 .cat-dl{--c1:#d0483b;--c2:#7c1f22;grid-column:1/-1}
+.cat-bale{--c1:#0f9d76;--c2:#06483a;grid-column:1/-1}
+.cat-bale details{position:relative;z-index:2;cursor:pointer}
 .cat-voice{--c1:#c2408f;--c2:#4f1656;grid-column:1/-1}
 .voice-wave{width:114px;height:48px;direction:ltr;fill:#fff}
 .voice-wave rect{transform-box:fill-box;transform-origin:center;animation:talk 1.3s ease-in-out infinite alternate}
@@ -4590,11 +4592,21 @@ ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}`;
   <p>ضبط صدا یا فایل صوتی را به متن فارسی تبدیل کنید؛ صدا از دستگاه شما خارج نمی‌شود.</p>
 </section>`;
   };
+  var baleCard = () => `<section class="cat cat-bale">
+  <a class="cat-main" href="https://ble.ir/aaitoolsbot" target="_blank" rel="noopener"><strong>بازوی بله · دانلود یوتیوب</strong></a>
+  <p>لینک یوتیوب را بفرستید و ویدئو، صدا یا زیرنویس فارسی و انگلیسی بگیرید.</p>
+  <details>
+    <summary>راهنما</summary>
+    <p>بازو خصوصی است. به آن پیام بدهید و آیدی عددی‌ای را که نشان می‌دهد برای مدیر بازو بفرستید تا دسترسی بدهد. بعد لینک را بفرستید و نوع فایل و زیرنویس را انتخاب کنید.</p>
+    <p>کاربر بازو لازم نیست کوکی بدهد. کوکی مثل رمز حساب است؛ آن را برای کسی نفرستید.</p>
+    <p>مدیر بازو: اگر خطای <bdi>Sign in to confirm</bdi> آمد، با یک حساب فرعی در پنجره‌ی خصوصی وارد یوتیوب شوید، در همان تب <bdi>youtube.com/robots.txt</bdi> را باز کنید، با افزونه‌ی خروجی کوکی فایل <bdi>cookies.txt</bdi> بگیرید، پنجره را ببندید و فایل را کنار <bdi>bot.py</bdi> بگذارید.</p>
+  </details>
+</section>`;
   function home(keepOpen) {
     $("#view").innerHTML = `
     <h1>ابزارهای AAI</h1>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${calendarCard()}${GROUPS2.map((g) => (g.key === "dl" ? voiceCard() : "") + catCard(g, tileCfg().mode === 2)).join("")}</div>
+    <div class="cats">${calendarCard()}${GROUPS2.map((g) => (g.key === "dl" ? voiceCard() + baleCard() : "") + catCard(g, tileCfg().mode === 2)).join("")}</div>
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>
