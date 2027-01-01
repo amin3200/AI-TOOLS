@@ -49,7 +49,9 @@ class Handler(BaseHTTPRequestHandler):
         if not slot.acquire(False): return self.send_error(503)
         folder=Path(tempfile.mkdtemp());key=secrets.token_hex(16)
         try:
-            subprocess.run([sys.executable,'-m','yt_dlp','--ignore-config','--no-playlist','--max-filesize','2G','--match-filter','!is_live','-o','%(id)s.%(ext)s',*args,'https://www.youtube.com/watch?v='+v],cwd=folder,timeout=1800,check=True)
+            # Optional sign-in cookies, for when YouTube asks to confirm you are not a bot.
+            cookies=['--cookies',str(home/'cookies.txt')] if (home/'cookies.txt').is_file() else []
+            subprocess.run([sys.executable,'-m','yt_dlp','--ignore-config',*cookies,'--no-playlist','--max-filesize','2G','--match-filter','!is_live','-o','%(id)s.%(ext)s',*args,'https://www.youtube.com/watch?v='+v],cwd=folder,timeout=1800,check=True)
             ext={'video':'mp4','audio':'mp3'}.get(k,'srt')
             files[key]=next(folder.glob('*.'+ext))
             timer=threading.Timer(3600,expire,[key]);timer.daemon=True;timer.start()

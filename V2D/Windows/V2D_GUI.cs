@@ -36,7 +36,7 @@ class V2D : Form {
         Application.Run(form);
     }
     V2D() {
-        Text = "V2D"; ClientSize = new Size(760, 650); MinimumSize = new Size(690, 670);
+        Text = "V2D"; ClientSize = new Size(760, 650); MinimumSize = new Size(730, 670);
         StartPosition = FormStartPosition.CenterScreen; Font = new Font("Segoe UI", 10);
         BackColor = Color.FromArgb(248,249,250); RightToLeft = RightToLeft.Yes; RightToLeftLayout = true;
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(20), ColumnCount = 1, RowCount = 14 };
@@ -88,6 +88,11 @@ class V2D : Form {
         queueButtons.Controls.Add(ActionButton("اجرای صف", async delegate { await RunQueue(); }));
         queueButtons.Controls.Add(ActionButton("زمان‌بندی صف", ScheduleQueue));
         queueButtons.Controls.Add(ActionButton("آپدیت yt-dlp", async delegate { await UpdateEngine(); }));
+        var cookieMenu = new ContextMenuStrip();
+        cookieMenu.Items.Add("انتخاب فایل کوکی (cookies.txt)", null, delegate { ChooseCookies(); });
+        cookieMenu.Items.Add("حذف کوکی", null, delegate { RemoveCookies(); });
+        cookieMenu.Items.Add("راهنمای کوکی", null, delegate { CookieHelp(); });
+        queueButtons.Controls.Add(ActionButton("کوکی یوتیوب", delegate { cookieMenu.Show(Cursor.Position); }));
         panel.Controls.Add(queueButtons);
         progress.Dock = DockStyle.Fill; panel.Controls.Add(progress);
         status.Dock = DockStyle.Fill; status.TextAlign = ContentAlignment.MiddleCenter;
@@ -152,6 +157,31 @@ class V2D : Form {
     void OpenFolder() { try { var dir = OutputDir(); Directory.CreateDirectory(dir); Process.Start(dir); } catch (Exception ex) { MessageBox.Show(ex.Message, Text); } }
     string OutputDir() { if (String.IsNullOrWhiteSpace(folder.Text)) throw new ArgumentException("مسیر ذخیره را وارد کنید."); return Path.GetFullPath(folder.Text.Trim()); }
     static string Q(string s) { return "\"" + s + "\""; }
+    static string CookieFile { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"V2D","cookies.txt"); } }
+    static string CookieArg() { return File.Exists(CookieFile) ? " --cookies " + Q(CookieFile) : ""; }
+    void ChooseCookies() {
+        if (Busy) return;
+        using (var d = new OpenFileDialog { Filter = "cookies.txt|*.txt" }) {
+            if (d.ShowDialog(this) != DialogResult.OK) return;
+            try {
+                string text = File.ReadAllText(d.FileName);
+                if (!text.StartsWith("# ") || text.IndexOf("Cookie File",StringComparison.Ordinal) < 0 || text.IndexOf("youtube.com",StringComparison.Ordinal) < 0) { Notify("این فایل کوکی یوتیوب با قالب Netscape نیست."); return; }
+                if (text.IndexOf("LOGIN_INFO",StringComparison.Ordinal) < 0) { Notify("این کوکی ورود به حساب ندارد. اول در پنجرهٔ ناشناس وارد یوتیوب شوید و دوباره خروجی بگیرید."); return; }
+                Directory.CreateDirectory(Path.GetDirectoryName(CookieFile));
+                File.Copy(d.FileName,CookieFile,true);
+                status.Text = "کوکی ذخیره شد.";
+            } catch (Exception ex) { Notify(ex.Message); }
+        }
+    }
+    void RemoveCookies() {
+        if (Busy) return;
+        try { File.Delete(CookieFile); status.Text = "کوکی حذف شد."; }
+        catch (DirectoryNotFoundException) { status.Text = "کوکی ذخیره نشده است."; }
+        catch (Exception ex) { Notify(ex.Message); }
+    }
+    void CookieHelp() {
+        Notify("فقط وقتی لازم است که خطای «not a bot» ببینید و عوض کردن سرور VPN کمکی نکند.\n\n۱. در Chrome افزونهٔ Get cookies.txt LOCALLY را نصب و اجرای آن در حالت ناشناس را فعال کنید.\n۲. در پنجرهٔ ناشناس با یک حساب فرعی وارد یوتیوب شوید.\n۳. در همان تب youtube.com/robots.txt را باز کنید.\n۴. در افزونه Export را بزنید (قالب Netscape) و پنجره را ببندید. Log out نکنید.\n۵. اینجا «انتخاب فایل کوکی» را بزنید و بعد فایل دانلودشده را پاک کنید.\n\nکوکی مثل رمز عبور است؛ به کسی ندهید. ممکن است حساب محدود شود.");
+    }
     void PrepareTools() {
         Directory.CreateDirectory(tools);
         using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("Payload"))
@@ -259,7 +289,7 @@ class V2D : Form {
         try {
             var result = await System.Threading.Tasks.Task.Run(delegate {
                 PrepareTools();
-                var info = new ProcessStartInfo(Path.Combine(tools,"yt-dlp.exe"),"--ignore-config --no-playlist --skip-download --dump-json --encoding utf-8 --js-runtimes " + Q("deno:" + Path.Combine(tools,"deno.exe")) + " -- " + Q(url.AbsoluteUri)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
+                var info = new ProcessStartInfo(Path.Combine(tools,"yt-dlp.exe"),"--ignore-config --no-playlist --skip-download --dump-json --encoding utf-8 --js-runtimes " + Q("deno:" + Path.Combine(tools,"deno.exe")) + CookieArg() + " -- " + Q(url.AbsoluteUri)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8 };
                 string json;
                 using (var p = Process.Start(info)) {
                     var err = p.StandardError.ReadToEndAsync(); json = p.StandardOutput.ReadToEnd(); p.WaitForExit();
@@ -314,7 +344,7 @@ class V2D : Form {
                 "-f " + Q("bv[ext=mp4]" + cap + "+ba[ext=m4a]/b[ext=mp4]" + cap) + " --merge-output-format mp4";
             status.Text = "در حال آماده‌سازی…";
             await System.Threading.Tasks.Task.Run((Action)PrepareTools);
-            string common = "--ignore-config --no-playlist --windows-filenames --newline --encoding utf-8 --ffmpeg-location " + Q(tools) + " --js-runtimes " + Q("deno:" + Path.Combine(tools,"deno.exe"));
+            string common = "--ignore-config --no-playlist --windows-filenames --newline --encoding utf-8 --ffmpeg-location " + Q(tools) + " --js-runtimes " + Q("deno:" + Path.Combine(tools,"deno.exe")) + CookieArg();
             string target = " -- " + Q(url.AbsoluteUri);
             string rangeArgs = section ? " --download-sections " + Q("*" + span) : "";
             var info = new ProcessStartInfo(Path.Combine(tools,"yt-dlp.exe"), common + " --no-overwrites --no-simulate --progress --print after_move:V2D_FILE:%(filepath)s " + format + rangeArgs + " --output " + Q(template) + target);
