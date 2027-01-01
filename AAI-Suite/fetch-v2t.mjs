@@ -51,6 +51,15 @@ const changes = [
   // Live waveform.
   ['recAudio.push(x.slice()); ', 'window.aaiLevel(x); recAudio.push(x.slice()); '],
   ['closeMic(r);\n', 'closeMic(r);\n  window.aaiQuiet();\n'],
+  // Optional clearer consonants for muffled files such as phone calls (same as ffmpeg highpass=70, treble +9 dB).
+  ['s.connect(off.destination); s.start();', [
+    'let end = off.destination;',
+    '    if ($("boost").checked) {',
+    '      const hp = off.createBiquadFilter(), hs = off.createBiquadFilter(), g = off.createGain();',
+    '      hp.type = "highpass"; hp.frequency.value = 70; hs.type = "highshelf"; hs.frequency.value = 2800; hs.gain.value = 9;',
+    '      g.gain.value = 0.7; hp.connect(hs).connect(g).connect(end); end = hp;',
+    '    }',
+    '    s.connect(end); s.start();'].join('\n')],
   // Persian interface.
   ['"■ Stop"', '"توقف ضبط"'],
   ['"● Record"', '"ضبط صدا"'],
