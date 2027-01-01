@@ -139,6 +139,16 @@ const baleCard = () => `<section class="cat cat-bale">
     <p>مدیر بازو: اگر خطای <bdi>Sign in to confirm</bdi> آمد، با یک حساب فرعی در پنجره‌ی خصوصی وارد یوتیوب شوید، در همان تب <bdi>youtube.com/robots.txt</bdi> را باز کنید، با افزونه‌ی خروجی کوکی فایل <bdi>cookies.txt</bdi> بگیرید، پنجره را ببندید و فایل را کنار <bdi>bot.py</bdi> بگذارید.</p>
   </details>
 </section>`;
+/* کارت تماس: پیشنهاد و ایده */
+const contactCard = () => `<section class="contact">
+  <h2>جای چیزی خالیه؟</h2>
+  <p>اگر ابزاری کم است، جایی خوب کار نمی‌کند یا ایده‌ای در ذهن دارید، برایم بنویسید. خیلی از ابزارهای بعدی می‌توانند از همین پیشنهادها شروع شوند.</p>
+  <p class="contact-links">
+    <a class="btn primary" href="mailto:apirbi@gmail.com?subject=AAI%20Suite">✉️ ایمیل</a>
+    <a class="btn" href="https://ble.ir/aaitoolsbot" target="_blank" rel="noopener">بازوی بله</a>
+  </p>
+  <p><bdi dir="ltr">apirbi@gmail.com</bdi></p>
+</section>`;
 export function home(keepOpen) {
   $('#view').innerHTML = `
     <h1>ابزارهای AAI</h1>
@@ -147,7 +157,8 @@ export function home(keepOpen) {
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>
-    ${donateCard()}`;
+    ${donateCard()}
+    ${contactCard()}`;
   bindTileSettings(home);
   bindLiveTile();
   bindDailyCard();
