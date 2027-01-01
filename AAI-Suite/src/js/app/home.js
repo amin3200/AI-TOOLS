@@ -1,6 +1,6 @@
 import { calendarCard } from '../calendar/view.js';
 import { $ } from '../core/dom.js';
-import { TILE_SVG } from '../ui/tile-icons.js';
+import { LOGO } from '../ui/logos.js';
 import { bindLiveTile, bindTileSettings, tileCfg, tileSettings } from './live-tile.js';
 import { bindDailyCard, dailyCard } from './daily.js';
 import { bindDonate, donateCard } from './donate.js';
@@ -17,8 +17,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
 const GROUPS = [
   {
     key: 'sea',
-    name: 'هوا و دریا',
-    desc: 'پیش‌بینی هوا و دریا، پنجره‌ی عملیات و مقایسه‌ی مدل‌ها',
+    name: 'هوا به دریا',
+    code: 'W2S',
+    desc: 'پیش‌بینی هوا و دریا و پنجره‌ی عملیات',
     tools: [
       ['weather', 'هواشناسی'],
       ['marine', 'دریا'],
@@ -28,14 +29,16 @@ const GROUPS = [
   },
   {
     key: 'nav',
-    name: 'ناوبری',
-    desc: 'ثبت مسیر با GPS و بازگشت روی همان ردپا',
+    name: 'مکان به مسیر',
+    code: 'G2T',
+    desc: 'ثبت مسیر و بازگشت روی ردپا',
     tools: [['trail', 'ردپا']],
   },
   {
     key: 'doc',
-    name: 'اسناد و محتوا',
-    desc: 'OCR عکس و PDF، متن‌سبک برای هوش مصنوعی، استخراج جدول (به‌زودی) و ساخت پست',
+    name: 'عکس به متن',
+    code: 'P2T',
+    desc: 'OCR، متن‌سبک و ساخت پست',
     tools: [
       ['ocr', 'OCR'],
       ['litetext', 'متن‌سبک'],
@@ -45,19 +48,21 @@ const GROUPS = [
   },
   {
     key: 'dl',
-    name: 'دانلود',
-    desc: 'ویدئو، صدا و زیرنویس YouTube ، منابع جایگزین Google Play و تورنت ابری',
+    name: 'ویدیو به دستگاه',
+    code: 'V2D',
+    desc: 'ویدئو، صدا، زیرنویس و برنامه',
     tools: [
       ['youtube', 'YouTube'],
-      ['v2d', 'V2D · دانلود ویدئو', 'https://amin3200.github.io/AI-TOOLS/v2d/'],
+      ['v2d', 'دانلودر V2D', 'https://amin3200.github.io/AI-TOOLS/v2d/'],
       ['apps', 'برنامه‌ها'],
       ['torrent', 'تورنت ابری'],
     ],
   },
   {
     key: 'tool',
-    name: 'ابزارهای روزمره',
-    desc: 'کم‌حجم‌کردن عکس، ساخت و ادغام PDF، تبدیل واحد و QR',
+    name: 'فایل به فایل',
+    code: 'F2F',
+    desc: 'کم‌حجم‌کردن، ادغام و تبدیل',
     tools: [
       ['photo', 'عکس'],
       ['pdf', 'PDF'],
@@ -104,10 +109,11 @@ const ART = {
   ),
 };
 /* کاشی هر دسته: کل کارت دسته را باز می‌کند و دکمه‌ها مستقیم به ابزار می‌روند */
+const head = (logo, name, code, href) =>
+  `<div class="cat-head">${logo}<div><a class="cat-main" href="${href}"><strong>${name}</strong></a><small dir="ltr">${code}</small></div></div>`;
 const catCard = (g, live) => `<section class="cat cat-${g.key}">
   ${ART[g.key] || ''}
-  <div class="icons">${g.tools.map((t) => TILE_SVG[t[0]]).join('')}</div>
-  <a class="cat-main" href="#${g.tools[0][0]}"><strong>${g.name}</strong></a>
+  ${head(LOGO[g.key], g.name, g.code, `#${g.tools[0][0]}`)}
   ${g.key !== 'sea' ? `<p>${g.desc}</p>` : live ? '<div class="live" id="livebox" aria-live="polite"></div>' : `<p>${g.desc}</p>`}
   <div class="cat-tools">${g.tools.map((t) => `<a href="${t[2] || `#${t[0]}`}">${t[1]}</a>`).join('')}</div>
   ${g.key === 'sea' ? '<button class="tgear" id="tgear" aria-expanded="false" aria-controls="tset">⚙ تنظیم نمایش</button>' : ''}
@@ -123,37 +129,27 @@ const voiceCard = () => {
     )
     .join('');
   return `<section class="cat cat-voice">
+  ${head(LOGO.voice, 'ویس به متن', 'V2T', url)}
+  <p>متن فارسی؛ صدا از دستگاه شما خارج نمی‌شود.</p>
   <svg class="voice-wave" viewBox="0 0 114 48" aria-hidden="true">${bars}</svg>
-  <a class="cat-main" href="${url}"><strong>ویس به متن · <bdi>V2T</bdi></strong></a>
-  <p>ضبط صدا یا فایل صوتی را به متن فارسی تبدیل کنید؛ صدا از دستگاه شما خارج نمی‌شود.</p>
 </section>`;
 };
-/* کاشی بازوی بله: دانلود یوتیوب با زیرنویس */
-const baleCard = () => `<section class="cat cat-bale">
-  <a class="cat-main" href="https://ble.ir/aaitoolsbot" target="_blank" rel="noopener"><strong>بازوی بله · دانلود یوتیوب</strong></a>
-  <p>لینک یوتیوب را بفرستید و ویدئو، صدا یا زیرنویس فارسی و انگلیسی بگیرید.</p>
-  <details>
-    <summary>راهنما</summary>
-    <p>بازو خصوصی است. به آن پیام بدهید و آیدی عددی‌ای را که نشان می‌دهد برای مدیر بازو بفرستید تا دسترسی بدهد. بعد لینک را بفرستید و نوع فایل و زیرنویس را انتخاب کنید.</p>
-    <p>کاربر بازو لازم نیست کوکی بدهد. کوکی مثل رمز حساب است؛ آن را برای کسی نفرستید.</p>
-    <p>مدیر بازو: اگر خطای <bdi>Sign in to confirm</bdi> آمد، با یک حساب فرعی در پنجره‌ی خصوصی وارد یوتیوب شوید، در همان تب <bdi>youtube.com/robots.txt</bdi> را باز کنید، با افزونه‌ی خروجی کوکی فایل <bdi>cookies.txt</bdi> بگیرید، پنجره را ببندید و فایل را کنار <bdi>bot.py</bdi> بگذارید.</p>
-  </details>
-</section>`;
 /* کارت تماس: پیشنهاد و ایده */
 const contactCard = () => `<section class="contact">
   <h2>جای چیزی خالیه؟</h2>
   <p>اگر ابزاری کم است، جایی خوب کار نمی‌کند یا ایده‌ای در ذهن دارید، برایم بنویسید. خیلی از ابزارهای بعدی می‌توانند از همین پیشنهادها شروع شوند.</p>
   <p class="contact-links">
     <a class="btn primary" href="mailto:apirbi@gmail.com?subject=AAI%20Suite">✉️ ایمیل</a>
-    <a class="btn" href="https://ble.ir/aaitoolsbot" target="_blank" rel="noopener">بازوی بله</a>
+    <a class="btn" href="https://ble.ir/amin032" target="_blank" rel="noopener">پیام در بله</a>
   </p>
   <p><bdi dir="ltr">apirbi@gmail.com</bdi></p>
 </section>`;
 export function home(keepOpen) {
   $('#view').innerHTML = `
-    <h1>ابزارهای AAI</h1>
+    <div class="home-head"><h1>ابزارهای AAI</h1>
+      <a class="bale" href="https://ble.ir/aaitoolsbot" target="_blank" rel="noopener" aria-label="بازوی AAI در بله"><span>همین‌ها توی بله</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.5-4.5A8 8 0 1 1 8.5 18.5z"/></svg></i></a></div>
     <p class="lead">مجموعه ابزارهای کاربردی Amin AI. روی گوشی و کامپیوتر؛ دانلود یوتیوب به موتور همراه نیاز دارد.</p>
-    <div class="cats">${calendarCard()}${GROUPS.map((g) => (g.key === 'dl' ? voiceCard() + baleCard() : '') + catCard(g, tileCfg().mode === 2)).join('')}</div>
+    <div class="cats">${calendarCard()}${GROUPS.map((g) => (g.key === 'dl' ? voiceCard() : '') + catCard(g, tileCfg().mode === 2)).join('')}</div>
     ${dailyCard()}
     <div class="note">فایل‌هایی که در OCR انتخاب می‌کنید روی گوشی شما پردازش می‌شوند و به هیچ سرویسی فرستاده نمی‌شوند.</div>
     <p style="text-align:center;margin-top:20px"><button class="btn primary" id="install" hidden>افزودن به صفحه‌ی اصلی</button></p>

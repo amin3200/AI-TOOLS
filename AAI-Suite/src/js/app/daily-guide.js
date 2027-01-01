@@ -1,7 +1,6 @@
-/* راهنمای تایل تأملات: بار اول خودش باز می‌شود؛ دکمه‌ی «؟» دوباره بازش می‌کند */
-import { fa, store } from '../core/dom.js';
+/* راهنمای تایل تأملات: با دکمه‌ی «؟» باز و بسته می‌شود */
+import { fa } from '../core/dom.js';
 
-const KEY = 'daily-guide-off';
 // [جای راهنما، عنوان، توضیح]
 const STEPS = [
   ['blockquote', 'متن بند', 'با لمس متن، بند کامل باز و دوباره جمع می‌شود.'],
@@ -18,7 +17,6 @@ const STEPS = [
   ['[href="#clock"]', 'قاب ساعت', 'ساعت و تاریخ تمام‌صفحه.'],
   ['[href$=".apk"]', 'ویجت اندروید', 'دریافت APK برای صفحه‌ی اصلی گوشی.'],
 ];
-let closed = false; // بستن با × فقط تا بارگذاری بعدی صفحه
 
 export function bindGuide(card) {
   let box, target;
@@ -39,14 +37,12 @@ export function bindGuide(card) {
     box.setAttribute('aria-label', 'راهنمای تأملات');
     box.innerHTML = `<div class="daily-guide-head"><b>${title}</b><small>${fa(i + 1)} از ${fa(STEPS.length)}</small>
       <button type="button" data-guide="close" aria-label="بستن">×</button></div><p>${text}</p>
-      <div class="daily-guide-foot"><button type="button" data-guide="off">دیگر نمایش نده</button>
+      <div class="daily-guide-foot">
       <button type="button" data-guide="next">${last ? 'پایان' : 'بعدی'}</button></div>`;
     box.onclick = (e) => {
       const action = e.target.dataset.guide;
       if (!action) return;
       if (action === 'next' && !last) return show(i + 1);
-      if (action !== 'close') store.set(KEY, true);
-      closed = true;
       close();
     };
     card.appendChild(box);
@@ -62,5 +58,4 @@ export function bindGuide(card) {
     if (i) box.scrollIntoView({ block: 'nearest' });
   };
   card.querySelector('#dailyhelp').onclick = () => (box ? close() : show(0));
-  if (!closed && !store.get(KEY, false)) show(0);
 }

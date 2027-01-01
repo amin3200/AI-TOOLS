@@ -14,6 +14,7 @@ const core = [
   ...['layers.png', 'layers-2x.png', 'marker-icon.png', 'marker-icon-2x.png', 'marker-shadow.png']
     .map((f) => [nm(`leaflet/dist/images/${f}`), `vendor/leaflet/images/${f}`]),
   [nm('vazirmatn/fonts/webfonts/Vazirmatn[wght].woff2'), 'vendor/font/vazirmatn.woff2'],
+  ...['arabic', 'latin'].map((s) => [nm(`@fontsource/lalezar/files/lalezar-${s}-400-normal.woff2`), `vendor/font/lalezar-${s}.woff2`]),
   // Report fonts; the file names must match src/js/core/fonts.js.
   ...['arabic', 'latin'].map((s) => [nm(`@fontsource-variable/estedad/files/estedad-${s}-wght-normal.woff2`), `vendor/font/estedad-${s}.woff2`]),
   ...[['shabnam-font', ['Shabnam', 'Shabnam-Bold']], ['sahel-font', ['Sahel', 'Sahel-Bold', 'Sahel-Black']], ['samim-font', ['Samim', 'Samim-Bold']]]

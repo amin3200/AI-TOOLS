@@ -17,6 +17,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/estedad": "6.0.0",
+    "@fontsource/lalezar": "5.3.1",
     "@tesseract.js-data/eng": "1.0.0",
     "@tesseract.js-data/fas": "1.0.0",
     "esbuild": "^0.28.2",

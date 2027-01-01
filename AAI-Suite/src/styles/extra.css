@@ -79,5 +79,5 @@
 .daily-guide-head small{margin-inline-start:auto;opacity:.65}
 .daily-guide p{margin:4px 0 10px}
 .daily-guide button{border:0;background:none;color:inherit;font-size:12.5px;cursor:pointer}
-.daily-guide-foot{display:flex;justify-content:space-between;align-items:center}
+.daily-guide-foot{display:flex;justify-content:flex-end;align-items:center}
 .daily-guide [data-guide="next"]{padding:4px 18px;border-radius:99px;background:#fff;color:#141414;font-weight:700}

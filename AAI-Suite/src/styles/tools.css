@@ -6,7 +6,8 @@
 .cal-sheet b{font-size:52px;font-weight:800;line-height:1.25}
 .cal-tile-text{display:flex;flex-direction:column;line-height:1.8;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 .cal-tile[data-theme="minimal"] .cal-tile-text,.cal-tile[data-theme="paper"] .cal-tile-text{text-shadow:none}
-.cal-tile-text strong{font-size:22px}
+.cal-tile-text strong{font:400 27px/1.4 Lalezar,Vazirmatn,sans-serif}
+.cal-tile-text small.cal-code{font-weight:700;letter-spacing:1px;text-align:right}
 .cal-tile-text small[dir="ltr"]{text-align:right}
 .cal-deco{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .cal-deco i{position:absolute;font-style:normal;font-size:28px;opacity:.55;animation:cal-float 5s ease-in-out infinite alternate}

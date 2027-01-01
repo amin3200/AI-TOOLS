@@ -559,5 +559,5 @@ export function calendarCard() {
       : '';
   return `<a class="cal-tile" href="#calendar" style="${themeStyle()}" data-theme="${theme().id}">${decor()}
     <span class="cal-sheet"><i>${MONTHS[p.m - 1]}</i><b>${fa(p.d)}</b><i>${WEEKDAYS[weekday(now)]}</i></span>
-    <span class="cal-tile-text"><strong>تقویم</strong><small dir="ltr">${gText(now)}</small><small>${hText(now)}</small><small>${holiday(now) || soon || 'تولدها، تبدیل تاریخ، روز کاری'}</small></span></a>`;
+    <span class="cal-tile-text"><strong>تقویم</strong><small class="cal-code" dir="ltr">D2D</small><small dir="ltr">${gText(now)}</small><small>${hText(now)}</small><small>${holiday(now) || soon || 'تولدها، تبدیل تاریخ، روز کاری'}</small></span></a>`;
 }
