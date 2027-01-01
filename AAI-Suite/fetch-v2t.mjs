@@ -60,6 +60,31 @@ const changes = [
     '      g.gain.value = 0.7; hp.connect(hs).connect(g).connect(end); end = hp;',
     '    }',
     '    s.connect(end); s.start();'].join('\n')],
+  // The transcript can be edited while it grows: one element per paragraph, and an edited one only gets new words added.
+  [/function renderFrozen\(\) \{[\s\S]*?\n\}\n/, `function renderFrozen() {
+  frozen = paras.flat();
+  for (const el of [...frozenEl.children]) if (!paras.includes(el.para)) el.remove();
+  paras.forEach((p, i) => {
+    let el = p.el;
+    const edited = el && el.dataset.edited && p.length;
+    if (edited && p.length <= el.n) return;
+    if (!el || !el.isConnected) {
+      const from = edited ? el.n : 0;
+      if (p.length <= from) return;
+      el = p.el = document.createElement("span"); el.para = p; el.n = from;
+      if (edited) el.dataset.edited = "1";
+      frozenEl.append(el);
+    }
+    const lead = frozenEl.firstElementChild === el ? "" : "\\\\n\\\\n";
+    if (edited) el.insertAdjacentHTML("beforeend", " " + spans(p.slice(el.n), i));
+    else { delete el.dataset.edited; el.innerHTML = lead + spans(p, i); }
+    el.n = p.length;
+  });
+}
+`],
+  ['if (!out.contains(frozenEl)) { out.innerHTML = ""; out.append(frozenEl, openEl, tailEl); }',
+    'out.querySelector(".empty")?.remove();\n  if (!frozenEl.isConnected) out.prepend(frozenEl);\n  if (!openEl.isConnected) out.append(openEl, tailEl);\n  openEl.contentEditable = tailEl.contentEditable = "false";'],
+  ['if (follow) out.scrollTop', 'if (follow && document.activeElement !== out) out.scrollTop'],
   // Persian interface.
   ['"■ Stop"', '"توقف ضبط"'],
   ['"● Record"', '"ضبط صدا"'],

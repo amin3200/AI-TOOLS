@@ -60,10 +60,11 @@ progress{width:140px;height:8px;vertical-align:middle;accent-color:#c2408f}
     <div id="dl" hidden></div>
     <div id="lid" hidden></div>
     <video id="player" controls></video>
-    <div id="out"><span class="empty">متن اینجا نوشته می‌شود.</span></div>
+    <div id="out" contenteditable="true" spellcheck="false" aria-label="متن (قابل ویرایش)"><span class="empty">متن اینجا نوشته می‌شود.</span></div>
     <div class="actions">
       <button class="btn primary" id="copy">کپی متن</button>
       <button class="btn" id="savetext">ذخیره‌ی متن</button>
+      <button class="btn" id="saveword">ذخیره‌ی Word</button>
       <button class="btn" id="clear" disabled>پاک کردن</button>
       <button class="btn" id="save" hidden>ذخیره‌ی صدا</button>
     </div>
@@ -101,6 +102,81 @@ progress{width:140px;height:8px;vertical-align:middle;accent-color:#c2408f}
   window.aaiQuiet = () => { levels.fill(0); draw(); };
   window.addEventListener('resize', draw);
   draw();
+  // Editing the transcript.
+  const box = document.getElementById('out');
+  box.addEventListener('focus', () => box.querySelector('.empty')?.remove());
+  box.addEventListener('input', () => {
+    const at = getSelection().anchorNode;
+    for (const el of box.querySelectorAll(':scope > span > span')) if (el.para && (el === at || el.contains(at))) el.dataset.edited = '1';
+  });
+  box.addEventListener('paste', (e) => {
+    e.preventDefault();
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain'));
+  });
+
+  const download = (blob, ext) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `v2t-${new Date().toISOString().slice(0, 10)}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  // A .docx is a zip of XML files; stored without compression, so no library is needed.
+  const crc32 = (data) => {
+    let c = ~0;
+    for (const byte of data) {
+      c ^= byte;
+      for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+    }
+    return ~c >>> 0;
+  };
+  const zip = (files) => {
+    const enc = new TextEncoder();
+    const parts = [];
+    const dir = [];
+    let offset = 0;
+    let dirSize = 0;
+    const head = (size, fields) => {
+      const v = new DataView(new ArrayBuffer(size));
+      for (const [at, n, value] of fields) v[n === 4 ? 'setUint32' : 'setUint16'](at, value, true);
+      return new Uint8Array(v.buffer);
+    };
+    for (const [path, text] of files) {
+      const name = enc.encode(path);
+      const data = enc.encode(text);
+      const crc = crc32(data);
+      const local = head(30, [[0, 4, 0x04034b50], [4, 2, 20], [12, 2, 33], [14, 4, crc], [18, 4, data.length], [22, 4, data.length], [26, 2, name.length]]);
+      const entry = head(46, [[0, 4, 0x02014b50], [4, 2, 20], [6, 2, 20], [14, 2, 33], [16, 4, crc], [20, 4, data.length], [24, 4, data.length], [28, 2, name.length], [42, 4, offset]]);
+      parts.push(local, name, data);
+      dir.push(entry, name);
+      offset += 30 + name.length + data.length;
+      dirSize += 46 + name.length;
+    }
+    const end = head(22, [[0, 4, 0x06054b50], [8, 2, files.length], [10, 2, files.length], [12, 4, dirSize], [16, 4, offset]]);
+    return new Blob([...parts, ...dir, end], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  };
+  // Persian in B Nazanin, Latin words in Times New Roman, right to left and justified.
+  const docx = (text) => {
+    const xml = (s) => s.replace(/[\u0000-\u0008\u000b-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const font = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="B Nazanin"/>';
+    const size = '<w:sz w:val="28"/><w:szCs w:val="28"/>';
+    const run = (s, i) => `<w:r><w:rPr>${font}${size}${i % 2 ? '' : '<w:rtl/>'}<w:lang w:bidi="fa-IR"/></w:rPr><w:t xml:space="preserve">${xml(s)}</w:t></w:r>`;
+    const body = text.split('\n').map((l) => l.trim()).filter(Boolean)
+      .map((l) => `<w:p><w:pPr><w:bidi/><w:spacing w:after="160" w:line="312" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr>${l.split(/([A-Za-z][A-Za-z0-9 .\-]*[A-Za-z0-9]|[A-Za-z])/).map((s, i) => (s ? run(s, i) : '')).join('')}</w:p>`)
+      .join('');
+    const decl = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+    const rel = 'http://schemas.openxmlformats.org';
+    return zip([
+      ['[Content_Types].xml', `${decl}<Types xmlns="${rel}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],
+      ['_rels/.rels', `${decl}<Relationships xmlns="${rel}/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+      ['word/document.xml', `${decl}<w:document xmlns:w="${rel}/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/><w:bidi/></w:sectPr></w:body></w:document>`],
+    ]);
+  };
+  document.getElementById('saveword').onclick = () => {
+    if (box.querySelector('.empty') || !box.innerText.trim()) return;
+    download(docx(box.innerText), 'docx');
+  };
   document.getElementById('savetext').onclick = () => {
     const out = document.getElementById('out');
     if (out.querySelector('.empty') || !out.innerText.trim()) return;

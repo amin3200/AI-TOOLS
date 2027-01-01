@@ -59,6 +59,29 @@ describe('V2T', () => {
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#savetext').click()]);
     assert.match(download.suggestedFilename(), /^v2t-.*\.txt$/);
     assert.equal(await readFile(await download.path(), 'utf8'), '\ufeffمتن آزمایشی');
+    const [word] = await Promise.all([page.waitForEvent('download'), page.locator('#saveword').click()]);
+    const docx = await readFile(await word.path(), 'utf8');
+    assert.match(word.suggestedFilename(), /\.docx$/);
+    assert.ok(docx.includes('متن آزمایشی') && docx.includes('B Nazanin') && docx.includes('w:val="both"'));
+
+    /* global paras, renderFrozen, show -- globals of the V2T page */
+    // An edit made while the transcript is still growing is kept.
+    await page.locator('#clear').click();
+    await page.evaluate(() => {
+      paras[0].push({ text: 'سلام', start: 0 });
+      renderFrozen();
+      show();
+    });
+    await page.locator('#out').click();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' ویرایش');
+    const grown = await page.evaluate(() => {
+      paras[0].push({ text: 'دوباره', start: 1 });
+      renderFrozen();
+      show();
+      return document.getElementById('out').innerText;
+    });
+    assert.match(grown, /سلام\s+ویرایش\s+دوباره/);
     assert.deepEqual(errors, []);
   });
 });
