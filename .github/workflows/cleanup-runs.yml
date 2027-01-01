@@ -1,0 +1,58 @@
+name: Cleanup old workflow runs
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only list what would be deleted (runs and artifacts)'
+        type: boolean
+        default: true
+permissions:
+  actions: write
+concurrency:
+  group: cleanup-runs
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Delete completed runs, keeping the last 2 successful of each workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$GH_REPO/actions/runs?per_page=100" \
+            --jq '.workflow_runs[]' > runs.json
+          gh api --paginate "repos/$GH_REPO/actions/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.expired | not)' > artifacts.json
+          jq -rs '
+            map(select(.status == "completed"))
+            | group_by(.workflow_id)[]
+            | sort_by(.created_at) | reverse
+            | . as $runs
+            | ([$runs[] | select(.conclusion == "success")][:2] | map(.id)) as $keep
+            | $runs[]
+            | select(.id as $id | $keep | index($id) | not)
+            | [.id, .conclusion, .created_at, .name] | @tsv
+          ' runs.json > delete.tsv
+
+          echo "Runs to delete: $(wc -l < delete.tsv)"
+          while IFS=$'\t' read -r id conclusion created name; do
+            echo "Run $id | $name | $conclusion | $created"
+            jq -r --argjson id "$id" \
+              'select(.workflow_run.id == $id) | "  artifact lost: \(.name) (\(.size_in_bytes) bytes)"' \
+              artifacts.json
+          done < delete.tsv | tee plan.txt
+          { echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$DRY_RUN" != "false" ]; then
+            echo "Dry run: nothing deleted."
+            exit 0
+          fi
+          failed=0
+          while IFS=$'\t' read -r id _; do
+            gh run delete "$id" < /dev/null || failed=$((failed + 1))
+          done < delete.tsv
+          echo "Failed deletions: $failed"
+          [ "$failed" -eq 0 ]
