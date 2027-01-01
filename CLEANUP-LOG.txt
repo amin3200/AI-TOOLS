@@ -1,0 +1,90 @@
+خلاصه پاک‌سازی GitHub Actions - AI-TOOLS
+تاریخ: 2027-01-01 (UTC)
+
+اجراهای حذف‌شده: 43
+Artifactهای حذف‌شده: 28 (1.86 GB)
+قاعده: از هر workflow دو اجرای موفق آخر نگه داشته شد.
+فایل‌های بخش Releases حذف نشدند.
+
+فهرست (زمان‌ها به UTC):
+
+== Deploy AAI Suite to GitHub Pages
+- run 53058484895 | 2026-12-31T23:55:26Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53048794820 | 2026-12-31T22:30:39Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53044979403 | 2026-12-31T21:59:36Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53039591102 | 2026-12-31T21:16:05Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53037854034 | 2026-12-31T21:02:49Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53037424141 | 2026-12-31T20:59:43Z | failure
+    artifact: github-pages | 47.9 MB | branch main
+    artifact: github-pages | 47.9 MB | branch main
+- run 53035011082 | 2026-12-31T20:40:39Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53032500870 | 2026-12-31T20:21:27Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53030718139 | 2026-12-31T20:08:12Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53025414116 | 2026-12-31T19:28:21Z | failure
+    artifact: github-pages | 47.9 MB | branch main
+    artifact: github-pages | 47.9 MB | branch main
+    artifact: github-pages | 47.9 MB | branch main
+    artifact: github-pages | 47.9 MB | branch main
+- run 53023292614 | 2026-12-31T19:12:46Z | success
+    artifact: github-pages | 47.9 MB | branch main
+- run 53023002313 | 2026-12-31T19:10:42Z | failure
+    artifact: github-pages | 47.9 MB | branch main
+    artifact: github-pages | 47.9 MB | branch main
+    artifact: github-pages | 47.9 MB | branch main
+- run 53017546036 | 2026-12-31T18:31:39Z | success
+    artifact: github-pages | 51.8 MB | branch main
+
+== AAI Suite CI
+- run 53061685910 | 2027-01-01T00:23:14Z | success
+- run 53042822060 | 2026-12-31T21:41:31Z | success
+- run 53041906267 | 2026-12-31T21:34:08Z | success
+- run 53038863160 | 2026-12-31T21:10:31Z | success
+- run 53036741563 | 2026-12-31T20:54:08Z | success
+- run 53034000185 | 2026-12-31T20:32:52Z | success
+- run 53032260402 | 2026-12-31T20:19:41Z | success
+- run 53025046841 | 2026-12-31T19:25:32Z | success
+- run 53022753105 | 2026-12-31T19:08:56Z | success
+
+== Build V2D Windows EXE
+- run 53058484941 | 2026-12-31T23:55:26Z | success
+    artifact: V2D-Windows-EXE | 203.2 MB | branch main
+- run 53035010958 | 2026-12-31T20:40:39Z | success
+    artifact: V2D-Windows-EXE | 203.1 MB | branch main
+- run 53034000393 | 2026-12-31T20:32:52Z | success
+    artifact: V2D-Windows-EXE | 203.1 MB | branch v2t-v2d
+
+== Build V2D Android APK
+- run 53055365555 | 2026-12-31T23:27:12Z | success
+    artifact: V2D-Android-APK | 55.9 MB | branch main
+- run 53044979413 | 2026-12-31T21:59:36Z | success
+    artifact: V2D-Android-APK | 55.9 MB | branch main
+- run 53042822070 | 2026-12-31T21:41:31Z | success
+    artifact: V2D-Android-APK | 55.9 MB | branch v2d-release-signing
+- run 53041906422 | 2026-12-31T21:34:08Z | success
+    artifact: V2D-Android-APK | 56.4 MB | branch v2d-audit-fixes
+- run 53035011052 | 2026-12-31T20:40:39Z | success
+    artifact: V2D-Android-APK | 56.4 MB | branch main
+- run 53034000395 | 2026-12-31T20:32:52Z | success
+    artifact: V2D-Android-APK | 56.4 MB | branch v2t-v2d
+
+== Bundle V2D downloads
+- run 53058614103 | 2026-12-31T23:56:40Z | success
+- run 53058484958 | 2026-12-31T23:55:26Z | success
+- run 53057846345 | 2026-12-31T23:49:35Z | success
+- run 53055879440 | 2026-12-31T23:31:49Z | success
+- run 53055558841 | 2026-12-31T23:29:03Z | success
+- run 53048794786 | 2026-12-31T22:30:39Z | success
+- run 53045238803 | 2026-12-31T22:01:32Z | success
+- run 53044979426 | 2026-12-31T21:59:36Z | success
+- run 53037424045 | 2026-12-31T20:59:43Z | success
+- run 53035248725 | 2026-12-31T20:42:29Z | success
+- run 53035230562 | 2026-12-31T20:42:21Z | success
+- run 53035011054 | 2026-12-31T20:40:39Z | success
